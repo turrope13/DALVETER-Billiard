@@ -24,7 +24,10 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.webkit:webkit:1.18.0'
+    implementation('androidx.webkit:webkit:1.18.0') {
+        // Core -> lifecycle-runtime also brings the optional profile installer.
+        exclude group: 'androidx.profileinstaller', module: 'profileinstaller'
+    }
     implementation('androidx.activity:activity:1.11.0') {
         // Optional startup baseline-profile optimization only. Keep the
         // standalone QA shell's component surface closed; do not globally

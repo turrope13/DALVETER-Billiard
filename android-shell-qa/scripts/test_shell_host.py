@@ -74,7 +74,7 @@ class ShellPreflight(unittest.TestCase):
  def test_verify_only_missing_file_does_not_repair(self):
   with tempfile.TemporaryDirectory() as d:
    pre=Path(d)/'.verified-native-web';stage(pre,self.expected);target=pre/'receipt.json';target.unlink()
-   with self.assertRaisesRegex(ValueError,"missing=1 extra=0.*known_missing=\['receipt.json'\]"):verify_stage(pre,self.expected)
+   with self.assertRaisesRegex(ValueError,r"missing=1 extra=0.*known_missing=\['receipt.json'\]"):verify_stage(pre,self.expected)
    self.assertFalse(target.exists())
  def test_verify_only_extra_and_mutation_do_not_repair(self):
   with tempfile.TemporaryDirectory() as d:
@@ -101,19 +101,18 @@ class ShellPreflight(unittest.TestCase):
   self.assertEqual(app.get(A+'enableOnBackInvokedCallback'),'true')
  def test_back_dependency_exact_narrow_optional_exclusion(self):
   s=(ANDROID/'app/build.gradle').read_text()
-  self.assertIn("implementation('androidx.activity:activity:1.11.0')",s);self.assertIn("implementation 'androidx.webkit:webkit:1.18.0'",s)
-  self.assertEqual(s.count("exclude group: 'androidx.profileinstaller', module: 'profileinstaller'"),1)
-  self.assertEqual(s.count('exclude group:'),1)
+  self.assertIn("implementation('androidx.activity:activity:1.11.0')",s);self.assertIn("implementation('androidx.webkit:webkit:1.18.0')",s)
+  self.assertEqual(s.count("exclude group: 'androidx.profileinstaller', module: 'profileinstaller'"),2)
+  self.assertEqual(s.count('exclude group:'),2)
   for marker in ('minSdk 24','compileSdk 36','targetSdk 36','lint { abortOnError true }'):
    self.assertIn(marker,s)
   self.assertNotIn('disable ',s);self.assertNotIn('resolutionStrategy',s)
- def test_merged_manifest_reports_permissions_before_strict_gate(self):
+ def test_real_inspector_uses_decoded_packaged_manifest_before_asset_acceptance(self):
   s=(ROOT/'scripts/inspect_debug_apk.sh').read_text()
-  self.assertIn("manifest permission declarations:",s)
-  self.assertLess(s.index("manifest permission declarations:"),s.index("assert not perms"))
-  self.assertIn("assert not perms and a.get(A+'allowBackup')=='false'",s)
-  self.assertIn("assert exported==[('activity','ru.dalveter.billiard.qa.MainActivity')]",s)
-  self.assertIn('assert len(components)==1',s)
+  read=s.index('"$analyzer" manifest print "$apk" > "$manifest"')
+  policy=s.index('python3 -B "$here/scripts/verify_merged_manifest.py" "$manifest"')
+  verify_assets=s.index('python3 -B "$here/scripts/verify_apk_assets.py"')
+  self.assertLess(read,policy);self.assertLess(policy,verify_assets)
  def test_source_no_js_or_file_bridge(self):
   s=(ANDROID/'app/src/main/java/ru/dalveter/billiard/qa/MainActivity.java').read_text();self.assertNotIn('addJavascriptInterface(',s);self.assertNotIn('evaluateJavascript(',s);self.assertNotIn('addWebMessageListener(',s);self.assertNotIn('startActivity(',s);self.assertIn('setAllowFileAccess(false)',s);self.assertIn('setAllowContentAccess(false)',s);self.assertIn('setHttpAllowed(false)',s);self.assertIn('loader.shouldInterceptRequest(uri)',s);self.assertIn('w.loadUrl(LocalRoute.ENTRY)',s)
  def archive_case(self,extra=None,mutate=None):
