@@ -12,3 +12,16 @@ createRoot(root).render(
     <ClubChrome />
   </main>,
 );
+
+
+// No worker on the HMR server or insecure/native file:// origins.
+// An initial controlled navigation is required before offline reload is possible.
+if (import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigator) {
+  const script = new URL("./sw.js", document.baseURI);
+  void navigator.serviceWorker.register(script, {
+    scope: new URL("./", script).href,
+    updateViaCache: "none",
+  }).catch(() => {
+    console.warn("Не удалось подготовить автономный кэш игры.");
+  });
+}

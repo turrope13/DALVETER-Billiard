@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { registerHooks } from "node:module";
+import * as physics from "./physics.ts";
+const { BALL_R, HEAD_STRING, TABLE_L, TABLE_W, canPlace, createBall }=physics;
+registerHooks({resolve(specifier,context,nextResolve){if(specifier==="./physics")return nextResolve("./physics.ts",context);return nextResolve(specifier,context);}});
+const {chooseShot}=await import("./ai.ts");
+test("nonfinite cue coordinates are never legal",()=>{for(const [x,z] of [[NaN,0],[0,NaN],[Infinity,0],[0,-Infinity]] as const)assert.equal(canPlace([],x,z,false),false);assert.equal(canPlace([],0,0,false),true);});
+test("AI chooses a legal kitchen position when the coarse grid is covered",()=>{const balls=[createBall(0,0,0)];let id=1;for(let j=0;j<4;j++)for(const x of [-.9475,-.7375,-.58])balls.push(createBall(id++,x,-TABLE_W/3+j*TABLE_W/5));for(const a of balls)for(const b of balls)if(a.id<b.id)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=2*BALL_R);const plan=chooseShot(balls,null,true,true,true);assert.ok(plan?.place);assert.ok(canPlace(balls,plan.place.x,plan.place.z,true),"AI picked blocked fallback");assert.ok(plan.place.x<=HEAD_STRING);});
+const {findCuePlacement}=physics;
+test("valid cue placement is preserved without mutating balls",()=>{const cue=createBall(0,HEAD_STRING,0),object=createBall(1,.2,0),balls=[cue,object];const before=structuredClone(balls);assert.deepEqual(findCuePlacement(balls,true,cue),{x:HEAD_STRING,z:0});assert.deepEqual(balls,before);});
+test("scratched cue finds a legal deterministic spot even when default occupied",()=>{const cue=createBall(0,1.102,.542);cue.potted=true;const blocker=createBall(1,0,.18),balls=[cue,blocker],before=structuredClone(balls);const place=findCuePlacement(balls,false,cue);assert.ok(place);assert.ok(canPlace(balls,place.x,place.z,false));assert.ok(Math.hypot(place.x-blocker.x,place.z-blocker.z)>=2*BALL_R);assert.deepEqual(findCuePlacement(balls,false,cue),place);assert.deepEqual(balls,before);});
+test("kitchen placement validates exact destination",()=>{const cue=createBall(0,.2,.1),blocker=createBall(1,-.525,.1),balls=[cue,blocker];assert.ok(canPlace(balls,HEAD_STRING-.04,.1,true));assert.equal(canPlace(balls,HEAD_STRING-.02,.1,true),false);const before=structuredClone(balls),place=findCuePlacement(balls,true,cue);assert.ok(place);assert.ok(place.x<=HEAD_STRING);assert.ok(canPlace(balls,place.x,place.z,true));assert.ok(Math.hypot(place.x-blocker.x,place.z-blocker.z)>=2*BALL_R);assert.deepEqual(balls,before);});
+test("impossible saturated defensive fixture has no legal cue or AI plan",()=>{const balls=[createBall(0,0,0)];let id=1;for(let x=-TABLE_L/2;x<=HEAD_STRING+.02;x+=.03)for(let z=-TABLE_W/2;z<=TABLE_W/2+.02;z+=.03)balls.push(createBall(id++,x,z));assert.equal(findCuePlacement(balls,true,{x:HEAD_STRING,z:0}),null);assert.equal(chooseShot(balls,null,true,true,true),null);});
+test("AI returns no plan when no target remains",()=>assert.equal(chooseShot([createBall(0,0,0)],null,true,true,false),null));

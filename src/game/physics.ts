@@ -320,6 +320,7 @@ export function strike(cue: Ball, angle: number, power: number, spin: number, fo
 }
 
 function canPlaceIgnoring(balls: Ball[], x: number, z: number, kitchenOnly: boolean, ignoreId: number): boolean {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
   if (kitchenOnly && x > HEAD_STRING) return false;
   const inset = BALL_R + 0.006;
   if (Math.abs(x) > TABLE_L / 2 - inset) return false;
@@ -338,8 +339,31 @@ export function canPlace(balls: Ball[], x: number, z: number, kitchenOnly: boole
   return canPlaceIgnoring(balls, x, z, kitchenOnly, 0);
 }
 
+/** Find a valid cue position without mutating balls. */
+export function findCuePlacement(
+  balls: Ball[],
+  kitchenOnly: boolean,
+  preferred: { x: number; z: number },
+): { x: number; z: number } | null {
+  if (canPlace(balls, preferred.x, preferred.z, kitchenOnly)) return { x: preferred.x, z: preferred.z };
+  if (kitchenOnly && Number.isFinite(preferred.x) && preferred.x > HEAD_STRING) {
+    const adjusted = { x: HEAD_STRING - 0.02, z: preferred.z };
+    if (canPlace(balls, adjusted.x, adjusted.z, true)) return adjusted;
+  }
+  const fallback = { x: kitchenOnly ? HEAD_STRING - 0.06 : 0, z: 0.18 };
+  if (canPlace(balls, fallback.x, fallback.z, kitchenOnly)) return fallback;
+  const spacing = BALL_R * 2.2;
+  const xMax = kitchenOnly ? HEAD_STRING : TABLE_L / 2;
+  for (let z = -TABLE_W / 2 + spacing; z < TABLE_W / 2; z += spacing) {
+    for (let x = -TABLE_L / 2 + spacing; x <= xMax; x += spacing) {
+      if (canPlace(balls, x, z, kitchenOnly)) return { x, z };
+    }
+  }
+  return null;
+}
+
 /** Preserve the usual spotting preference while validating every position against live balls. */
-export function spotObjectBall(balls: Ball[], id: number, tries: number, gap: number): void {
+export function spotObjectBall(balls: Ball[], id: number, tries: number, gap: number, preferred?: readonly { x: number; z: number }[]): void {
   const ball = balls.find((b) => b.id === id);
   if (!ball) return;
   const at = (x: number, z: number) => {
@@ -353,8 +377,12 @@ export function spotObjectBall(balls: Ball[], id: number, tries: number, gap: nu
     ball.follow = 0;
     return true;
   };
-  for (let i = 0; i < tries; i++) if (at(FOOT_X - i * gap, 0)) return;
-  if (at(FOOT_X, 0.12)) return;
+  if (preferred) {
+    for (const point of preferred) if (at(point.x, point.z)) return;
+  } else {
+    for (let i = 0; i < tries; i++) if (at(FOOT_X - i * gap, 0)) return;
+    if (at(FOOT_X, 0.12)) return;
+  }
   const spacing = BALL_R * 2.2;
   for (let z = -TABLE_W / 2 + spacing; z < TABLE_W / 2; z += spacing) {
     for (let x = -TABLE_L / 2 + spacing; x < TABLE_L / 2; x += spacing) {

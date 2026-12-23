@@ -13,7 +13,7 @@ import { kitchenRect } from "./kitchen";
 import { pocketName } from "./names";
 import { spawnPop, tickPops, type PotPop } from "./pot-pop";
 import { pixelRatioCap, qualityFor, shadowMapSize } from "./quality";
-import { frameLerp, pushSample, type ReplayTape } from "./replay";
+import { canReplayFrom, frameLerp, pushSample, type ReplayTape } from "./replay";
 import { spinOffset } from "./spin-dot";
 import { trailOpacity } from "./trail-style";
 import { handoff, otherSeat, seatGroupNote, seatLabel, type Seat } from "./hotseat";
@@ -26,10 +26,12 @@ import {
   TABLE_W,
   aimCast,
   canPlace,
+  findCuePlacement,
   makeTrack,
   moving,
   rackBalls,
   spotEight,
+  spotObjectBall,
   step,
   strike,
   type Ball,
@@ -521,6 +523,10 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   const keys = new Set<string>();
   let dragging = false;
   let pointerId = -1;
+  let pointerLife = -1;
+  let pointerPhase: Phase | null = null;
+  let startHandX = 0;
+  let startHandZ = 0;
   let angle0 = 0;
   let origin: { x: number; z: number } | null = null;
   let spaceCharge = false;
@@ -835,13 +841,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     called = null;
     if (mode === "practice") {
       const cueB = cueBall();
-      if (cueB.potted) {
-        cueB.potted = false;
-        cueB.x = HEAD_STRING;
-        cueB.z = 0.04;
-        cueB.vx = 0;
-        cueB.vz = 0;
-      }
+      if (cueB.potted && !placeCueAfter(null, { x: HEAD_STRING, z: 0.04 })) return;
       phase = "aim";
       showCue = true;
       turn = "you";
@@ -886,13 +886,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     const cueB = cueBall();
     if (verdict.continueTurn) {
       isBreak = false;
-      if (cueB.potted) {
-        cueB.potted = false;
-        cueB.x = HEAD_STRING;
-        cueB.z = 0;
-        cueB.vx = 0;
-        cueB.vz = 0;
-      }
+      if (cueB.potted && !placeCueAfter(null, { x: HEAD_STRING, z: 0 })) return;
       phase = turn === "you" ? "aim" : "ai";
       showCue = turn === "you";
       publish(turn === "you" ? "Ваш ход" : "Ход клуба", verdict.message);
@@ -902,18 +896,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     turn = turn === "you" ? "rival" : "you";
     isBreak = false;
     kitchenOnly = verdict.ballInHand === "kitchen";
-    if (cueB.potted || verdict.ballInHand) {
-      cueB.potted = false;
-      cueB.vx = 0;
-      cueB.vz = 0;
-      cueB.spin = 0;
-      if (!canPlace(balls, kitchenOnly ? HEAD_STRING - 0.04 : cueB.x, cueB.z, kitchenOnly)) {
-        cueB.x = kitchenOnly ? HEAD_STRING - 0.06 : 0;
-        cueB.z = 0.18;
-      } else if (kitchenOnly) {
-        cueB.x = Math.min(cueB.x, HEAD_STRING - 0.02);
-      }
-    }
+    if (!placeCueAfter(verdict.ballInHand)) return;
     if (turn === "you" && verdict.ballInHand) {
       phase = "hand";
       showCue = false;
@@ -935,24 +918,12 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   }
 
   function respot(b: Ball) {
-    b.potted = false;
-    b.vx = 0;
-    b.vz = 0;
-    b.spin = 0;
-    b.follow = 0;
-    b.x = TABLE_L;
-    b.z = TABLE_W;
-    for (let i = 0; i < 10; i++) {
-      const x = FOOT_X - i * BALL_R * 2.2;
-      const z = i % 2 === 0 ? 0 : 0.07;
-      if (canPlace(balls, x, z, false)) {
-        b.x = x;
-        b.z = z;
-        return;
-      }
-    }
-    b.x = FOOT_X;
-    b.z = 0.16;
+    const preferred = Array.from({ length: 10 }, (_, i) => ({
+      x: FOOT_X - i * BALL_R * 2.2,
+      z: i % 2 === 0 ? 0 : 0.07,
+    }));
+    preferred.push({ x: FOOT_X, z: 0.16 });
+    spotObjectBall(balls, b.id, 10, BALL_R * 2.2, preferred);
   }
 
   function applyCalledPots() {
@@ -972,31 +943,31 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     shot.potted = keep;
   }
 
-  function placeCueAfter(hand: "anywhere" | "kitchen" | null) {
+  function placeCueAfter(hand: "anywhere" | "kitchen" | null, preferred?: { x: number; z: number }): boolean {
     const cueB = cueBall();
-    if (!cueB.potted && !hand) return;
+    if (!cueB.potted && !hand) return true;
+    kitchenOnly = hand === "kitchen";
+    const position = findCuePlacement(balls, kitchenOnly, preferred ?? cueB);
+    if (!position) {
+      phase = "over";
+      showCue = false;
+      power = 0;
+      publish("Партия остановлена", "Не найдена допустимая позиция битка. Вернитесь в меню.");
+      return false;
+    }
+    cueB.x = position.x;
+    cueB.z = position.z;
     cueB.potted = false;
     cueB.vx = 0;
     cueB.vz = 0;
     cueB.spin = 0;
-    kitchenOnly = hand === "kitchen";
-    if (!canPlace(balls, kitchenOnly ? HEAD_STRING - 0.04 : cueB.x, cueB.z, kitchenOnly)) {
-      cueB.x = kitchenOnly ? HEAD_STRING - 0.06 : 0;
-      cueB.z = 0.18;
-    } else if (kitchenOnly) {
-      cueB.x = Math.min(cueB.x, HEAD_STRING - 0.02);
-    }
+    cueB.follow = 0;
+    return true;
   }
 
   function finishDaily() {
     const cueB = cueBall();
-    if (cueB.potted) {
-      cueB.potted = false;
-      cueB.x = HEAD_STRING;
-      cueB.z = 0.04;
-      cueB.vx = 0;
-      cueB.vz = 0;
-    }
+    if (cueB.potted && !placeCueAfter(null, { x: HEAD_STRING, z: 0.04 })) return;
     if (dailyGoal(balls)) {
       const best = useGame.getState().dailyBest;
       const better = best === 0 || dailyShots < best;
@@ -1028,13 +999,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     isBreak = false;
     if (verdict.continueTurn) {
       const cueB = cueBall();
-      if (cueB.potted) {
-        cueB.potted = false;
-        cueB.x = 0;
-        cueB.z = 0.12;
-        cueB.vx = 0;
-        cueB.vz = 0;
-      }
+      if (cueB.potted && !placeCueAfter(null, { x: 0, z: 0.12 })) return;
       phase = turn === "you" ? "aim" : "ai";
       showCue = turn === "you";
       const low = lowestUp(balls);
@@ -1043,7 +1008,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       return;
     }
     turn = turn === "you" ? "rival" : "you";
-    placeCueAfter(verdict.ballInHand);
+    if (!placeCueAfter(verdict.ballInHand)) return;
     if (turn === "you" && verdict.ballInHand) {
       phase = "hand";
       showCue = false;
@@ -1106,7 +1071,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     }
     isBreak = false;
     if (verdict.continueTurn) {
-      placeCueAfter(null);
+      if (!placeCueAfter(null)) return;
       phase = "aim";
       showCue = true;
       turn = "you";
@@ -1117,7 +1082,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     seat = otherSeat(seat);
     yourGroup = groups[seat];
     passHand = verdict.ballInHand;
-    placeCueAfter(verdict.ballInHand);
+    if (!placeCueAfter(verdict.ballInHand)) return;
     phase = "pass";
     showCue = false;
     turn = "you";
@@ -1217,10 +1182,17 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   function scheduleRival(ballInHand: boolean, kitchen: boolean) {
     const token = life;
     window.setTimeout(() => {
-      if (dead || token !== life || phase !== "ai") return;
+      if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
       const group: Group | null = open ? null : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
       const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
       const raw = chooseShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, only);
+      if (!raw || (ballInHand && (!raw.place || !canPlace(balls, raw.place.x, raw.place.z, kitchen)))) {
+        phase = "over";
+        showCue = false;
+        power = 0;
+        publish("Партия остановлена", "Не найдена допустимая позиция для удара. Вернитесь в меню.");
+        return;
+      }
       const plan = shapeShot(raw, useGame.getState().difficulty);
       if (plan.place) {
         const cueB = cueBall();
@@ -1235,7 +1207,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       const t0 = performance.now();
       showCue = true;
       const glide = () => {
-        if (dead || token !== life) return;
+        if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
         const k = Math.min(1, (performance.now() - t0) / 680);
         const e = 1 - (1 - k) ** 3;
         const d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
@@ -1244,7 +1216,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
         if (k < 1) requestAnimationFrame(glide);
         else {
           window.setTimeout(() => {
-            if (dead || token !== life || phase !== "ai") return;
+            if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
             beginStroke(plan.power, false);
           }, 120);
         }
@@ -1287,7 +1259,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     cuePull = 0;
     cueThrust = 0;
     strokeT = 0;
-    spaceCharge = false;
+    resetKeyboard();
     if (next === "eight" || next === "hotseat" || next === "nine") {
       phase = "hand";
       kitchenOnly = true;
@@ -1328,6 +1300,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     startDaily: () => begin("daily"),
     startHotseat: () => begin("hotseat"),
     backToMenu: () => {
+      resetKeyboard();
       life++;
       phase = "attract";
       mode = null;
@@ -1363,7 +1336,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       power = Math.max(0, Math.min(1, v));
     },
     releaseShot: () => {
-      spaceCharge = false;
+      if (spaceCharge) return;
       fire();
     },
     rerack: () => {
@@ -1372,6 +1345,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     undo: () => {
       if (!undoSnap || (mode !== "practice" && mode !== "daily")) return;
       if (phase === "shot" || phase === "stroke" || phase === "replay") return;
+      resetKeyboard();
       restoreBalls(balls, undoSnap);
       if (mode === "daily" && dailyShots > 0) dailyShots -= 1;
       phase = "aim";
@@ -1381,8 +1355,8 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       publish(mode === "daily" ? "Стол дня" : "Тренировка", mode === "daily" ? `${dailyShots} уд.` : "Удар отменён");
     },
     replay: () => {
-      if (tape.length < 2) return;
-      if (phase === "shot" || phase === "stroke" || phase === "hand") return;
+      if (tape.length < 2 || !canReplayFrom(phase, turn)) return;
+      resetKeyboard();
       replayT = 0;
       phase = "replay";
       showCue = false;
@@ -1395,11 +1369,12 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
         publish(useGame.getState().hud, hintLine(false));
         return;
       }
-      useGame.getState().grantCoins(-HINT_COST);
       const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
       const group: Group | null =
         mode === "hotseat" ? groups[seat] : open ? null : yourGroup;
       const plan = chooseShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, false, false, only);
+      if (!plan) { publish("Подсказка", "Нет доступного удара"); return; }
+      useGame.getState().grantCoins(-HINT_COST);
       angle = plan.angle;
       publish("Подсказка", hintLine(true));
     },
@@ -1433,9 +1408,13 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   };
 
   function onKeyDown(e: KeyboardEvent) {
-    if (e.code === "Space") e.preventDefault();
+    if (isUiTarget(e.target) || phase !== "aim" || turn !== "you") return;
+    if (e.code !== "Space" && e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
+    e.preventDefault();
     keys.add(e.code);
-    if (e.code === "Space" && phase === "aim" && turn === "you") {
+    if (e.code === "Space") {
+      if (e.repeat || spaceCharge) return;
+      power = 0;
       spaceCharge = true;
       audio.unlock();
     }
@@ -1444,27 +1423,63 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     keys.delete(e.code);
     if (e.code === "Space" && spaceCharge) {
       spaceCharge = false;
-      fire();
+      if (phase === "aim" && turn === "you" && !isUiTarget(e.target)) fire();
+      else power = 0;
     }
+  }
+  function isUiTarget(target: EventTarget | null): boolean {
+    const el = target as Element | null;
+    return !!el && typeof el.closest === "function" && !!el.closest("button,input,textarea,select,a,[contenteditable=true],[role=button]");
+  }
+  function resetKeyboard() {
+    keys.clear();
+    if (spaceCharge) power = 0;
+    spaceCharge = false;
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (dragging && (pointerLife !== life || pointerPhase !== phase || turn !== "you")) clearPointer();
+    if (dragging || !e.isPrimary || e.button !== 0) return;
     if (phase !== "aim" && phase !== "hand") return;
     if (turn !== "you") return;
+    const p = tablePoint(e);
+    if (!p) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch { return; }
     audio.unlock();
     dragging = true;
     pointerId = e.pointerId;
-    canvas.setPointerCapture(e.pointerId);
-    const p = tablePoint(e);
+    pointerLife = life;
+    pointerPhase = phase;
     origin = p;
     angle0 = angle;
-    if (phase === "hand" && p && canPlace(balls, p.x, p.z, kitchenOnly)) {
+    startHandX = cueBall().x;
+    startHandZ = cueBall().z;
+    if (phase === "hand" && canPlace(balls, p.x, p.z, kitchenOnly)) {
+      handX = p.x;
+      handZ = p.z;
       cueBall().x = p.x;
       cueBall().z = p.z;
     }
   }
+  function clearPointer() {
+    const id = pointerId;
+    dragging = false;
+    pointerId = -1;
+    pointerLife = -1;
+    pointerPhase = null;
+    origin = null;
+    try { if (id >= 0 && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id); } catch { /* capture was released */ }
+  }
+  function currentPointer(e: PointerEvent): boolean {
+    if (!dragging || e.pointerId !== pointerId) return false;
+    if (pointerLife !== life || pointerPhase !== phase || turn !== "you") {
+      clearPointer();
+      return false;
+    }
+    return true;
+  }
   function onPointerMove(e: PointerEvent) {
-    if (!dragging || e.pointerId !== pointerId || !origin) return;
+    if (!currentPointer(e) || !origin) return;
     const p = tablePoint(e);
     if (!p) return;
     if (phase === "hand") {
@@ -1485,14 +1500,16 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     angle = angle0 + perp * 1.15;
   }
   function onPointerUp(e: PointerEvent) {
-    if (!dragging || e.pointerId !== pointerId) return;
-    dragging = false;
+    if (!currentPointer(e)) return;
+    const startOrigin = origin;
     const p = tablePoint(e);
+    clearPointer();
     if (phase === "hand") {
       if (p && canPlace(balls, p.x, p.z, kitchenOnly)) {
         cueBall().x = p.x;
         cueBall().z = p.z;
       } else {
+        if (!canPlace(balls, handX, handZ, kitchenOnly)) return;
         cueBall().x = handX;
         cueBall().z = handZ;
       }
@@ -1501,7 +1518,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       publish("Ваш ход", "Крутите прицел. Если луза загорелась — шар идёт в неё.");
       return;
     }
-    if (phase === "aim" && origin && p) {
+    if (phase === "aim" && startOrigin && p) {
       if ((mode === "eight" || mode === "hotseat") && useGame.getState().callPocket) {
         const pocket = pocketAt(p.x, p.z);
         if (pocket >= 0) {
@@ -1510,7 +1527,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
           return;
         }
       }
-      const dist = Math.hypot(p.x - origin.x, p.z - origin.z);
+      const dist = Math.hypot(p.x - startOrigin.x, p.z - startOrigin.z);
       if (dist < 0.05) {
         const c = cueBall();
         const dx = p.x - c.x;
@@ -1519,15 +1536,30 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       }
     }
   }
+  function onPointerCancel(e: PointerEvent) {
+    if (!currentPointer(e)) return;
+    if (phase === "hand") {
+      handX = startHandX;
+      handZ = startHandZ;
+      cueBall().x = startHandX;
+      cueBall().z = startHandZ;
+    } else if (phase === "aim") {
+      angle = angle0;
+    }
+    clearPointer();
+  }
 
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerCancel);
+  canvas.addEventListener("lostpointercapture", onPointerCancel);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", resetKeyboard);
   const onVis = () => {
     if (document.visibilityState === "visible") audio.unlock();
+    else resetKeyboard();
   };
   document.addEventListener("visibilitychange", onVis);
 
@@ -1720,9 +1752,11 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", onPointerUp);
-    canvas.removeEventListener("pointercancel", onPointerUp);
+    canvas.removeEventListener("pointercancel", onPointerCancel);
+    canvas.removeEventListener("lostpointercapture", onPointerCancel);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", resetKeyboard);
     document.removeEventListener("visibilitychange", onVis);
     tableApi.current = null;
     ballGeo.dispose();

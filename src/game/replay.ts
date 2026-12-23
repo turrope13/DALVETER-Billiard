@@ -1,4 +1,9 @@
 import type { Ball } from "./physics";
+import type { Phase } from "./store.ts";
+
+export function canReplayFrom(phase: Phase | "stroke", turn: "you" | "rival"): boolean {
+  return phase === "aim" && turn === "you";
+}
 
 export type ReplaySample = { id: number; x: number; z: number; potted: boolean };
 export type ReplayTape = ReplaySample[][];

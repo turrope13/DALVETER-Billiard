@@ -8,3 +8,7 @@
 - P1: separate WPA rule profile required; do not silently change existing club rules. 8-ball break, first contact, called pocket, 9-ball rack/push-out/3 fouls differ from WPA 2026.
 - P2: no service worker/offline reload proof and no active match restart restoration. Local profile only; APK not tested.
 - No license assigned to exported project; owner authorizes source publication, not blanket open-source relicensing. Do not copy external assets or Grok exports; retain dependency notices before shipping bundles.
+
+## Cycle 002 follow-up
+- Input cancellation, mixed keyboard/pointer, stale replay and cue placement have new deterministic local regressions and fixes in candidate; browser touch confirmation pending. Do not equate handler fixture with real dispatch.
+- Still open: real max-power grazing tunneling from legal position, profile data validation/storage exceptions, false-foul banner in nine-ball, mobile low-contrast HUD and cropped table, persistent replay chronology, WebGL error recovery, install manifest/icons and physical Android. Baseline actual software-GL captures confirm rendered table, but camera and accessibility need improvement.

@@ -11,3 +11,6 @@ npm run preview
 ```
 
 Сборка требует установленных зависимостей. После сборки симулятор обслуживается локальным HTTP-сервером; подключение к удалённому игровому серверу не предусмотрено. Проверка физического Android-устройства и лицензий для публикации остаётся отдельной задачей.
+
+## Offline cache (experimental)
+Production build generates a deterministic, SHA-256-verified same-scope service worker and asset list. First online navigation and subsequent control are required. No forced update mid-game. Browser verification and installable web manifest are separate gates, Android not verified.

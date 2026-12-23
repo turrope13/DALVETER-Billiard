@@ -196,27 +196,69 @@
     "role": "Mobile Input Engineer",
     "task": "Reproduce pointercancel and pointer ownership bug; fix gesture state with test",
     "priority": "P1",
-    "status": "READY"
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
   },
   {
     "id": "BIL-026",
     "role": "AI Opponent Engineer",
     "task": "Replay cannot suspend live rival turn; state guard and deterministic regression",
     "priority": "P1",
-    "status": "READY"
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
   },
   {
     "id": "BIL-027",
     "role": "Physics Mechanics Engineer",
     "task": "Repair remaining cue placement and called-pocket respot; reject nonfinite coords",
     "priority": "P1",
-    "status": "READY"
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
   },
   {
     "id": "BIL-028",
     "role": "Android & PWA Engineer",
     "task": "Generate versioned content-hashed precache, verify update and offline reload",
     "priority": "P1",
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
+  },
+  {
+    "id": "BIL-029",
+    "role": "Persistence Engineer",
+    "task": "Validate v1 localStorage fields, keep valid purchases/values; fail-safe read/write and migration",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-030",
+    "role": "UI/UX Designer",
+    "task": "Replace text-derived false foul banner with explicit outcome state; readable opaque HUD, pinned Menu at 320/390dp",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-031",
+    "role": "Physics Mechanics Engineer",
+    "task": "Max-speed grazing tunneling RED from legal placement; narrowly validated swept collision",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-032",
+    "role": "3D Rendering Engineer",
+    "task": "Camera fit based on all pocket and cue projected bounds in portrait/landscape; compare real browser captures",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-033",
+    "role": "AI Opponent Engineer",
+    "task": "Find legal safety when lowest ball blocked; deterministic seeded replay and simulated legality",
+    "priority": "P2",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-034",
+    "role": "Replay Engineer",
+    "task": "Deterministic tick-based replay independent of render batching; preserve terminal sample",
+    "priority": "P2",
     "status": "READY"
   }
 ]

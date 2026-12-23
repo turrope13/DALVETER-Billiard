@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
+import { canReplayFrom } from "@/game/replay";
 import { CUES, FELTS, STAKE, tableApi, useGame, type CueId, type FeltId } from "@/game/store";
 
 const SOLIDS = [1, 2, 3, 4, 5, 6, 7];
@@ -41,6 +43,7 @@ export function ClubChrome() {
   const down = useGame((s) => s.down);
   const result = useGame((s) => s.result);
   const phase = useGame((s) => s.phase);
+  const turn = useGame((s) => s.turn);
   const mode = useGame((s) => s.mode);
   const volume = useGame((s) => s.volume);
   const shake = useGame((s) => s.shake);
@@ -57,6 +60,7 @@ export function ClubChrome() {
   const ownedFelts = useGame((s) => s.ownedFelts);
   const [note, setNote] = useState("");
   const [spin, setSpin] = useState({ x: 0, y: 0 });
+  const cancelPowerPull = useRef<(() => void) | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
   const dailyTaken = lastDaily === today;
@@ -330,7 +334,7 @@ export function ClubChrome() {
               ))}
             </div>
           </div>
-          <PowerPull disabled={phase !== "aim"} />
+          <PowerPull disabled={phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
           <div className="pointer-events-auto mt-auto flex items-end gap-2 px-4 pb-4 sm:px-6">
             <div className="flex shrink-0 gap-2">
               <HoldNudge dir={-1} label="Прицел левее" />
@@ -340,14 +344,15 @@ export function ClubChrome() {
               {(mode === "practice" || mode === "daily") && (
                 <button
                   className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                  onClick={() => tableApi.current?.undo()}
+                  onClick={() => { cancelPowerPull.current?.(); tableApi.current?.undo(); }}
                 >
                   Назад
                 </button>
               )}
               <button
                 className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                onClick={() => tableApi.current?.replay()}
+                disabled={!canReplayFrom(phase, turn)}
+                onClick={() => { cancelPowerPull.current?.(); tableApi.current?.replay(); }}
               >
                 Повтор
               </button>
@@ -360,14 +365,14 @@ export function ClubChrome() {
               {(mode === "practice" || mode === "daily" || mode === "nine") && (
                 <button
                   className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                  onClick={() => tableApi.current?.rerack()}
+                  onClick={() => { cancelPowerPull.current?.(); tableApi.current?.rerack(); }}
                 >
                   Снова
                 </button>
               )}
               <button
                 className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                onClick={() => tableApi.current?.backToMenu()}
+                onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
               >
                 Меню
               </button>
@@ -415,7 +420,7 @@ export function ClubChrome() {
                   </button>
                   <button
                     className="h-12 rounded-xl border border-brass text-ivory"
-                    onClick={() => tableApi.current?.backToMenu()}
+                    onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
                   >
                     В клуб
                   </button>
@@ -437,15 +442,40 @@ export function ClubChrome() {
   );
 }
 
-function PowerPull({ disabled }: { disabled: boolean }) {
+function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefObject<(() => void) | null> }) {
   const ref = useRef<HTMLDivElement>(null);
-  const startY = useRef(0);
-  const pulling = useRef(false);
-
-  function pullTo(clientY: number) {
-    const h = ref.current?.getBoundingClientRect().height ?? 220;
-    const next = Math.max(0, Math.min(1, (clientY - startY.current) / (h * 0.82)));
-    tableApi.current?.setPower(next);
+  const drag = useRef<PowerDrag | null>(null);
+  const commit = useCallback((next: PullTransition) => {
+    const previous = drag.current;
+    drag.current = next.drag;
+    if (next.power !== undefined) tableApi.current?.setPower(next.power);
+    if (next.release) tableApi.current?.releaseShot();
+    if (previous && !next.drag) {
+      const el = ref.current;
+      try { if (el?.hasPointerCapture(previous.pointerId)) el.releasePointerCapture(previous.pointerId); } catch { /* capture was released */ }
+    }
+  }, []);
+  const cancel = useCallback(() => commit(transitionPowerPull(drag.current, { type: "reset" })), [commit]);
+  useEffect(() => {
+    cancelRef.current = cancel;
+    const onVisibilityChange = () => { if (document.visibilityState !== "visible") cancel(); };
+    window.addEventListener("blur", cancel);
+    window.addEventListener("resize", cancel);
+    window.addEventListener("pagehide", cancel);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      cancel();
+      if (cancelRef.current === cancel) cancelRef.current = null;
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("resize", cancel);
+      window.removeEventListener("pagehide", cancel);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [cancelRef, cancel]);
+  useEffect(() => { if (disabled) cancel(); }, [disabled, cancel]);
+  function enabledNow() {
+    const s = useGame.getState();
+    return !disabled && s.screen === "table" && s.phase === "aim" && s.turn === "you";
   }
 
   return (
@@ -456,26 +486,27 @@ function PowerPull({ disabled }: { disabled: boolean }) {
         (disabled ? "opacity-40" : "")
       }
       onPointerDown={(e) => {
-        if (disabled) return;
-        pulling.current = true;
-        startY.current = e.clientY;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        tableApi.current?.setPower(0);
+        if (drag.current) return;
+        const next = transitionPowerPull(drag.current, {
+          type: "start", pointerId: e.pointerId, clientY: e.clientY,
+          bounds: e.currentTarget.getBoundingClientRect(), enabled: enabledNow(), primary: e.isPrimary, button: e.button,
+        });
+        if (!next.drag) return;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { return; }
+        commit(next);
       }}
       onPointerMove={(e) => {
-        if (!pulling.current || disabled) return;
-        pullTo(e.clientY);
+        if (drag.current?.pointerId !== e.pointerId) return;
+        commit(transitionPowerPull(drag.current, { type: "move", pointerId: e.pointerId, clientY: e.clientY, bounds: e.currentTarget.getBoundingClientRect(), enabled: enabledNow() }));
       }}
-      onPointerUp={() => {
-        if (!pulling.current) return;
-        pulling.current = false;
-        tableApi.current?.releaseShot();
+      onPointerUp={(e) => {
+        if (drag.current?.pointerId !== e.pointerId) return;
+        commit(transitionPowerPull(drag.current, { type: "up", pointerId: e.pointerId, clientY: e.clientY, bounds: e.currentTarget.getBoundingClientRect(), enabled: enabledNow() }));
       }}
-      onPointerCancel={() => {
-        pulling.current = false;
-        tableApi.current?.setPower(0);
-      }}
+      onPointerCancel={(e) => commit(transitionPowerPull(drag.current, { type: "cancel", pointerId: e.pointerId }))}
+      onLostPointerCapture={(e) => commit(transitionPowerPull(drag.current, { type: "cancel", pointerId: e.pointerId }))}
       aria-label="Сила удара"
+      aria-disabled={disabled}
     >
       <div className="relative w-full flex-1">
         <div className="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 overflow-hidden rounded-full border border-brass-dim bg-ink/80">

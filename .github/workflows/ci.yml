@@ -26,5 +26,6 @@ jobs:
       - name: Install pinned dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm run test:pwa
       - run: npm run typecheck
       - run: npm run build

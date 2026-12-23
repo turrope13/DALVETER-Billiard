@@ -9,10 +9,11 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-sw.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test-game.mjs"
+    "test": "node scripts/test-game.mjs",
+    "test:pwa": "node --test scripts/test-pwa.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

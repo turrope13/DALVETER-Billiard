@@ -1,4 +1,4 @@
-import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace } from "./physics";
+import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace, findCuePlacement } from "./physics";
 import type { Group } from "./rules";
 
 export type PlannedShot = {
@@ -55,7 +55,7 @@ export function chooseShot(
   ballInHand: boolean,
   kitchenOnly: boolean,
   onlyId?: number,
-): PlannedShot {
+): PlannedShot | null {
   const cue = balls.find((b) => b.id === 0)!;
   const own = balls.filter((b) => {
     if (b.potted || b.id === 0) return false;
@@ -69,6 +69,8 @@ export function chooseShot(
   const places: { x: number; z: number }[] = ballInHand
     ? candidatePlaces(balls, kitchenOnly)
     : [{ x: cue.x, z: cue.z }];
+
+  if (!places.length) return null;
 
   let best = -1e9;
   let pick: PlannedShot = { angle: 0, power: 0.45, place: null };
@@ -117,7 +119,7 @@ export function chooseShot(
       onlyId != null
         ? balls.find((b) => !b.potted && b.id === onlyId)
         : (own[0] ?? balls.find((b) => !b.potted && b.id !== 0));
-    if (!target) return { angle: 0.2, power: 0.3, place: null };
+    if (!target) return null;
     const place = places[0]!;
     return {
       angle: Math.atan2(target.z - place.z, target.x - place.x) + (Math.random() - 0.5) * 0.08,
@@ -139,6 +141,9 @@ function candidatePlaces(balls: Ball[], kitchenOnly: boolean): { x: number; z: n
       if (canPlace(balls, x, z, kitchenOnly)) out.push({ x, z });
     }
   }
-  if (!out.length) out.push({ x: -TABLE_L / 4 - 0.05, z: 0.04 });
+  if (!out.length) {
+    const fallback = findCuePlacement(balls, kitchenOnly, { x: -TABLE_L / 4 - 0.05, z: 0.04 });
+    if (fallback) out.push(fallback);
+  }
   return out;
 }
