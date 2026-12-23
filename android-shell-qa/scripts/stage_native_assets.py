@@ -122,13 +122,30 @@ final class VerifiedAssets {
     out['receipt.json']=(json.dumps(report,indent=2,ensure_ascii=False)+'\n').encode()
     return out,report
 
+def verify_stage(at,expected):
+    """Verify input only; never mkdir, delete, copy, or repair staged files."""
+    at=Path(at)
+    if not at.exists() or at.is_symlink() or not at.is_dir():
+        raise ValueError('Immutable stage missing or not a regular directory; pre-stage verified bytes outside Gradle build output')
+    names,dirs=tree(at)
+    parents={p.as_posix() for name in expected for p in PurePosixPath(name).parents if p.as_posix()!='.'}
+    wanted=set(expected)
+    missing=sorted(wanted-names)
+    extra=names-wanted
+    missing_dirs=parents-dirs
+    extra_dirs=dirs-parents
+    changed=sorted(name for name in names&wanted if read(at/name)!=expected[name])
+    if missing or extra or missing_dirs or extra_dirs or changed:
+        # Log known public expected asset names and only counts for arbitrary
+        # unexpected names; no contents, absolute paths, or untrusted strings.
+        raise ValueError(f'Immutable stage differs: missing={len(missing)} extra={len(extra)} '
+                         f'missing_dirs={len(missing_dirs)} extra_dirs={len(extra_dirs)} changed={len(changed)}; '
+                         f'known_missing={missing[:5]} known_changed={changed[:5]}; '
+                         'not repaired; retain evidence and pre-stage a fresh isolated output')
+
 def stage(out,expected):
     out=Path(out)
-    def verify(at):
-        names,dirs=tree(at)
-        parents={p.as_posix() for name in expected for p in PurePosixPath(name).parents if p.as_posix()!='.'}
-        if names!=set(expected) or dirs!=parents or any(read(at/name)!=blob for name,blob in expected.items()):raise ValueError('Existing generated tree differs; review and clean build output')
-    if out.exists() or out.is_symlink():verify(out);return
+    if out.exists() or out.is_symlink():verify_stage(out,expected);return
     out.parent.mkdir(parents=True,exist_ok=True)
     # The caller owns a private build directory; do not overwrite or delete
     # existing output. A failed verify cannot authorize stale artifact reuse.
@@ -137,13 +154,15 @@ def stage(out,expected):
         for name,blob in expected.items():
             p=ready/name;p.parent.mkdir(parents=True,exist_ok=True)
             with p.open('xb') as f:f.write(blob)
-        verify(ready)
+        verify_stage(ready,expected)
         if out.exists() or out.is_symlink():raise FileExistsError('Build output appeared during staging')
         ready.rename(out)
-    verify(out)
+    verify_stage(out,expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--web',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    pin=verify_web_sources(a.web);native=verify_dist(a.web,pin);expected,report=generated_outputs(native,pin);stage(a.out,expected)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--web',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--verify-only',action='store_true',help='Require a complete pre-staged immutable tree; write nothing');a=p.parse_args()
+    pin=verify_web_sources(a.web);native=verify_dist(a.web,pin);expected,report=generated_outputs(native,pin)
+    if a.verify_only:verify_stage(a.out,expected)
+    else:stage(a.out,expected)
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

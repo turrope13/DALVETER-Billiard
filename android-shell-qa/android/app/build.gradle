@@ -25,24 +25,26 @@ android {
 
 dependencies { implementation 'androidx.webkit:webkit:1.18.0' }
 
-// Build-only immutable output tree. No Gradle task invokes npm/network or
-// imports arbitrary dist assets; require an already independently checked native dist.
+// Pre-stage verified immutable native assets OUTSIDE Gradle's build/output
+// tree. Gradle may pre-create or clean declared output directories. This task
+// owns no output and must never create, replace, or delete its input stage.
 def candidate = rootProject.projectDir.parentFile
 def webInput = file(findProperty('dalveterWebDir') ?: new File(candidate, 'web-work'))
-def generated = layout.buildDirectory.dir('generated/verifiedWeb')
-android.sourceSets.main.assets.srcDir(generated.map { it.dir('assets') })
-android.sourceSets.main.java.srcDir(generated.map { it.dir('java') })
-def verifyWeb = tasks.register('prepareVerifiedWeb', Exec) {
+def staged = new File(candidate, '.verified-native-web')
+android.sourceSets.main.assets.srcDir(new File(staged, 'assets'))
+android.sourceSets.main.java.srcDir(new File(staged, 'java'))
+def verifyWeb = tasks.register('verifyPreparedWeb', Exec) {
     group = 'verification'
-    description = 'Verify exact Android-flavor assets, stage no SW, generate closed route inventory.'
+    description = 'Verify exact pre-staged Android assets and route inventory; write nothing.'
     inputs.file new File(candidate, 'native-dist-pin.json')
     inputs.file new File(candidate, 'scripts/stage_native_assets.py')
     inputs.dir new File(webInput, 'dist-android')
-    outputs.dir generated
-    outputs.upToDateWhen { false }
+    inputs.dir staged
+    // No declared outputs: verifier executes each build and Gradle cannot
+    // own/clean this externally staged immutable input as its output.
     workingDir candidate
     commandLine 'python3', '-B', new File(candidate, 'scripts/stage_native_assets.py').absolutePath,
-        '--web', webInput.absolutePath, '--out', generated.get().asFile.absolutePath
+        '--web', webInput.absolutePath, '--out', staged.absolutePath, '--verify-only'
 }
 tasks.named('preBuild').configure { dependsOn verifyWeb }
 // Explicitly wire source/assets tasks in addition to preBuild for variants.

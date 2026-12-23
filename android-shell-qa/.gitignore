@@ -10,3 +10,4 @@
 *.jks
 __pycache__/
 /web-repro/
+/.verified-native-web/

@@ -56,9 +56,9 @@ jobs:
           # Build the unchanged PWA output for the separate host control.
           (cd web-work; env -i PATH="$PATH" HOME="$HOME" CI=true TZ=UTC LC_ALL=C node node_modules/vite/bin/vite.js build --mode production --outDir dist-pwa; node scripts/build-sw.mjs dist-pwa)
           python3 -B scripts/test_shell_host.py
-          python3 -B scripts/stage_native_assets.py --web web-work --out android/app/build/generated/verifiedWeb
+          python3 -B scripts/stage_native_assets.py --web web-work --out .verified-native-web
           route_classes=$(mktemp -d)
-          java scripts/SourceCompile.java -d "$route_classes" android/app/src/main/java/ru/dalveter/billiard/qa/LocalRoute.java android/app/build/generated/verifiedWeb/java/ru/dalveter/billiard/qa/VerifiedAssets.java scripts/RouteProbe.java
+          java scripts/SourceCompile.java -d "$route_classes" android/app/src/main/java/ru/dalveter/billiard/qa/LocalRoute.java .verified-native-web/java/ru/dalveter/billiard/qa/VerifiedAssets.java scripts/RouteProbe.java
           java -cp "$route_classes" ru.dalveter.billiard.qa.RouteProbe
       - name: Acquire tiny official SHA-pinned wrapper JAR only
         shell: bash
@@ -80,6 +80,8 @@ jobs:
           # compiler errors, exact graph, or debug build, not release readiness.
           DALVETER_BOOTSTRAP_DEPENDENCIES=1 android/gradlew --no-daemon --write-locks --write-verification-metadata sha256 :app:checkDebugAarMetadata :app:lintDebug :app:assembleDebug
           for needed in android/gradle/verification-metadata.xml android/app/gradle.lockfile; do test -s "$needed"; sha256sum "$needed"; done
+          # Confirm Gradle consumed but never altered our external immutable input.
+          python3 -B scripts/stage_native_assets.py --web web-work --out .verified-native-web --verify-only > /dev/null
           scripts/inspect_debug_apk.sh android/app/build/outputs/apk/debug/app-debug.apk
           echo 'Dependency review/offline replay, APK install, native worker, SAF, update and physical device NOT_RUN'
       # Deliberately no actions/upload-artifact, setup-gradle cache, deployment,

@@ -42,5 +42,5 @@ with zipfile.ZipFile(sys.argv[2]) as z:
     assert not libs
 print('MANIFEST_AND_NATIVE_LIB_GATE_PASS')
 PY
-python3 -B "$here/scripts/verify_apk_assets.py" --apk "$apk" --receipt "$here/android/app/build/generated/verifiedWeb/receipt.json"
+python3 -B "$here/scripts/verify_apk_assets.py" --apk "$apk" --receipt "$here/.verified-native-web/receipt.json"
 printf 'DEBUG_APK_ASSET_INSPECTION_ONLY; Android install and runtime acceptance NOT_RUN\n'

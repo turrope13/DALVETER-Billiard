@@ -3,7 +3,7 @@ import json,shutil,tempfile,unittest,sys,xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
 sys.dont_write_bytecode=True
-from stage_native_assets import ROOT,verify_web_sources,verify_dist,generated_outputs,stage,existing_verifier
+from stage_native_assets import ROOT,verify_web_sources,verify_dist,generated_outputs,stage,verify_stage,existing_verifier
 from verify_apk_assets import verify as verify_archive
 WEB=ROOT/'web-work';ANDROID=ROOT/'android'
 A='{http://schemas.android.com/apk/res/android}'
@@ -51,6 +51,39 @@ class ShellPreflight(unittest.TestCase):
    a=Path(d)/'a';stage(a,self.expected);p=a/'assets/billiard/index.html';p.write_bytes(b'changed')
    with self.assertRaises(ValueError):stage(a,self.expected)
    self.assertEqual(p.read_bytes(),b'changed')
+ def test_gradle_precreated_empty_dir_never_healed(self):
+  with tempfile.TemporaryDirectory() as d:
+   old=Path(d)/'app/build/generated/verifiedWeb';old.mkdir(parents=True)
+   with self.assertRaisesRegex(ValueError,'missing=15 extra=0'):
+    stage(old,self.expected)
+   with self.assertRaisesRegex(ValueError,'missing=15 extra=0'):
+    verify_stage(old,self.expected)
+   self.assertEqual(list(old.iterdir()),[])
+ def test_external_stage_ignores_gradle_output_lifecycle(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);old=root/'android/app/build/generated/verifiedWeb';old.mkdir(parents=True)
+   pre=root/'.verified-native-web';stage(pre,self.expected);verify_stage(pre,self.expected)
+   self.assertEqual(list(old.iterdir()),[])
+   shutil.rmtree(root/'android/app/build');verify_stage(pre,self.expected)
+   self.assertEqual((pre/'receipt.json').read_bytes(),self.expected['receipt.json'])
+ def test_verify_only_missing_does_not_create(self):
+  with tempfile.TemporaryDirectory() as d:
+   pre=Path(d)/'.verified-native-web'
+   with self.assertRaisesRegex(ValueError,'missing or not a regular directory'):verify_stage(pre,self.expected)
+   self.assertFalse(pre.exists())
+ def test_verify_only_missing_file_does_not_repair(self):
+  with tempfile.TemporaryDirectory() as d:
+   pre=Path(d)/'.verified-native-web';stage(pre,self.expected);target=pre/'receipt.json';target.unlink()
+   with self.assertRaisesRegex(ValueError,"missing=1 extra=0.*known_missing=\['receipt.json'\]"):verify_stage(pre,self.expected)
+   self.assertFalse(target.exists())
+ def test_verify_only_extra_and_mutation_do_not_repair(self):
+  with tempfile.TemporaryDirectory() as d:
+   pre=Path(d)/'.verified-native-web';stage(pre,self.expected)
+   target=pre/'assets/billiard/index.html';target.write_bytes(b'changed');extra=pre/'unexpected';extra.write_bytes(b'other')
+   with self.assertRaisesRegex(ValueError,'missing=0 extra=1.*changed=1.*known_changed=') as exc:verify_stage(pre,self.expected)
+   self.assertNotIn('unexpected',str(exc.exception));self.assertEqual(target.read_bytes(),b'changed');self.assertEqual(extra.read_bytes(),b'other')
+ def test_gradle_verifier_only_consumes_external_input(self):
+  s=(ANDROID/'app/build.gradle').read_text();self.assertIn("new File(candidate, '.verified-native-web')",s);self.assertIn('inputs.dir staged',s);self.assertIn("'--verify-only'",s);self.assertIn("tasks.register('verifyPreparedWeb', Exec)",s);self.assertNotIn('outputs.dir',s);self.assertNotIn("layout.buildDirectory.dir('generated/verifiedWeb')",s)
  def test_source_manifest_no_permissions_no_providers(self):
   root=ET.parse(ANDROID/'app/src/main/AndroidManifest.xml').getroot();self.assertEqual(root.findall('uses-permission'),[]);app=root.find('application');self.assertEqual(app.get(A+'usesCleartextTraffic'),'false');self.assertEqual(app.get(A+'allowBackup'),'false');self.assertEqual(len(app.findall('activity')),1);self.assertEqual(app.find('activity').get(A+'exported'),'true');self.assertEqual(app.findall('provider')+app.findall('service')+app.findall('receiver'),[])
  def test_source_no_js_or_file_bridge(self):
