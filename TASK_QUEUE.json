@@ -1,0 +1,308 @@
+[
+  {
+    "id": "BIL-01",
+    "role": "Chief Architect",
+    "task": "standalone shell architecture and dependency isolation",
+    "priority": "P0",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-02",
+    "role": "Physics Mechanics Engineer",
+    "task": "verify collision invariants and focused regression",
+    "priority": "P1",
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "swept corner and 40 scoring cases, 338 unit, 28 full simulated matches"
+  },
+  {
+    "id": "BIL-03",
+    "role": "Spin Physics Engineer",
+    "task": "measured slide/roll/spin transition model",
+    "priority": "P1",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "parametric analytical SI free-ball 18 tests+20k; no pool calibration/gameplay integration"
+  },
+  {
+    "id": "BIL-04",
+    "role": "Cushion & Pocket Engineer",
+    "task": "pocket boundaries and cushion conservation tests",
+    "priority": "P1",
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "conservative geometry and 20000 near tangent, extended rack/pair audit; no full TOI solver"
+  },
+  {
+    "id": "BIL-05",
+    "role": "Rules Engineer",
+    "task": "WPA eight/nine rule profile matrix",
+    "priority": "P1",
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "actual called-pocket/hotseat browser 11/11, deterministic production callback matches 28/28, distinct Club/WPA"
+  },
+  {
+    "id": "BIL-06",
+    "role": "AI Opponent Engineer",
+    "task": "AI shot selection and deterministic opponents",
+    "priority": "P1",
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "exact raw worker legal13/20; actual native rival call/shot, GL worker cancellation, fixture distinguished"
+  },
+  {
+    "id": "BIL-07",
+    "role": "Shot Prediction Engineer",
+    "task": "legal trajectory and collision predictor",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-08",
+    "role": "3D Rendering Engineer",
+    "task": "renderer visual smoke and camera checks",
+    "priority": "P1",
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "stable camera and same-match GL; C7 tiny modal interaction exact targeted pass"
+  },
+  {
+    "id": "BIL-09",
+    "role": "Material & Asset Engineer",
+    "task": "verify licenses and original generated materials",
+    "priority": "P1",
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "OFL variable fonts with original license files and hashes verified"
+  },
+  {
+    "id": "BIL-10",
+    "role": "UI/UX Designer",
+    "task": "portrait/landscape interaction baselines",
+    "priority": "P1",
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "R6 4 playable logical widths +1 explicit constraint; final exact browser core pending"
+  },
+  {
+    "id": "BIL-11",
+    "role": "Mobile Input Engineer",
+    "task": "touch cancellation and repeated shot regression",
+    "priority": "P1",
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "R6 stale captured nudge/spin/power and focus, real controls ≥44px"
+  },
+  {
+    "id": "BIL-12",
+    "role": "Audio & Haptics Engineer",
+    "task": "local audio settings and haptic fallback",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-13",
+    "role": "Game Modes Engineer",
+    "task": "verify all five existing modes from UI",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-14",
+    "role": "Career & Progression Engineer",
+    "task": "progression persistence and achievements",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-15",
+    "role": "Game Balance Engineer",
+    "task": "simulation difficulty and scoring checks",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-16",
+    "role": "Multiplayer Engineer",
+    "task": "separate optional P2P from offline baseline",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-17",
+    "role": "Persistence Engineer",
+    "task": "save migration and corruption tests",
+    "priority": "P1",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "C6 durable protection; C7 concurrent IDB head prototype 13 real browser tests, not runtime migration"
+  },
+  {
+    "id": "BIL-18",
+    "role": "Performance Engineer",
+    "task": "fixed replay and performance samples",
+    "priority": "P1",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "pure low/medium/high/adaptive policy19 checks; software pixel workload only, no hardware performance claim"
+  },
+  {
+    "id": "BIL-19",
+    "role": "Android & PWA Engineer",
+    "task": "offline reload and PWA install",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-20",
+    "role": "Security Engineer",
+    "task": "public import rights/security gate",
+    "priority": "P0",
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "independent context helper synthetic risks fixed; GO scoped private; public source allowlist"
+  },
+  {
+    "id": "BIL-21",
+    "role": "QA Automation Engineer",
+    "task": "aggregate all 19 game tests, typecheck, build",
+    "priority": "P0",
+    "status": "IN_PROGRESS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "409 local proofs, exact R6 targeted and overall browser pending"
+  },
+  {
+    "id": "BIL-22",
+    "role": "CI/CD Engineer",
+    "task": "standard free CI on sanitized tree",
+    "priority": "P0",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "C7 commit exact branch after final browser"
+  },
+  {
+    "id": "BIL-23",
+    "role": "Research Engineer",
+    "task": "context mode smoke and physics primary sources",
+    "priority": "P0",
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "context local tooling and physics primary source calibration; no new dependencies"
+  },
+  {
+    "id": "BIL-24",
+    "role": "Independent Code Reviewer",
+    "task": "independent audit of standalone and changes",
+    "priority": "P0",
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "independent exact final acceptance underway"
+  },
+  {
+    "id": "BIL-025",
+    "role": "Mobile Input Engineer",
+    "task": "Reproduce pointercancel and pointer ownership bug; fix gesture state with test",
+    "priority": "P1",
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
+  },
+  {
+    "id": "BIL-026",
+    "role": "AI Opponent Engineer",
+    "task": "Replay cannot suspend live rival turn; state guard and deterministic regression",
+    "priority": "P1",
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
+  },
+  {
+    "id": "BIL-027",
+    "role": "Physics Mechanics Engineer",
+    "task": "Repair remaining cue placement and called-pocket respot; reject nonfinite coords",
+    "priority": "P1",
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
+  },
+  {
+    "id": "BIL-028",
+    "role": "Android & PWA Engineer",
+    "task": "Generate versioned content-hashed precache, verify update and offline reload",
+    "priority": "P1",
+    "status": "LOCAL_CANDIDATE_PASS_RUNTIME_PENDING"
+  },
+  {
+    "id": "BIL-029",
+    "role": "Persistence Engineer",
+    "task": "Validate v1 localStorage fields, keep valid purchases/values; fail-safe read/write and migration",
+    "priority": "P1",
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
+  },
+  {
+    "id": "BIL-030",
+    "role": "UI/UX Designer",
+    "task": "Replace text-derived false foul banner with explicit outcome state; readable opaque HUD, pinned Menu at 320/390dp",
+    "priority": "P1",
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
+  },
+  {
+    "id": "BIL-031",
+    "role": "Physics Mechanics Engineer",
+    "task": "Max-speed grazing tunneling RED from legal placement; narrowly validated swept collision",
+    "priority": "P1",
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
+  },
+  {
+    "id": "BIL-032",
+    "role": "3D Rendering Engineer",
+    "task": "Camera fit based on all pocket and cue projected bounds in portrait/landscape; compare real browser captures",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-033",
+    "role": "AI Opponent Engineer",
+    "task": "Find legal safety when lowest ball blocked; deterministic seeded replay and simulated legality",
+    "priority": "P2",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-034",
+    "role": "Replay Engineer",
+    "task": "Deterministic tick-based replay independent of render batching; preserve terminal sample",
+    "priority": "P2",
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
+  },
+  {
+    "id": "BIL-035",
+    "role": "Spin Physics Engineer",
+    "task": "Separate analytical sliding-to-rolling kernel and energy/transition tests; calibrate before integration",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-036",
+    "role": "UI/UX Designer",
+    "task": "Local Cyrillic fonts with OFL and offline texture initialization",
+    "priority": "P2",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-037",
+    "role": "Persistence Engineer",
+    "task": "Strict profile export/import preview and safe commit; no user data loss",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-038",
+    "role": "Rules Engineer",
+    "task": "Separate explicit strict 8-ball profile based on WPA, evidence reducer only first",
+    "priority": "P2",
+    "status": "READY"
+  }
+]

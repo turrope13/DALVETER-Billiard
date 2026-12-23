@@ -1,0 +1,61 @@
+{
+  "sourceSha256": [
+    "ce6409e3cff1e9f05c7125a3342241cd9817d4af634039056d7816ad1ea40297",
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829"
+  ],
+  "legal": 63684,
+  "sy": [
+    -1,
+    1
+  ],
+  "intendedXAtCushionCentres": "-0.09..0.09 m in 0.003 m steps",
+  "degreesFromOutwardNormal": "-70..+70 in 5 degree steps",
+  "zStartAbs": [
+    0.34,
+    0.455,
+    0.5
+  ],
+  "speeds": [
+    0.24,
+    0.4,
+    0.6,
+    1.2,
+    3,
+    5.58
+  ],
+  "control": {
+    "pot": 24596,
+    "sleep": 20996,
+    "rail": 18092,
+    "unexpectedPot": 0,
+    "timeout": 0,
+    "escaped": 0,
+    "stoppedOutside": 3062
+  },
+  "candidate": {
+    "pot": 24108,
+    "sleep": 20996,
+    "rail": 18580,
+    "unexpectedPot": 0,
+    "timeout": 0,
+    "escaped": 0,
+    "stoppedOutside": 0
+  },
+  "lostControlFirstEventPots": 488,
+  "newPots": 0,
+  "changedEvents": 488,
+  "candidatePotCrossings": {
+    "bothInside": 24108,
+    "railOutsideOnly": 0,
+    "captureOutsideOnly": 0,
+    "bothOutside": 0
+  },
+  "lostInsideApertureExample": null,
+  "lossesByIdealPathAtRailAndCapture": {
+    "bothInside": 0,
+    "railOutsideOnly": 488,
+    "captureOutsideOnly": 0,
+    "bothOutside": 0
+  },
+  "unexpected": []
+}

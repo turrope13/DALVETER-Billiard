@@ -1,0 +1,51 @@
+{
+  "kind": "exact C6 production-callback audit, isolated source snapshot; no browser/device/remote claim",
+  "baseSourceManifestSha256": "47990352f12bf55e02ab1ca602379418157e068586f1a02db9ce8e4e28136b8e",
+  "basePhysicsSha256": "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b",
+  "baseViewSha256": "b577fc44555e6bc77f8eaaa5829ccbd88e0d4e7d176e07b7cdbc08e4c790eefe",
+  "baseCallshotSha256": "addae91d078350646fd475f8a8ac229bab7768337ecacfb11c95bf35be13ff01",
+  "baseHarnessSha256": "681ed2d802abdfab00dfefa8b3aa7b60b00895d14cb8055850a0c8fbc9986d68",
+  "patchSha256": "16ab81352888a9e07f8651536ab2abb0a0e6867f90821e2db05905f376784138",
+  "additiveTestFiles": {
+    "src/game/match-flow-harness.ts": "43db2418aed80b44bfa218a1d94037496ffe56d378cf6f4e849085ed05b2a823",
+    "src/game/swept-call-host.test.ts": "40b9394c6cf647af9bbe03106c3ef13eb07999323bdf4de3a020ed98e7f54491",
+    "src/game/scoring-sequence-audit.mjs": "d1e99e5ee14ed7b3dd6dc7a1b3da166cba62f8849263ac3e985c81d154974b35",
+    "src/game/physical-baseline-audit.mjs": "9a300939581c9d5069cd7aecf9082cea15bd24676f4348ba601d89872eea5176"
+  },
+  "tests": {
+    "base-full": {
+      "tests": 298,
+      "pass": 298,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 8472.550371
+    },
+    "combined-host-retest": {
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 1751.404961
+    },
+    "final-full": {
+      "tests": 338,
+      "pass": 338,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 6421.876845
+    },
+    "r3-final-swept-call-host": {
+      "tests": 40,
+      "pass": 0,
+      "fail": 40,
+      "skipped": 0,
+      "durationMs": 1072.010392
+    }
+  },
+  "typescriptExit": 0,
+  "sequenceRuntime": "elapsed=5.541 cpu_user=2.539 cpu_system=0.178",
+  "proofSha256": {
+    "final-scoring-sequences": "fc45aaf4127f6a432567b61530227686c04467f37fa199b2c211f7dbe9e2adc1",
+    "physical-baseline": "7021ab8057bc5a3771ae99a17643831c50f81365f5f9f70f983bc9d73cef3361"
+  }
+}

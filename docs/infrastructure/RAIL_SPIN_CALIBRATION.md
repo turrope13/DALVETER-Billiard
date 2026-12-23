@@ -1,0 +1,5 @@
+# Rail spin direction
+
+The old heuristic gave the same tangential kick on both opposite rails for fixed vertical spin, violating proper 180-degree table rotation. Multiply the kick by the signed incoming wall normal; no rebound coefficient changes. Root baseline RED: 4 spin assertions fail, 2 zero-spin controls PASS. After correction six pass; added head-on controls and ball-ball rotation/pair order. Initial full test fixture distinguished -0/+0 despite zero speed; changed only that control to mathematical zero equality. Final 147/147 game tests passed. Independent 180 no-spin comparisons of full ball/track state were identical.
+
+Physical references for future calibration, not new constants: [Mathavan et al. (2009)](https://doi.org/10.1119/1.3157159), [Mathavan et al. (2010)](https://journals.sagepub.com/doi/10.1243/09544062JMES1964). Evidence concerns measured snooker tables and effective impact parameters; not a universal pool table coefficient. Future work: sample incident/rebound velocities, signed angular velocity, both rails and held-out shots; separately track skid versus roll and energy.

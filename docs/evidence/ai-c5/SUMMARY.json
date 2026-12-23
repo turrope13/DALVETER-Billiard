@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "physics_sha256": "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+  "node_focused_pass": 29,
+  "browser": "156.0.8078.79",
+  "worker_sha256": "039efcdd98803510eee55666c921b97df81564d86846fdc5e13f849f37e45b2f",
+  "manifest_version": "5c81d7567ba4850c8bad6bf3fbcc2adb8dc33df48d0df0a3d496376daf45a028",
+  "raw_positions": 20,
+  "raw_real_worker_events": 20,
+  "r2_found": 13,
+  "r3_found": 13,
+  "r3_replayed_legally": 13,
+  "known": {
+    "name": "known",
+    "level": "club",
+    "status": "found",
+    "plan": {
+      "angle": 0.6493495609228631,
+      "power": 0.55,
+      "place": null
+    },
+    "ticks": 587,
+    "attempts": 7,
+    "wallMs": 392.8999999994412
+  },
+  "differences": [],
+  "scope": "Exact packaged worker protocol, fresh worker each position; intentionally bypasses the production client's 350ms watchdog to separate physics outcomes from scheduling; 10s test-liveness guard, not a game setting",
+  "raw_receipt_sha256": "fe54d8f33f3058463e647c9e50ae1a15d6be6137e8047030b6b1be5a965c4e4a"
+}

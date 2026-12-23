@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.npm-cache/
+*.log
+.env
+.env.*
+.DS_Store
+.grok/
+screenshots/
+
+__pycache__/
+*.pyc
+qa-evidence/

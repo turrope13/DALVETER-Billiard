@@ -1,0 +1,78 @@
+{
+  "sourceSha256": [
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b"
+  ],
+  "seed": "0x54f29ab1 LCG",
+  "groups": {
+    "rackSequence": {
+      "shots": 1024,
+      "ticksCompared": 396291,
+      "fullRacks": 645,
+      "contactShots": 1004,
+      "railShots": 977,
+      "r3PotsBeforeFirstDivergence": 247,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 1024,
+      "timeLimit": 0
+    },
+    "dispersedSequence": {
+      "shots": 1024,
+      "ticksCompared": 414364,
+      "fullRacks": 589,
+      "contactShots": 966,
+      "railShots": 961,
+      "r3PotsBeforeFirstDivergence": 265,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 1024,
+      "timeLimit": 0
+    },
+    "cornerTargetedRack": {
+      "shots": 1200,
+      "ticksCompared": 296298,
+      "fullRacks": 1200,
+      "contactShots": 442,
+      "railShots": 923,
+      "r3PotsBeforeFirstDivergence": 362,
+      "candidateAdditionalAtFirstDivergence": 325,
+      "exactFirstEvents": 0,
+      "firstDivergence": 325,
+      "allGeometrical": 325,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 154,
+      "fullyIdenticalShots": 875,
+      "timeLimit": 0
+    },
+    "collisionTargetedRack": {
+      "shots": 0,
+      "ticksCompared": 0,
+      "fullRacks": 0,
+      "contactShots": 0,
+      "railShots": 0,
+      "r3PotsBeforeFirstDivergence": 0,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 0,
+      "timeLimit": 0
+    }
+  },
+  "unexpected": []
+}

@@ -1,0 +1,16 @@
+{
+  "fixture": {
+    "x": 0.96705,
+    "z": 0.4761,
+    "angleDeg": 0,
+    "speed": 5.58,
+    "dt": 0.004166666666666667
+  },
+  "tick": 6,
+  "prevX": 1.0829835013519036,
+  "predictedX": 1.1060753706703341,
+  "actualX": 1.091425,
+  "closestDistance": 0.06590000000000001,
+  "wholeChordWithinTick": true,
+  "outcome": "rail"
+}

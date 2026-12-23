@@ -1,0 +1,126 @@
+{
+  "kind": "local read-only extended audit, exact R3 vs exact C6",
+  "candidatePhysicsSha256": "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b",
+  "r3PhysicsSha256": "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+  "files": {
+    "c6-reviewable.patch": "c48f1de20d4943df40fd40f51fcfc2811fb54a4d84b6713d191bb42312b9b870",
+    "pocket-swept-contact-history.test.ts": "7e46325399be52acf78286d7e4017ed2bfad86da380c6e3ba4669c680356fcde",
+    "rack-audit.mjs": "ca71ae2a573a66dee919b7c42d1f7dd309aef98dbc0693f1deffc6c182e63a18",
+    "collision-lip-audit.mjs": "f0400757eee019857da6421e3a2d3936680652d9ed970f83dd9062538721cc43",
+    "perturb-collision-lip.mjs": "16e627891b989c2897b5f1e72deb1e49ab319b00dd5aa622ead93bc222f3c52f",
+    "cpu-bench.mjs": "09ec92d1a929b02f3cb31b5db640b5308ec06601a880288cbac4765d2109d5af"
+  },
+  "tests": {
+    "r3.contact-history": {
+      "tests": 8,
+      "pass": 0,
+      "fail": 8,
+      "skipped": 0
+    },
+    "c6.contact-history": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "full-game-with-contact-history": {
+      "tests": 195,
+      "pass": 195,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "proofsSha256": {
+    "rack-audit": {
+      "rawSha256": "319b1f3fd49667582663cef323c86b2fa49b0cdbf6f28a4de6b6493e74606e31",
+      "compactSha256": "370ef76765efd587363535fe40cb45601bb1c9175067683528d4cb9e5aab8529"
+    },
+    "rack-collision-targeted": {
+      "rawSha256": "9a8165a13bb4c9b2942a2dce7aee672c702b303d9a681e2c78f35733d954b411",
+      "compactSha256": "6111cf0b9055ace511b2226bf88c6bcbfb459f07ff2c0f95d78f35b7d826e579"
+    },
+    "collision-lip-audit-final": {
+      "rawSha256": "6190914688d1d1cb73e132e345e3100b845aa57564f8f7f662859be5dc3a9931",
+      "compactSha256": "3d29ea98bff518965d0552c1b413982ea9f089d7a3c77f38e8bc7f240164232c"
+    },
+    "perturb-collision-lip": {
+      "rawSha256": "ba2bef8a8276bf4604c1c0fdf38d85eb0e581334397deea3f915810a95cf8358",
+      "compactSha256": "ba2bef8a8276bf4604c1c0fdf38d85eb0e581334397deea3f915810a95cf8358"
+    },
+    "cpu-bench": {
+      "rawSha256": "5c81bea1cfea78a2c150e712bc0ab8fac177131c01d1577a1764f81f4a7daa08",
+      "compactSha256": "5c81bea1cfea78a2c150e712bc0ab8fac177131c01d1577a1764f81f4a7daa08"
+    }
+  },
+  "typescriptExit": 0,
+  "combinedRackGroups": {
+    "rackSequence": {
+      "shots": 1024,
+      "ticksCompared": 396291,
+      "fullRacks": 645,
+      "contactShots": 1004,
+      "railShots": 977,
+      "r3PotsBeforeFirstDivergence": 247,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 1024,
+      "timeLimit": 0
+    },
+    "dispersedSequence": {
+      "shots": 1024,
+      "ticksCompared": 414364,
+      "fullRacks": 589,
+      "contactShots": 966,
+      "railShots": 961,
+      "r3PotsBeforeFirstDivergence": 265,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 1024,
+      "timeLimit": 0
+    },
+    "cornerTargetedRack": {
+      "shots": 1200,
+      "ticksCompared": 296298,
+      "fullRacks": 1200,
+      "contactShots": 442,
+      "railShots": 923,
+      "r3PotsBeforeFirstDivergence": 362,
+      "candidateAdditionalAtFirstDivergence": 325,
+      "exactFirstEvents": 0,
+      "firstDivergence": 325,
+      "allGeometrical": 325,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 154,
+      "fullyIdenticalShots": 875,
+      "timeLimit": 0
+    },
+    "collisionTargetedRack": {
+      "shots": 1200,
+      "ticksCompared": 420117,
+      "fullRacks": 1200,
+      "contactShots": 778,
+      "railShots": 1081,
+      "r3PotsBeforeFirstDivergence": 734,
+      "candidateAdditionalAtFirstDivergence": 36,
+      "exactFirstEvents": 0,
+      "firstDivergence": 36,
+      "allGeometrical": 36,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 36,
+      "fullyIdenticalShots": 1164,
+      "timeLimit": 0
+    }
+  }
+}

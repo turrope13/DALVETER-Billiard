@@ -1,0 +1,14 @@
+{
+  "scope": "deterministic multiball legal racks/scatter, host only; not visual or real-world calibration",
+  "sourceSha256": [
+    "7c48ce8b3857bbf4d44b9e171f7cf43713508c3001e9dece5fea92e5a316d771",
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829"
+  ],
+  "count": 130,
+  "failures": [],
+  "changedPots": 2,
+  "stoppedOutsideBefore": 0,
+  "overlapBeforeMax": 7.506492617076477e-8,
+  "overlapAfterMax": 7.506492617076477e-8,
+  "overlapRegressions": []
+}

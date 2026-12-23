@@ -1,0 +1,26 @@
+{
+  "name": "DALVETER Billiard",
+  "short_name": "Бильярд",
+  "description": "Локальный симулятор бильярда с виртуальными игровыми очками.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#101412",
+  "background_color": "#101412",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

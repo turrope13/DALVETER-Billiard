@@ -1,0 +1,261 @@
+{
+  "sourceSha256": [
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b"
+  ],
+  "seed": "0x9cad3571 LCG",
+  "attempts": 500000,
+  "legal": 246250,
+  "comparedTicks": 5456519,
+  "actualContacts": 93763,
+  "contactFixtures": 93763,
+  "divergence": 268,
+  "independentGeometryVerified": 268,
+  "otherBallIdentical": 268,
+  "previousCollision": 56,
+  "newPotsFollowingExteriorPairDisplacement": 2,
+  "newPotsFollowingSolidCrossing": 0,
+  "firstUncertain": [
+    {
+      "i": 9445,
+      "axis": 1,
+      "tick": 3,
+      "init": [
+        {
+          "id": 0,
+          "x": 1.0150736435083672,
+          "z": 0.5256662858770695,
+          "vx": 3.3308641833324133,
+          "vz": 1.2913470828490765,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.0579133004781989,
+          "z": 0.4668678586748367,
+          "vx": -3.91856033177751,
+          "vz": 3.6577373689266435,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "prev": [
+        {
+          "id": 0,
+          "x": 1.036746192596155,
+          "z": 0.5552821859468271,
+          "vx": 2.0658822490221214,
+          "vz": 5.0418367946180584,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.0313422533876093,
+          "z": 0.47846400298647745,
+          "vx": -2.6512662052284526,
+          "vz": -0.10676103575782278,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "baseline": [
+        {
+          "id": 0,
+          "x": 1.0453540353004138,
+          "z": 0.531425,
+          "vx": 1.5266476729446226,
+          "vz": -3.7258214564327834,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.0202953108658241,
+          "z": 0.4780191653374865,
+          "vx": -2.6458638556184604,
+          "vz": -0.10654349425303114,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "candidate": [
+        {
+          "id": 0,
+          "x": 1.0414669434506256,
+          "z": 0.5668032953263967,
+          "vx": 0,
+          "vz": 0,
+          "spin": 0,
+          "follow": 0,
+          "potted": true
+        },
+        {
+          "id": 7,
+          "x": 1.0202953108658241,
+          "z": 0.4780191653374865,
+          "vx": -2.6458638556184604,
+          "vz": -0.10654349425303114,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "baselineTrack": {
+        "firstHit": 7,
+        "railAfter": true,
+        "potted": [],
+        "cuePotted": false,
+        "hit": 4.097780940538478,
+        "cushion": 5.441165268458078
+      },
+      "candidateTrack": {
+        "firstHit": 7,
+        "railAfter": false,
+        "potted": [
+          0
+        ],
+        "cuePotted": true,
+        "hit": 4.097780940538478,
+        "cushion": 0
+      },
+      "history": {
+        "x": false,
+        "xD": false,
+        "z": false,
+        "zD": true
+      },
+      "geometry": true,
+      "identical": true,
+      "priorContact": true
+    },
+    {
+      "i": 352136,
+      "axis": 0,
+      "tick": 4,
+      "init": [
+        {
+          "id": 0,
+          "x": 1.0747911916665733,
+          "z": 0.46552981309010644,
+          "vx": 2.8954627243335227,
+          "vz": -0.6639164514880698,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.0765215676574489,
+          "z": 0.3861022143438381,
+          "vx": 0.3654044292836395,
+          "vz": 4.830772875134756,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "prev": [
+        {
+          "id": 0,
+          "x": 1.1216226140672458,
+          "z": 0.4778717584839209,
+          "vx": 4.35315040193056,
+          "vz": 2.378504921006057,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.070375583579072,
+          "z": 0.4257738864341679,
+          "vx": -1.107967357435444,
+          "vz": 1.7691684888653387,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "baseline": [
+        {
+          "id": 0,
+          "x": 1.091425,
+          "z": 0.4877821956547794,
+          "vx": -3.2166965566351857,
+          "vz": 1.7575612792856754,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        },
+        {
+          "id": 7,
+          "x": 1.065759052923091,
+          "z": 0.43314542180444016,
+          "vx": -1.1053229199737484,
+          "vz": 1.7649459317686786,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "candidate": [
+        {
+          "id": 0,
+          "x": 1.1334945931980092,
+          "z": 0.48435845390617843,
+          "vx": 0,
+          "vz": 0,
+          "spin": 0,
+          "follow": 0,
+          "potted": true
+        },
+        {
+          "id": 7,
+          "x": 1.065759052923091,
+          "z": 0.43314542180444016,
+          "vx": -1.1053229199737484,
+          "vz": 1.7649459317686786,
+          "spin": 0,
+          "follow": 0,
+          "potted": false
+        }
+      ],
+      "baselineTrack": {
+        "firstHit": 7,
+        "railAfter": true,
+        "potted": [],
+        "cuePotted": false,
+        "hit": 3.4960148216601574,
+        "cushion": 4.953427805021839
+      },
+      "candidateTrack": {
+        "firstHit": 7,
+        "railAfter": false,
+        "potted": [
+          0
+        ],
+        "cuePotted": true,
+        "hit": 3.4960148216601574,
+        "cushion": 0
+      },
+      "history": {
+        "x": false,
+        "xD": true,
+        "z": false,
+        "zD": false
+      },
+      "geometry": true,
+      "identical": true,
+      "priorContact": true
+    }
+  ],
+  "badExamples": []
+}

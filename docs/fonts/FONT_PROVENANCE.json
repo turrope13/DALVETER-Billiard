@@ -1,0 +1,105 @@
+{
+  "families": {
+    "cormorant-garamond": {
+      "axis": [
+        300,
+        700
+      ],
+      "cmap_entries": 699,
+      "expected_cmap_count": 699,
+      "family": "Cormorant Garamond",
+      "font_bytes": 134384,
+      "font_sha256": "0880d17c7cc48dec0a3a0a00a37086e0fea66233bbd3a68b488de44d5b04255a",
+      "input_bytes": 1195560,
+      "input_sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+      "license": "public/licenses/CormorantGaramond-OFL.txt",
+      "license_bytes": 4387,
+      "license_path": "ofl/cormorantgaramond/OFL.txt",
+      "license_sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "license_url": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cormorantgaramond/OFL.txt",
+      "optional_requested_check_mark_present": false,
+      "output": "src/assets/fonts/cormorant-garamond-variable.woff2",
+      "output_bytes": 134384,
+      "output_sha256": "0880d17c7cc48dec0a3a0a00a37086e0fea66233bbd3a68b488de44d5b04255a",
+      "required_ui_glyphs": 169,
+      "required_ui_glyphs_missing": [],
+      "russian_glyphs": 66,
+      "source_url": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf",
+      "upstream_commit": "6d210fd3550b7358ca62d6ba3e354ec1ec940813",
+      "upstream_path": "ofl/cormorantgaramond/CormorantGaramond[wght].ttf",
+      "version": "4.001",
+      "weight_axis": [
+        300,
+        700
+      ]
+    },
+    "manrope": {
+      "axis": [
+        200,
+        800
+      ],
+      "cmap_entries": 457,
+      "expected_cmap_count": 457,
+      "family": "Manrope",
+      "font_bytes": 40404,
+      "font_sha256": "3d33dfceaafac9925eb110547fd9dcbc293a238b926d0ced4eb826441cefe4e8",
+      "input_bytes": 164700,
+      "input_sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "license": "public/licenses/Manrope-OFL.txt",
+      "license_bytes": 4387,
+      "license_path": "ofl/manrope/OFL.txt",
+      "license_sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "license_url": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/manrope/OFL.txt",
+      "optional_requested_check_mark_present": false,
+      "output": "src/assets/fonts/manrope-variable.woff2",
+      "output_bytes": 40404,
+      "output_sha256": "3d33dfceaafac9925eb110547fd9dcbc293a238b926d0ced4eb826441cefe4e8",
+      "required_ui_glyphs": 169,
+      "required_ui_glyphs_missing": [],
+      "russian_glyphs": 66,
+      "source_url": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "upstream_commit": "6f81ebecdf65e4463b798cc07b16a4f8d5216917",
+      "upstream_path": "ofl/manrope/Manrope[wght].ttf",
+      "version": "4.505",
+      "weight_axis": [
+        200,
+        800
+      ]
+    }
+  },
+  "google_fonts_commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+  "license": "SIL-OFL-1.1",
+  "modification": "Unicode subset, variable normal weights preserved, conversion from TTF to WOFF2; all name data and layout features retained where supported",
+  "subset_additional_codepoints": [
+    "U+2116",
+    "U+2212",
+    "U+25CF",
+    "U+2713"
+  ],
+  "subset_ranges": [
+    [
+      "U+0020",
+      "U+024F"
+    ],
+    [
+      "U+0400",
+      "U+052F"
+    ],
+    [
+      "U+2000",
+      "U+206F"
+    ],
+    [
+      "U+20A0",
+      "U+20CF"
+    ],
+    [
+      "U+2190",
+      "U+21FF"
+    ]
+  ],
+  "toolchain": {
+    "brotli": "1.1.0",
+    "fonttools": "4.57.0"
+  }
+}

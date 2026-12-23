@@ -1,0 +1,44 @@
+# Changelog — cycle 001
+
+- Verified source checksum, 260 files and 67 existing game tests.
+- Isolated Context Mode 2.2.24 MCP index/search; local FTS5 fallback tested.
+- Added seven targeted regressions, candidate game tests 74/74. Corrected lateral impulse and ball spotting; hint text uses virtual points.
+- Standalone local Vite shell removes platform integration; integrated candidate 75/75 PASS, TypeScript PASS, Vite build PASS; external CI and browser pending.
+
+## Cycle 002
+- Corrected canvas input cancellation, stale pointers and secondary pointer ownership; power-pull transition isolated and tested.
+- Replays permitted only at human aim; stale AI callbacks guarded. Keyboard Space cannot be fired by pointer release, rearm by auto-repeat after cancelled charge, borrow prior pointer power, or fire outside an eligible phase.
+- Validate finite cue coordinates, find deterministic legal placement, validate scratch, called-pocket respot and AI fallback. No charge for unavailable hint.
+- Added content-hashed precache worker and policy tests, no mid-game forced update, no arbitrary runtime cache.
+- Candidate local checks: 113 game + 5 PWA policy tests, typecheck and build PASS. Browser recovered; final candidate 16/16 real browser checkpoints PASS on Chromium SwiftShader, including five layout sizes and offline reload. Not device FPS.
+
+## Cycle 003
+- Safe v1 persistence decoding and failure handling; explicit storage warning.
+- Deterministic physical-tick replay sampling and terminal endpoint before adjudication.
+- Conservative correction for a missed first interior ball collision; no claim of general continuous collision detection.
+- Explicit foul status, accessible handoff notice, opaque HUD, pinned menu and responsive controls.
+- Original PWA icons and relocatable Web App Manifest, hashed precache of 8 assets; browser recovery and smoke scripts with signed package pins.
+- Candidate local game 132/132, UI host 15/15, PWA source 9/9 and dist 5/5, TypeScript and build PASS. Browser and final independent gates pending.
+
+## CYCLE 004 (candidate)
+- Corrected opposite-rail spin kick sign; 180-degree symmetry and head-on controls.
+- Local licensed variable fonts, bounded procedural font selection and explicit WebGL startup retry.
+- Compact gameplay HUD with expandable score/detail, mode-correct ball pips, selected camera semantics, reduced short-landscape spin pad.
+- Bounded local handoff cards and independent browser test tools; no new runtime packages.
+
+## CYCLE 005 (candidate)
+- Corrects phantom pot behavior at pocket jaws and side lip crossings while maintaining bounded legal corner travel. New trajectory-grid tests and actual geometry controls.
+- Nine-ball rival safety search in local Web Worker, exact plan angle/power, fallback and lifecycle cancellation.
+- Local profile export/import with strict versioned schema, preview/explicit confirmation and write-before-memory replacement; stale/deleted/unreadable records fail closed. No upload.
+
+## CYCLE 006 (candidate)
+- Stable camera framing based on actual HUD occluders; correct live layout on resize and cancellation of stale placement/charge.
+- Native graphics-context pause and explicit resume of the same match; cancels uncommitted actions, retains committed shots and scores, guards worker and profile lifecycle.
+- Swept short grazing corner entry recovery with conservative concurrent-event guards; no universal TOI claim.
+- Equal club called-pocket rules for AI/player, deliberate short order tap versus long aim gesture, exact plan applied; full deterministic callback match fixtures.
+
+## CYCLE 007 (candidate)
+- Short portrait/landscape HUD: one compact footer row, accessible native Info/tools drawer, preserves readable full-table view and 44px primary controls.
+- Extreme logical viewport constrained guidance, sticky Menu, no new input through modal, no false claim of pausing existing shot/AI; resize recovers same match.
+- Explicit cancellation of held nudge, spin and power pointer captures, native dialog focus recovery after stale pointer, prior RED independently exercised.
+- Context, storage-concurrency, analytic free-ball and quality research remain separate development labs, not runtime changes.

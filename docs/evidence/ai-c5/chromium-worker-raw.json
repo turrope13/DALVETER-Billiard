@@ -1,0 +1,246 @@
+{
+  "browser": "156.0.8078.79",
+  "browser_sha256": "b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933",
+  "production_manifest_version": "5c81d7567ba4850c8bad6bf3fbcc2adb8dc33df48d0df0a3d496376daf45a028",
+  "worker_sha256": "039efcdd98803510eee55666c921b97df81564d86846fdc5e13f849f37e45b2f",
+  "observed_worker_events": 20,
+  "cdp_cpu_rate": 1.0,
+  "scope": "Exact packaged worker protocol, fresh worker each position; intentionally bypasses the production client's 350ms watchdog to separate physics outcomes from scheduling; 10s test-liveness guard, not a game setting",
+  "positions": 20,
+  "replayed": 13,
+  "found": 13,
+  "rows": [
+    {
+      "name": "known",
+      "level": "club",
+      "status": "found",
+      "plan": {
+        "angle": 0.6493495609228631,
+        "power": 0.55,
+        "place": null
+      },
+      "ticks": 587,
+      "attempts": 7,
+      "wallMs": 392.8999999994412
+    },
+    {
+      "name": "cage",
+      "level": "club",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 46,
+      "attempts": 46,
+      "wallMs": 58.40000000037253
+    },
+    {
+      "name": "seed-0",
+      "level": "soft",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 3521,
+      "attempts": 46,
+      "wallMs": 109.29999999981374
+    },
+    {
+      "name": "seed-1",
+      "level": "club",
+      "status": "found",
+      "plan": {
+        "angle": 0.8240608680372131,
+        "power": 0.55,
+        "place": null
+      },
+      "ticks": 1051,
+      "attempts": 13,
+      "wallMs": 95.79999999981374
+    },
+    {
+      "name": "seed-2",
+      "level": "sharp",
+      "status": "found",
+      "plan": {
+        "angle": -0.4791541086606584,
+        "power": 0.5830000000000001,
+        "place": null
+      },
+      "ticks": 1036,
+      "attempts": 17,
+      "wallMs": 114.90000000037253
+    },
+    {
+      "name": "seed-3",
+      "level": "soft",
+      "status": "found",
+      "plan": {
+        "angle": 0.4047052966461247,
+        "power": 0.5249999999999999,
+        "place": null
+      },
+      "ticks": 1056,
+      "attempts": 8,
+      "wallMs": 127.20000000018626
+    },
+    {
+      "name": "seed-4",
+      "level": "club",
+      "status": "found",
+      "plan": {
+        "angle": 0.7111505430714751,
+        "power": 0.55,
+        "place": null
+      },
+      "ticks": 1157,
+      "attempts": 11,
+      "wallMs": 202.19999999925494
+    },
+    {
+      "name": "seed-5",
+      "level": "sharp",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 2375,
+      "attempts": 46,
+      "wallMs": 191.20000000018626
+    },
+    {
+      "name": "seed-6",
+      "level": "soft",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 8650,
+      "attempts": 46,
+      "wallMs": 205.20000000018626
+    },
+    {
+      "name": "seed-7",
+      "level": "club",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 2791,
+      "attempts": 46,
+      "wallMs": 167.40000000037253
+    },
+    {
+      "name": "seed-8",
+      "level": "sharp",
+      "status": "found",
+      "plan": {
+        "angle": -0.6409100536166745,
+        "power": 0.5830000000000001,
+        "place": null
+      },
+      "ticks": 837,
+      "attempts": 17,
+      "wallMs": 83.59999999962747
+    },
+    {
+      "name": "seed-9",
+      "level": "soft",
+      "status": "found",
+      "plan": {
+        "angle": 0.9625261267879183,
+        "power": 0.5249999999999999,
+        "place": null
+      },
+      "ticks": 1058,
+      "attempts": 8,
+      "wallMs": 134.6000000005588
+    },
+    {
+      "name": "seed-10",
+      "level": "club",
+      "status": "found",
+      "plan": {
+        "angle": 0.30447550594222283,
+        "power": 0.55,
+        "place": null
+      },
+      "ticks": 842,
+      "attempts": 9,
+      "wallMs": 243.5
+    },
+    {
+      "name": "seed-11",
+      "level": "sharp",
+      "status": "found",
+      "plan": {
+        "angle": 0.581140889847273,
+        "power": 0.5830000000000001,
+        "place": null
+      },
+      "ticks": 681,
+      "attempts": 7,
+      "wallMs": 119.09999999962747
+    },
+    {
+      "name": "seed-12",
+      "level": "soft",
+      "status": "found",
+      "plan": {
+        "angle": 0.7546085969450724,
+        "power": 0.5249999999999999,
+        "place": null
+      },
+      "ticks": 1183,
+      "attempts": 8,
+      "wallMs": 187.79999999981374
+    },
+    {
+      "name": "seed-13",
+      "level": "club",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 1138,
+      "attempts": 46,
+      "wallMs": 125.8999999994412
+    },
+    {
+      "name": "seed-14",
+      "level": "sharp",
+      "status": "found",
+      "plan": {
+        "angle": -0.4752027001198648,
+        "power": 0.5830000000000001,
+        "place": null
+      },
+      "ticks": 1834,
+      "attempts": 17,
+      "wallMs": 125.40000000037253
+    },
+    {
+      "name": "seed-25",
+      "level": "club",
+      "status": "found",
+      "plan": {
+        "angle": -0.4222056570068997,
+        "power": 0.75,
+        "place": null
+      },
+      "ticks": 2072,
+      "attempts": 20,
+      "wallMs": 187.79999999981374
+    },
+    {
+      "name": "seed-49",
+      "level": "club",
+      "status": "exhausted",
+      "plan": null,
+      "ticks": 4068,
+      "attempts": 46,
+      "wallMs": 252.70000000018626
+    },
+    {
+      "name": "seed-59",
+      "level": "sharp",
+      "status": "found",
+      "plan": {
+        "angle": 0.5203664422622751,
+        "power": 0.5830000000000001,
+        "place": null
+      },
+      "ticks": 662,
+      "attempts": 7,
+      "wallMs": 97.40000000037253
+    }
+  ]
+}

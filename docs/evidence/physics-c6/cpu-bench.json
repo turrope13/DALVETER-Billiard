@@ -1,0 +1,91 @@
+{
+  "sourceSha256": [
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b"
+  ],
+  "node": "v24.24.0",
+  "samples": [
+    [
+      {
+        "cpuMs": 451.974,
+        "wallMs": 937.868089
+      },
+      {
+        "cpuMs": 618.741,
+        "wallMs": 1237.4924270000001
+      },
+      {
+        "cpuMs": 589.654,
+        "wallMs": 1385.921898999999
+      },
+      {
+        "cpuMs": 666.511,
+        "wallMs": 1596.3398809999999
+      },
+      {
+        "cpuMs": 640.694,
+        "wallMs": 1092.3853830000007
+      },
+      {
+        "cpuMs": 720.756,
+        "wallMs": 808.2226609999998
+      },
+      {
+        "cpuMs": 620.57,
+        "wallMs": 706.5143690000004
+      },
+      {
+        "cpuMs": 549.993,
+        "wallMs": 1103.3271449999993
+      }
+    ],
+    [
+      {
+        "cpuMs": 594.679,
+        "wallMs": 1294.5992479999995
+      },
+      {
+        "cpuMs": 694.236,
+        "wallMs": 1433.5506350000005
+      },
+      {
+        "cpuMs": 665.44,
+        "wallMs": 1405.5723079999989
+      },
+      {
+        "cpuMs": 668.545,
+        "wallMs": 1674.0694019999992
+      },
+      {
+        "cpuMs": 679.385,
+        "wallMs": 1201.254081000001
+      },
+      {
+        "cpuMs": 611.414,
+        "wallMs": 926.1835719999999
+      },
+      {
+        "cpuMs": 532,
+        "wallMs": 625.1218679999984
+      },
+      {
+        "cpuMs": 699.196,
+        "wallMs": 1120.2325599999967
+      }
+    ]
+  ],
+  "medianCpuMs": [
+    619.6555000000001,
+    666.9925000000001
+  ],
+  "medianPairedCpuRatio": 1.0912015494588707,
+  "medianPairedCpuPercentChange": 9.120154945887071,
+  "outcomesIdentical": true,
+  "workload": {
+    "checksum": 8666.910796451843,
+    "potted": 4,
+    "steps": 76800,
+    "activeSteps": 38168
+  },
+  "note": "Process CPU accounting includes JIT/GC; alternating AB/BA reduces order bias but virtualized-host samples are not a physical device guarantee."
+}

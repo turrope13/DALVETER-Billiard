@@ -1,0 +1,53 @@
+{
+  "kind": "local fixed-step isolated physics validation; not a GitHub, browser, device or calibration receipt",
+  "frozenC4PhysicsSha256": "7c48ce8b3857bbf4d44b9e171f7cf43713508c3001e9dece5fea92e5a316d771",
+  "rejectedControlPhysicsSha256": "ce6409e3cff1e9f05c7125a3342241cd9817d4af634039056d7816ad1ea40297",
+  "r2ControlPhysicsSha256": "694ce6eb3d5a0cc2e356f5bc5cf7c23395627e135db5fac09b5460da3ffc2e78",
+  "candidatePhysicsSha256": "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+  "files": {
+    "src/game/physics.ts": "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "src/game/pocket-corner.test.ts": "b2c2bde906704feed4334730b62a0af8bdb9871de742f1fa321ab1345d98995a",
+    "src/game/pocket-jaw.test.ts": "f6ffa8a8259b033889cf549a236f275f4e5e44a0e0f62efc4a897f171bf21239",
+    "scripts/pocket-side-sweep.mjs": "2ce8a0bc865ff2c69cf33e404b77c145a343f1b3adf73ed680d708e375da1b36",
+    "scripts/pocket-sweep.mjs": "5c1ac5fa7b99ab896acc0c52c98fdb87290b2fb7523b0f3a6244ee4c2a613578",
+    "scripts/endpoint-graze-probe.mjs": "6fcd5491dc641c81aea653f6432f780c6ddac54a61cfe80d62879fbb15ef7b14"
+  },
+  "tests": {
+    "c4.focused": {
+      "tests": 24,
+      "pass": 6,
+      "fail": 18,
+      "skipped": 0
+    },
+    "rejected.focused": {
+      "tests": 24,
+      "pass": 16,
+      "fail": 8,
+      "skipped": 0
+    },
+    "r2.focused": {
+      "tests": 24,
+      "pass": 22,
+      "fail": 2,
+      "skipped": 0
+    },
+    "candidate.focused": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0
+    },
+    "full-game": {
+      "tests": 171,
+      "pass": 171,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "proofsSha256": {
+    "sweep-corner": "a9ecb7b754e2df488a6421937ea81520085c70f4bc20cee9a5b90e219d710787",
+    "sweep-side": "e662afae5b10dad8a970289f11cc849b4fb75e1d0a2201898f3ebfc095a07f88",
+    "sweep-side-c4-comparison": "519cd08498d9f2d9622a58f5c40e1ee2445b093a2789f8ef703aac7fa0942a25",
+    "endpoint-graze": "71cf1aab5d85219f1f2cded99ecccdb44dcdee9800277d1acda06170953547aa"
+  }
+}
