@@ -24,5 +24,16 @@
     "url": "https://drdavepoolinfo.com/technical_proofs/TP_4-1.pdf",
     "license": "reference only, noncommercial notice",
     "status": "independent analytical fixture; PDF not redistributed"
+  },
+  {
+    "name": "Debian Chromium QA snapshot",
+    "url": "https://snapshot.debian.org/archive/debian/20261221T000000Z/",
+    "version": "156.0.8078.79-1~deb13u1",
+    "status": "signed index and package verifies locally; QA scripts only, no browser binary redistribution"
+  },
+  {
+    "name": "Original PWA icon",
+    "license": "original project artwork; no external asset",
+    "status": "SVG source and generated opaque PNG files; SHA and mask tests passed"
   }
 ]

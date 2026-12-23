@@ -1,28 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
+import { FoulBanner } from "./foul-banner";
 import { CUES, FELTS, STAKE, tableApi, useGame, type CueId, type FeltId } from "@/game/store";
 
 const SOLIDS = [1, 2, 3, 4, 5, 6, 7];
 const STRIPES = [9, 10, 11, 12, 13, 14, 15];
 
-const FOUL_WORDS = ["Биток", "Чужой", "борта", "лузе", "раньше", "не коснулся", "фол", "Нужен", "восьмёр", "Рано"];
-
-function mentionsFoul(text: string) {
-  return FOUL_WORDS.some((word) => text.includes(word));
-}
-
-function foulLine(hud: string, sub: string) {
-  const parts = [hud, sub].filter((text, index, all) => mentionsFoul(text) && all.indexOf(text) === index);
-  return parts.join(" ");
-}
-
 function Pip({ n, hot, down }: { n: number; hot: boolean; down: boolean }) {
   return (
     <span
       className={
-        "grid size-5 place-items-center rounded-full border text-[9px] font-semibold sm:size-7 sm:text-[10px] " +
-        (down ? "border-brass-dim text-brass-dim line-through opacity-50 " : hot ? "border-brass bg-ivory text-ink " : "border-brass-dim text-ivory ")
+        "grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-semibold sm:size-7 sm:text-xs " +
+        (down ? "border-brass-dim text-muted line-through " : hot ? "border-brass bg-ivory text-ink " : "border-brass-dim text-ivory ")
       }
     >
       {n}
@@ -39,6 +29,8 @@ export function ClubChrome() {
   const stakeOn = useGame((s) => s.stakeOn);
   const hud = useGame((s) => s.hud);
   const sub = useGame((s) => s.sub);
+  const foulNotice = useGame((s) => s.foulNotice);
+  const storageStatus = useGame((s) => s.storageStatus);
   const yourGroup = useGame((s) => s.yourGroup);
   const down = useGame((s) => s.down);
   const result = useGame((s) => s.result);
@@ -64,7 +56,6 @@ export function ClubChrome() {
 
   const today = new Date().toISOString().slice(0, 10);
   const dailyTaken = lastDaily === today;
-  const foul = foulLine(hud, sub);
 
   function coinsLabel(n: number) {
     return `${n} очков`;
@@ -72,12 +63,12 @@ export function ClubChrome() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
-      <header className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6">
-        <div>
-          <p className="font-display text-3xl leading-none tracking-wide text-brass sm:text-4xl">DALVETER</p>
-          <p className="text-xs tracking-[0.22em] text-muted uppercase">DALVETER Billiard</p>
+      <header className="flex items-start justify-between gap-2 px-3 pt-2 sm:px-6">
+        <div className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
+          <p className="font-display text-2xl leading-none tracking-wide text-brass sm:text-3xl">DALVETER</p>
+          <p className="text-[10px] tracking-wide text-muted uppercase">DALVETER Billiard</p>
         </div>
-        <div className="pointer-events-auto rounded-full border border-brass-dim bg-ink/80 px-3 py-1.5 text-sm text-brass backdrop-blur-sm">
+        <div className="shrink-0 rounded-full border border-brass-dim bg-ink px-3 py-1.5 text-sm text-brass">
           {coinsLabel(coins)}
         </div>
       </header>
@@ -276,16 +267,19 @@ export function ClubChrome() {
         </div>
       )}
 
+      {storageStatus !== "ready" && (
+        <p role="status" className="pointer-events-none mx-4 mt-1 max-w-md rounded-lg bg-ink px-3 py-2 text-xs text-brass">
+          {storageStatus === "session-only" ? "Хранилище недоступно: прогресс этой сессии не сохранится." : "Не удалось сохранить прогресс. Следующая попытка сохранения будет автоматической."}
+        </p>
+      )}
+
       {screen === "table" && (
         <>
-          {foul ? (
-            <div className="foul-banner pointer-events-none absolute left-4 right-4 top-28 z-20 rounded-2xl border border-brass bg-ink/92 px-4 py-3 text-center font-display text-2xl text-brass">
-              {foul}
-            </div>
-          ) : null}
-          <div className="pointer-events-none px-4 pt-2 sm:px-6">
-            <p className="font-display text-2xl text-ivory">{hud}</p>
-            <p className="max-w-sm text-sm text-muted">{sub}</p>
+          <div className="pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
+            <div className="club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2">
+            <p className="font-display text-xl leading-tight text-ivory">{hud}</p>
+            <p className="max-w-sm text-sm leading-snug text-muted">{sub}</p>
+            <FoulBanner text={phase === "over" || result ? null : foulNotice} inline={phase === "hand"} visuallyHidden={phase === "pass"} />
             <p className="mt-1 text-xs tracking-wide text-brass uppercase">
               {mode === "nine"
                 ? "Бейте младший шар"
@@ -321,26 +315,33 @@ export function ClubChrome() {
                 От кия
               </button>
             </div>
+            </div>
           </div>
-          <div className="mt-2 flex justify-between gap-2 px-3 pr-20 sm:px-6">
-            <div className="flex flex-wrap gap-0.5">
+          <div className="club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24">
+            <div className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1">
               {SOLIDS.map((n) => (
                 <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
               ))}
             </div>
-            <div className="flex flex-wrap justify-end gap-0.5">
+            <div className="flex min-w-0 flex-wrap justify-end gap-0.5 rounded-lg bg-ink px-2 py-1">
               {STRIPES.map((n) => (
                 <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
               ))}
             </div>
           </div>
           <PowerPull disabled={phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
-          <div className="pointer-events-auto mt-auto flex items-end gap-2 px-4 pb-4 sm:px-6">
+          <div className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
             <div className="flex shrink-0 gap-2">
               <HoldNudge dir={-1} label="Прицел левее" />
               <HoldNudge dir={1} label="Прицел правее" />
             </div>
-            <div className="flex h-12 min-w-0 flex-1 gap-2 overflow-x-auto">
+            <button
+              className="club-menu h-12 min-w-[44px] shrink-0 rounded-xl border border-brass bg-ink px-2 text-sm font-semibold text-ivory"
+              onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
+            >
+              Меню
+            </button>
+            <div className="club-footer-actions flex h-12 min-w-0 gap-2 overflow-x-auto" role="group" aria-label="Дополнительные инструменты стола">
               {(mode === "practice" || mode === "daily") && (
                 <button
                   className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
@@ -370,14 +371,8 @@ export function ClubChrome() {
                   Снова
                 </button>
               )}
-              <button
-                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
-              >
-                Меню
-              </button>
             </div>
-            <div className="shrink-0">
+            <div className="club-footer-spin shrink-0">
               <SpinPad
                 x={spin.x}
                 y={spin.y}
@@ -393,6 +388,7 @@ export function ClubChrome() {
             <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-6">
               <button className="w-full max-w-sm rounded-2xl bg-brass px-6 py-8 text-ink" onClick={() => tableApi.current?.ready()}>
                 <span className="block font-display text-3xl">{hud}</span>
+                {foulNotice && <span className="mt-2 block text-sm">Фол: {foulNotice}</span>}
                 <span className="mt-2 block text-sm">Нажмите, когда телефон у соперника</span>
               </button>
             </div>
@@ -482,7 +478,7 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
     <div
       ref={ref}
       className={
-        "pointer-events-auto absolute top-36 right-2 bottom-28 flex w-16 touch-none flex-col items-center select-none " +
+        "club-power-pull pointer-events-auto absolute right-2 flex w-16 touch-none flex-col items-center select-none " +
         (disabled ? "opacity-40" : "")
       }
       onPointerDown={(e) => {

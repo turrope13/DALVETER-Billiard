@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "architecture": "amd64",
+  "distribution": "Debian 13 trixie",
+  "snapshot": "https://snapshot.debian.org/archive/debian/20261221T000000Z/",
+  "browser_version": "156.0.8078.79",
+  "playwright_version": "1.62.0",
+  "release": {
+    "bytes": 140420,
+    "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+    "filename": "InRelease",
+    "path": "dists/trixie/InRelease"
+  },
+  "verified_release": {
+    "bytes": 138610,
+    "sha256": "85db0e6a65df5e63f8fc362ea469eac0f123df5b639a7eefdd08435cac082e83"
+  },
+  "index": {
+    "bytes": 9679304,
+    "sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+    "filename": "Packages.xz",
+    "path": "dists/trixie/main/binary-amd64/Packages.xz",
+    "release_path": "main/binary-amd64/Packages.xz"
+  },
+  "packages": [
+    {
+      "bytes": 31731400,
+      "sha256": "29d9a33123bcc5aba47746eb89a72d973bf7a737e3820425c7496904f7235fbd",
+      "filename": "common.deb",
+      "package": "chromium-common",
+      "version": "156.0.8078.79-1~deb13u1",
+      "architecture": "amd64",
+      "path": "pool/main/c/chromium/chromium-common_156.0.8078.79-1~deb13u1_amd64.deb"
+    },
+    {
+      "bytes": 69320980,
+      "sha256": "3effad373d85df1bb998bb88a5768aa3b8cf715a2e0e7a4723d384240169aa80",
+      "filename": "headless.deb",
+      "package": "chromium-headless-shell",
+      "version": "156.0.8078.79-1~deb13u1",
+      "architecture": "amd64",
+      "path": "pool/main/c/chromium/chromium-headless-shell_156.0.8078.79-1~deb13u1_amd64.deb"
+    }
+  ],
+  "runtime": {
+    "chrome_100_percent.pak": {
+      "bytes": 583800,
+      "sha256": "69e8e1decf6b39ce8a8825c54483167a75377168d4e3ef43a2b2a7c8fb8e1895"
+    },
+    "chrome_200_percent.pak": {
+      "bytes": 946505,
+      "sha256": "85765ba81bba01e3fdd0b762978ce778ec4bdd30105a5f4ece01f3652d6b310f"
+    },
+    "chrome_crashpad_handler": {
+      "bytes": 3448120,
+      "sha256": "092f42697cd2b3ec1726203879f897c2843a97dc967b28d00e6868516362f798"
+    },
+    "chromium-headless-shell": {
+      "bytes": 229370712,
+      "sha256": "b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933"
+    },
+    "headless_command_resources.pak": {
+      "bytes": 3109,
+      "sha256": "4eecdc01a7158a78f68b6b20f1452586aa04d2ed2e1b56084c55d51ec3f31707"
+    },
+    "headless_lib_data.pak": {
+      "bytes": 742327,
+      "sha256": "44ed551411c18a55433262f6e0d4c96ade4c8a909e3a96eca5b9c9f46693dfa9"
+    },
+    "headless_lib_strings.pak": {
+      "bytes": 5017195,
+      "sha256": "325cffe45fc921a7f96c52759774118aefb4c5a2a5ba2b613d06ca322b02bf67"
+    },
+    "icudtl.dat": {
+      "bytes": 10824576,
+      "sha256": "e1ed8f674bb8449731b79cae956042da59f9ecbd37c8d3f86586a22b4836e5b2"
+    },
+    "libEGL.so": {
+      "bytes": 3664,
+      "sha256": "b9ae4b32d6c6ac6d417631aa7b1a72f63bf6caab38587053bbcbdb629e4c7d0c"
+    },
+    "libGLESv2.so": {
+      "bytes": 3664,
+      "sha256": "104c61a59f0003ee64fd939d00e99608e754cd64554f98ea9cc248e29136dcd6"
+    },
+    "libVkICD_mock_icd.so": {
+      "bytes": 547360,
+      "sha256": "850d8e27979a6b957c8a9a7bf583ae22f91dc5f84a6f266d5f3dbed4fea889fa"
+    },
+    "libVkICD_mock_icd.so.TOC": {
+      "bytes": 27730,
+      "sha256": "4ef6a6fedd0147a33a49f16bd5cf277b12f24bb4fcbf0a2cabca1cef9ebaa31c"
+    },
+    "libVkLayer_khronos_validation.so": {
+      "bytes": 23666984,
+      "sha256": "9e38391f78102dfa65ff4f45313815efba5fd2b16d89b883fa96f7f3b16974bd"
+    },
+    "libVkLayer_khronos_validation.so.TOC": {
+      "bytes": 117138,
+      "sha256": "b9c30cbd0af3882b12f3f6267a8db7ed223dc91e383640335eaef95a3c0f0725"
+    },
+    "libvk_swiftshader.so": {
+      "bytes": 5410144,
+      "sha256": "0370ba973a74faa50a2d191fcc14e697b51e8485ec778bafb6539064e66b9a3a"
+    },
+    "libvulkan.so.1": {
+      "bytes": 486992,
+      "sha256": "669578be5435f706fd8d5ff63d56b34988044de0d8e2d8d54519a143036ddd05"
+    },
+    "libvulkan.so.1.TOC": {
+      "bytes": 8645,
+      "sha256": "71d60748e0a87fc5ddeef8e28ee079465ec536c83d76c9d1e8239521157ba0b9"
+    },
+    "locales/en-US.pak": {
+      "bytes": 592014,
+      "sha256": "4662b9ae940542a373d1e5e2df3c554cb1f14e2dff2bcddee5173e935d44f856"
+    },
+    "resources.pak": {
+      "bytes": 20368365,
+      "sha256": "443e6f201153bbce1b273d741be342b011d6104587ebbf4f3676d4abb35b329e"
+    },
+    "snapshot_blob.bin": {
+      "bytes": 374096,
+      "sha256": "e4eba34c7670ff6799a26f54199aff01454e6da7761dcdd2e5af52211e048dd7"
+    },
+    "v8_context_snapshot.bin": {
+      "bytes": 753112,
+      "sha256": "608087aa3cda8f656a1d82502155d7b7bd5c41b919334b1a807ffaeee75518a4"
+    },
+    "vk_swiftshader_icd.json": {
+      "bytes": 107,
+      "sha256": "c9eef28b6b984fec220ef0abfecc40b502d46946706e47bfe97707027cb818bd"
+    }
+  },
+  "signers": [
+    "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+    "41587F7DB8C774BCCF131416762F67A0B2C39DE4",
+    "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+  ]
+}

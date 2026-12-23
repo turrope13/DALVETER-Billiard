@@ -10,4 +10,12 @@
 - Replays permitted only at human aim; stale AI callbacks guarded. Keyboard Space cannot be fired by pointer release, rearm by auto-repeat after cancelled charge, borrow prior pointer power, or fire outside an eligible phase.
 - Validate finite cue coordinates, find deterministic legal placement, validate scratch, called-pocket respot and AI fallback. No charge for unavailable hint.
 - Added content-hashed precache worker and policy tests, no mid-game forced update, no arbitrary runtime cache.
-- Candidate local checks: 113 game + 5 PWA policy tests, typecheck and build PASS. Browser recovered: baseline actual Chromium SwiftShader smoke (not device FPS); final candidate runtime result to be recorded separately.
+- Candidate local checks: 113 game + 5 PWA policy tests, typecheck and build PASS. Browser recovered; final candidate 16/16 real browser checkpoints PASS on Chromium SwiftShader, including five layout sizes and offline reload. Not device FPS.
+
+## Cycle 003
+- Safe v1 persistence decoding and failure handling; explicit storage warning.
+- Deterministic physical-tick replay sampling and terminal endpoint before adjudication.
+- Conservative correction for a missed first interior ball collision; no claim of general continuous collision detection.
+- Explicit foul status, accessible handoff notice, opaque HUD, pinned menu and responsive controls.
+- Original PWA icons and relocatable Web App Manifest, hashed precache of 8 assets; browser recovery and smoke scripts with signed package pins.
+- Candidate local game 132/132, UI host 15/15, PWA source 9/9 and dist 5/5, TypeScript and build PASS. Browser and final independent gates pending.

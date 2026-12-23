@@ -224,21 +224,21 @@
     "role": "Persistence Engineer",
     "task": "Validate v1 localStorage fields, keep valid purchases/values; fail-safe read/write and migration",
     "priority": "P1",
-    "status": "READY"
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
   },
   {
     "id": "BIL-030",
     "role": "UI/UX Designer",
     "task": "Replace text-derived false foul banner with explicit outcome state; readable opaque HUD, pinned Menu at 320/390dp",
     "priority": "P1",
-    "status": "READY"
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
   },
   {
     "id": "BIL-031",
     "role": "Physics Mechanics Engineer",
     "task": "Max-speed grazing tunneling RED from legal placement; narrowly validated swept collision",
     "priority": "P1",
-    "status": "READY"
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
   },
   {
     "id": "BIL-032",
@@ -258,6 +258,34 @@
     "id": "BIL-034",
     "role": "Replay Engineer",
     "task": "Deterministic tick-based replay independent of render batching; preserve terminal sample",
+    "priority": "P2",
+    "status": "VERIFIED_NARROW_CANDIDATE_SCOPE"
+  },
+  {
+    "id": "BIL-035",
+    "role": "Spin Physics Engineer",
+    "task": "Separate analytical sliding-to-rolling kernel and energy/transition tests; calibrate before integration",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-036",
+    "role": "UI/UX Designer",
+    "task": "Local Cyrillic fonts with OFL and offline texture initialization",
+    "priority": "P2",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-037",
+    "role": "Persistence Engineer",
+    "task": "Strict profile export/import preview and safe commit; no user data loss",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-038",
+    "role": "Rules Engineer",
+    "task": "Separate explicit strict 8-ball profile based on WPA, evidence reducer only first",
     "priority": "P2",
     "status": "READY"
   }

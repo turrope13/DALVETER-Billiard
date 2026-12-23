@@ -1,0 +1,12 @@
+# Cycle 003 — local integrated receipt
+Base exact d2c4ee762e59d49664e493b7e967a134003b5b04. Local integrated candidate: 132 game PASS, 15 actual component/handler host checks PASS, 9 PWA source PASS, 5 PWA dist PASS, TypeScript/build PASS. QA tooling 8/8 PASS; exact browser gate and hosted CI pending.
+
+Storage RED 7 (2 controls), replay RED 4, grazing CCD RED 4 (3 controls), all corrected in focused checks. Previous replay tests asserting distance-only/early pot intentionally replaced by stronger physical-time and exact transition cases. Existing AI phase guard tests retained. Foul banner defect reproduced with old SSR and prior browser; candidate SSR passes true/false foul, handoff and terminal behavior; actual browser still separate. HUD layout pending browser geometry/hit-test.
+
+PWA includes original SVG + mask-safe 192/512 PNG icons and local manifest. All 8 built resources covered by SHA-256. No installed Android claim. Browser QA source only, pinned signed Debian packages and no binary vendoring. No new runtime dependency.
+
+Next: font subset with OFL provenance, safe camera framing, analytic slide/roll kernel, strict rule profile, local profile portability. No release, no paid resources, main remains unchanged.
+
+Reproducibility: automatic Tailwind class discovery changed generated CSS when an unrelated synthetic Markdown token was added (expected RED); explicit `source(none)` and source allowlist now produce the same asset manifest and SW with/without doc noise (PASS). [Official Tailwind guidance](https://tailwindcss.com/docs/detecting-classes-in-source-files). Final manifest `c2bde803bbf2e2603c327e5dd9c3cecb88b47c060b088fbaaacb509da5d4a242`.
+
+Final pinned build real browser PASS 16 checkpoints (5 layouts at 320x568,390x844,568x320,844x390,1280x720). All eight cached files match, offline reload/new tab after server stopped; trusted pointer cancel/release, real shot, keyboard and rival replay, no false foul on legal nine placement. Zero external page requests/errors. Chromium 156 software SwiftShader, no physical Android or FPS claim. Initial browser runner fixture failed after 10 checkpoints because stale canvas dimensions were accepted; exact resize wait fixed and full final run passed. Independent review 36/36 physics/replay and additional 100 seeded shots, 44,149 ticks, no nonfinite state or kinetic increase in those no-spin tests; not comprehensive CCD or hardware evidence.

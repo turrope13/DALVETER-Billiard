@@ -221,7 +221,10 @@ function collide(a: Ball, b: Ball, shot: ShotTrack) {
   a.z -= nz * overlap * 0.5;
   b.x += nx * overlap * 0.5;
   b.z += nz * overlap * 0.5;
+  contactImpulse(a, b, shot, nx, nz);
+}
 
+function contactImpulse(a: Ball, b: Ball, shot: ShotTrack, nx: number, nz: number) {
   const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
   if (rel <= 0.0001) return;
 
@@ -268,15 +271,12 @@ function collide(a: Ball, b: Ball, shot: ShotTrack) {
   }
 }
 
-/** Advance one fixed step. Returns true when the table has fallen asleep. */
-export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
-  let energy = 0;
+function advanceBalls(balls: Ball[], dt: number): void {
   for (const b of balls) {
     if (b.potted) continue;
     b.x += b.vx * dt;
     b.z += b.vz * dt;
     const sp = Math.hypot(b.vx, b.vz);
-    energy += sp;
     if (sp > 0) {
       const followCut = b.id === 0 ? b.follow * 0.45 : 0;
       const a = (0.82 + 0.18 * sp) * (1 - followCut);
@@ -290,6 +290,10 @@ export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
       }
     }
   }
+}
+
+function discreteStep(balls: Ball[], dt: number, shot: ShotTrack): boolean {
+  advanceBalls(balls, dt);
   for (let iter = 0; iter < 4; iter++) {
     for (let i = 0; i < balls.length; i++) {
       for (let j = i + 1; j < balls.length; j++) {
@@ -308,6 +312,67 @@ export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
     } else awake = true;
   }
   return !awake;
+}
+
+type SweptPair = { a: Ball; b: Ball; fraction: number; passedClosest: boolean };
+
+/** First interior ball contact when endpoint response would miss it.
+ * Retain the discrete solver for ordinary contacts, overlaps, and competing
+ * rail/pocket events. This is a conservative correction, not full CCD.
+ */
+function firstMissedContact(balls: Ball[], dt: number): SweptPair | null {
+  if (!Number.isFinite(dt) || dt <= 0) return null;
+  const diameter2 = (2 * BALL_R) ** 2;
+  const epsilon = 1e-12;
+  let first: SweptPair | null = null;
+  for (let i = 0; i < balls.length; i++) {
+    for (let j = i + 1; j < balls.length; j++) {
+      const left = balls[i]!, right = balls[j]!;
+      if (left.potted || right.potted) continue;
+      const a = left.id < right.id ? left : right;
+      const b = left.id < right.id ? right : left;
+      const x = b.x - a.x, z = b.z - a.z;
+      const dx = (b.vx - a.vx) * dt, dz = (b.vz - a.vz) * dt;
+      const gap2 = x * x + z * z - diameter2;
+      const dot = x * dx + z * dz;
+      if (gap2 < -epsilon || (gap2 <= epsilon && dot < 0)) return null;
+      if (gap2 <= epsilon || dot >= 0) continue;
+      const travel2 = dx * dx + dz * dz;
+      if (travel2 <= 0) continue;
+      const closest = -dot / travel2;
+      const cx = x + dx * closest, cz = z + dz * closest;
+      const chord2 = diameter2 - cx * cx - cz * cz;
+      if (chord2 <= epsilon) continue;
+      const entry = closest - Math.sqrt(chord2 / travel2);
+      if (!(entry > 0 && entry < 1)) continue;
+      if (!first || entry < first.fraction ||
+          (entry === first.fraction && (a.id < first.a.id || (a.id === first.a.id && b.id < first.b.id)))) {
+        first = { a, b, fraction: entry, passedClosest: closest <= 1 };
+      }
+    }
+  }
+  if (!first?.passedClosest) return null;
+  const t = dt * first.fraction;
+  const xSafe = TABLE_L / 2 - BALL_R - 0.004;
+  const zSafe = TABLE_W / 2 - BALL_R - 0.004;
+  for (const b of balls) {
+    if (b.potted) continue;
+    if (Math.max(Math.abs(b.x), Math.abs(b.x + b.vx * t)) >= xSafe ||
+        Math.max(Math.abs(b.z), Math.abs(b.z + b.vz * t)) >= zSafe) return null;
+  }
+  return first;
+}
+
+/** Advance one fixed step. Returns true when the table has fallen asleep. */
+export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
+  const event = firstMissedContact(balls, dt);
+  if (!event) return discreteStep(balls, dt, shot);
+  const t = dt * event.fraction;
+  advanceBalls(balls, t);
+  const dx = event.b.x - event.a.x, dz = event.b.z - event.a.z;
+  const d = Math.hypot(dx, dz);
+  contactImpulse(event.a, event.b, shot, dx / d, dz / d);
+  return discreteStep(balls, dt - t, shot);
 }
 
 export function strike(cue: Ball, angle: number, power: number, spin: number, follow: number) {

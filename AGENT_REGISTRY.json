@@ -2,175 +2,199 @@
   {
     "role": 1,
     "name": "Chief Architect",
-    "assigned_agent": "billiard_ci62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Standalone source/build delivered; candidate integrated"
+    "result": "C003 source-only integrated; reproducible build",
+    "cycle": "003",
+    "lane": "root integration"
   },
   {
     "role": 2,
     "name": "Physics Mechanics Engineer",
-    "assigned_agent": "billiard_physics62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Reproduced momentum defect; proposed fix, root retested"
+    "result": "7 focused CCD tests; 2160 analytic grazing stress agent, integrated and reviewed",
+    "cycle": "003",
+    "lane": "Physics"
   },
   {
     "role": 3,
     "name": "Spin Physics Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Spin",
+    "result": "C004 analytic free motion prototype separate; 12 pass in memory"
   },
   {
     "role": 4,
     "name": "Cushion & Pocket Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Physics",
+    "result": "rail/pocket complete CCD remains queued"
   },
   {
     "role": 5,
     "name": "Rules Engineer",
-    "assigned_agent": "billiard_rules62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Reproduced 4 spotting defects; proposed tests/fix; rule matrix"
+    "result": "timed replay and exact WPA-profile design; replay integrated",
+    "cycle": "003",
+    "lane": "Rules"
   },
   {
     "role": 6,
     "name": "AI Opponent Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Rules",
+    "result": "C004 safety prototype verified memory, not integrated"
   },
   {
     "role": 7,
     "name": "Shot Prediction Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 8,
     "name": "3D Rendering Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 9,
     "name": "Material & Asset Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 10,
     "name": "UI/UX Designer",
-    "assigned_agent": "billiard_design62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "UI/input/replay audit, browser tests planned"
+    "result": "foulNotice and HUD/menu integrated, browser pending",
+    "cycle": "003",
+    "lane": "Design"
   },
   {
     "role": 11,
     "name": "Mobile Input Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Design",
+    "result": "responsive touch hit-test active QA"
   },
   {
     "role": 12,
     "name": "Audio & Haptics Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 13,
     "name": "Game Modes Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 14,
     "name": "Career & Progression Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 15,
     "name": "Game Balance Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 16,
     "name": "Multiplayer Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 17,
     "name": "Persistence Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Security",
+    "result": "storage v1 guarded, 9 tests PASS; next profile codec"
   },
   {
     "role": 18,
     "name": "Performance Engineer",
-    "assigned_agent": null,
     "status": "QUEUED",
-    "requested_model": null
+    "requested_model": null,
+    "cycle": "003"
   },
   {
     "role": 19,
     "name": "Android & PWA Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Context",
+    "result": "PWA manifest/icons integrated, install UI not verified"
   },
   {
     "role": 20,
     "name": "Security Engineer",
-    "assigned_agent": "billiard_security62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Independent source allowlist and code review; currency issue corrected"
+    "result": "public allowlist audit, QA corrections and storage warning",
+    "cycle": "003",
+    "lane": "Security"
   },
   {
     "role": 21,
     "name": "QA Automation Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "CI/QA",
+    "result": "browser recovery scripts and final runtime smoke"
   },
   {
     "role": 22,
     "name": "CI/CD Engineer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "CI/QA",
+    "result": "standard runner workflow updates, no remote run yet"
   },
   {
     "role": 23,
     "name": "Research Engineer",
-    "assigned_agent": "billiard_context62",
-    "status": "COMPLETED_CYCLE_001",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Context Mode 2.2.24 isolated MCP verified; PWA audit"
+    "result": "verified local typography and WPA sources",
+    "cycle": "003",
+    "lane": "Research"
   },
   {
     "role": 24,
     "name": "Independent Code Reviewer",
-    "assigned_agent": null,
-    "status": "QUEUED",
-    "requested_model": null
+    "status": "RESULT_AVAILABLE",
+    "requested_model": null,
+    "cycle": "003",
+    "lane": "Independent review",
+    "result": "physics and replay read-only 36/36 PASS"
   }
 ]

@@ -27,5 +27,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run test:pwa
+      - run: npm run test:ui
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/qa-browser -p test_browser_tools.py
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run test:pwa-dist

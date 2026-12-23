@@ -13,7 +13,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-game.mjs",
-    "test:pwa": "node --test scripts/test-pwa.mjs"
+    "test:pwa": "node --test scripts/test-pwa.mjs scripts/test-install-manifest.mjs",
+    "test:pwa-dist": "node scripts/test-install-manifest.mjs --dist",
+    "test:ui": "node --test scripts/test-foul-notice.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -1,9 +1,4 @@
-export function FoulBanner({ text }: { text: string }) {
-  if (!text) return null;
-
-  return (
-    <div className="foul-banner pointer-events-none absolute left-4 right-4 top-28 z-20 rounded-2xl border border-brass bg-ink/92 px-4 py-3 text-center">
-      <p className="font-display text-2xl text-brass">{text}</p>
-    </div>
-  );
+export function FoulBanner({ text, inline = false, visuallyHidden = false }: { text: string | null; inline?: boolean; visuallyHidden?: boolean }) {
+  const appearance = !text || visuallyHidden ? "sr-only" : inline ? "mt-2 inline-flex max-w-full rounded-lg border border-brass-dim bg-ink px-3 py-2 text-sm text-brass" : "foul-banner";
+  return <div role="status" aria-live="polite" aria-atomic="true" className={appearance + " pointer-events-none"}>{text ? `Фол: ${text}` : ""}</div>;
 }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>DALVETER Billiard</title>
+  <!-- Full-bleed felt; all essential artwork fits in the maskable circle r=204.8. -->
+  <rect width="512" height="512" fill="#10382b"/>
+  <circle cx="256" cy="256" r="178" fill="#0c251b" stroke="#d4b36a" stroke-width="8"/>
+  <circle cx="256" cy="256" r="163" fill="#101412"/>
+  <path d="M115 230 C128 170 183 122 249 119 C215 133 176 159 154 202 C143 223 137 246 135 268 Z" fill="#2a3d34"/>
+  <path d="M396 284 C382 349 330 392 265 393 C306 375 337 348 355 314 C367 293 373 270 375 248 Z" fill="#0b1813"/>
+  <circle cx="256" cy="256" r="107" fill="#e1cfaa"/>
+  <circle cx="256" cy="256" r="98" fill="#f3e6c8"/>
+  <path fill="#101412" fill-rule="evenodd" d="M256 176 C227 176 209 194 209 216 C209 233 218 245 230 252 C213 260 204 274 204 292 C204 319 225 337 256 337 C287 337 308 319 308 292 C308 274 299 260 282 252 C294 245 303 233 303 216 C303 194 285 176 256 176 Z M256 201 C270 201 280 209 280 221 C280 233 270 241 256 241 C242 241 232 233 232 221 C232 209 242 201 256 201 Z M256 266 C274 266 285 276 285 291 C285 305 274 313 256 313 C238 313 227 305 227 291 C227 276 238 266 256 266 Z"/>
+  <path d="M256 83 L266 93 L256 103 L246 93 Z" fill="#f3e6c8"/>
+  <path d="M256 409 L266 419 L256 429 L246 419 Z" fill="#f3e6c8"/>
+</svg>

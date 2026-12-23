@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Stable asset hashes independent of Markdown, QA logs, and local scratch files. */
+@import "tailwindcss" source(none);
+@source "./components";
+@source "./main.tsx";
+@source "../index.html";
 
 @theme {
   --color-ink: #101412;
@@ -111,4 +115,22 @@
   .rise {
     animation: none;
   }
+}
+
+/* Keep the compact HUD opaque without turning the whole overlay into a hit target. */
+.club-hud-panel { max-width: min(24rem, 100%); }
+/* Menu never participates in the secondary horizontal-scroll strip. */
+.club-footer { position: absolute; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; }
+.club-footer-actions { grid-column: 1 / span 2; grid-row: 2; overscroll-behavior-x: contain; }
+.club-footer-spin { grid-column: 3; grid-row: 1 / span 2; align-self: end; }
+.club-power-pull { top: 9rem; bottom: 8rem; }
+@media (min-width: 480px) {
+  .club-footer { display: flex; }
+  .club-footer-actions { flex: 1 1 0; }
+  .club-power-pull { bottom: 7rem; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  .club-brand, .club-hud-panel { padding-block: 0.25rem; }
+  .club-footer { padding-bottom: 0.5rem; }
+  .club-power-pull { top: 5rem; bottom: 6rem; }
 }

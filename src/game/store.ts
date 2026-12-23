@@ -47,25 +47,67 @@ type Persisted = {
 
 const KEY = "dalveter-billiard-v1";
 
-function load(): Partial<Persisted> {
-  if (typeof window === "undefined") return {};
+function counter(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
+function addCounter(value: number, delta: number): number {
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, value + delta));
+}
+function day(value: unknown): string | undefined {
+  if (value === "") return value;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? value : undefined;
+}
+function owned<T extends string>(value: unknown, base: T, catalog: readonly { id: T }[]): T[] {
+  const valid = Array.isArray(value) ? value.filter((id): id is T => typeof id === "string" && catalog.some(item => item.id === id)) : [];
+  return [...new Set([base, ...valid])];
+}
+/** Decode the existing v1 schema field by field; malformed fields do not erase valid progress. */
+function decode(raw: string | null): Partial<Persisted> {
+  if (!raw) return {};
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return {};
-    const data = JSON.parse(raw) as Partial<Persisted>;
-    return data && typeof data === "object" ? data : {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const data = parsed as Record<string, unknown>;
+    const ownedCues = owned<CueId>(data.ownedCues, "ash", CUES);
+    const ownedFelts = owned<FeltId>(data.ownedFelts, "club", FELTS);
+    return {
+      coins: counter(data.coins), ownedCues, ownedFelts,
+      cue: ownedCues.includes(data.cue as CueId) ? data.cue as CueId : "ash",
+      felt: ownedFelts.includes(data.felt as FeltId) ? data.felt as FeltId : "club",
+      volume: typeof data.volume === "number" && Number.isFinite(data.volume) && data.volume >= 0 && data.volume <= 1 ? data.volume : undefined,
+      shake: typeof data.shake === "boolean" ? data.shake : undefined,
+      haptic: typeof data.haptic === "boolean" ? data.haptic : undefined,
+      camera: data.camera === "eye" || data.camera === "over" ? data.camera : undefined,
+      wins: counter(data.wins), losses: counter(data.losses), streak: counter(data.streak), bestStreak: counter(data.bestStreak),
+      lastDaily: day(data.lastDaily), lastChalk: counter(data.lastChalk),
+      difficulty: data.difficulty === "soft" || data.difficulty === "club" || data.difficulty === "sharp" ? data.difficulty : undefined,
+      callPocket: typeof data.callPocket === "boolean" ? data.callPocket : undefined,
+      dailyBest: counter(data.dailyBest),
+    };
+  } catch { return {}; }
+}
+function load(): { saved: Partial<Persisted>; storage: Storage | null } {
+  if (typeof window === "undefined") return { saved: {}, storage: null };
+  try {
+    const storage = localStorage;
+    return { saved: decode(storage.getItem(KEY)), storage };
   } catch {
-    return {};
+    // Never overwrite a save that was unreadable at the beginning of this session.
+    return { saved: {}, storage: null };
   }
 }
-
-const saved = load();
+const initial = load();
+const saved = initial.saved;
 
 type State = Persisted & {
+  storageStatus: "ready" | "session-only" | "write-failed";
   screen: "menu" | "shop" | "howto" | "table";
   stakeOn: boolean;
   hud: string;
   sub: string;
+  foulNotice: string | null;
   turn: "you" | "rival";
   phase: Phase;
   yourGroup: GroupName;
@@ -93,7 +135,7 @@ type State = Persisted & {
 };
 
 function persist(s: State) {
-  if (typeof window === "undefined") return;
+  if (!initial.storage) return;
   const data: Persisted = {
     coins: s.coins,
     cue: s.cue,
@@ -114,7 +156,10 @@ function persist(s: State) {
     callPocket: s.callPocket,
     dailyBest: s.dailyBest,
   };
-  localStorage.setItem(KEY, JSON.stringify(data));
+  let status: State["storageStatus"] = "ready";
+  try { initial.storage.setItem(KEY, JSON.stringify(data)); }
+  catch { status = "write-failed"; }
+  if (useGame.getState().storageStatus !== status) useGame.setState({ storageStatus: status });
 }
 
 export const useGame = create<State>((set, get) => ({
@@ -136,10 +181,12 @@ export const useGame = create<State>((set, get) => ({
   difficulty: saved.difficulty === "soft" || saved.difficulty === "sharp" ? saved.difficulty : "club",
   callPocket: saved.callPocket ?? false,
   dailyBest: saved.dailyBest ?? 0,
+  storageStatus: initial.storage ? "ready" : "session-only",
   screen: "menu",
   stakeOn: false,
   hud: "DALVETER",
   sub: "Потяните силу вниз",
+  foulNotice: null,
   turn: "you",
   phase: "attract",
   yourGroup: null,
@@ -191,7 +238,7 @@ export const useGame = create<State>((set, get) => ({
   claimDaily: () => {
     const today = new Date().toISOString().slice(0, 10);
     if (get().lastDaily === today) return false;
-    const coins = get().coins + 150;
+    const coins = addCounter(get().coins, 150);
     set({ coins, lastDaily: today });
     persist(get());
     return true;
@@ -199,17 +246,17 @@ export const useGame = create<State>((set, get) => ({
   claimChalk: () => {
     const now = Date.now();
     if (now - get().lastChalk < 60_000) return false;
-    const coins = get().coins + 40;
+    const coins = addCounter(get().coins, 40);
     set({ coins, lastChalk: now });
     persist(get());
     return true;
   },
   applyResult: (win, delta, detail) => {
     const s = get();
-    const coins = Math.max(0, s.coins + delta);
-    const wins = s.wins + (win ? 1 : 0);
-    const losses = s.losses + (win ? 0 : 1);
-    const streak = win ? s.streak + 1 : 0;
+    const coins = addCounter(s.coins, delta);
+    const wins = addCounter(s.wins, win ? 1 : 0);
+    const losses = addCounter(s.losses, win ? 0 : 1);
+    const streak = win ? addCounter(s.streak, 1) : 0;
     const bestStreak = Math.max(s.bestStreak, streak);
     set({
       coins,
@@ -227,6 +274,7 @@ export const useGame = create<State>((set, get) => ({
       phase: "over",
       hud: win ? "Победа" : "Поражение",
       sub: detail,
+      foulNotice: null,
     });
     persist(get());
   },
@@ -260,7 +308,7 @@ export const useGame = create<State>((set, get) => ({
     persist(get());
   },
   grantCoins: (n) => {
-    const coins = Math.max(0, get().coins + n);
+    const coins = addCounter(get().coins, n);
     set({ coins });
     persist(get());
   },

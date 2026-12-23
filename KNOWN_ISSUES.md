@@ -12,3 +12,8 @@
 ## Cycle 002 follow-up
 - Input cancellation, mixed keyboard/pointer, stale replay and cue placement have new deterministic local regressions and fixes in candidate; browser touch confirmation pending. Do not equate handler fixture with real dispatch.
 - Still open: real max-power grazing tunneling from legal position, profile data validation/storage exceptions, false-foul banner in nine-ball, mobile low-contrast HUD and cropped table, persistent replay chronology, WebGL error recovery, install manifest/icons and physical Android. Baseline actual software-GL captures confirm rendered table, but camera and accessibility need improvement.
+
+## Cycle 003 follow-up
+- Local regressions confirm storage failure guards, timed replay, first missed grazing contact and foul notice. Real mobile input and updated layout require current browser pass.
+- Open: camera fit, actual Android/PWA OS install, full WPA rule profile, AI safety, font adoption, calibrated rolling/angular states. Conservative collision correction is NOT full CCD; unmodeled rail/cluster events remain.
+- Guarded storage preserves memory on denied writes, but no guarantee of durable persistence; profile export/import not implemented.

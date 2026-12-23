@@ -7,3 +7,7 @@ dist/
 .DS_Store
 .grok/
 screenshots/
+
+__pycache__/
+*.pyc
+qa-evidence/

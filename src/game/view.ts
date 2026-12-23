@@ -13,7 +13,7 @@ import { kitchenRect } from "./kitchen";
 import { pocketName } from "./names";
 import { spawnPop, tickPops, type PotPop } from "./pot-pop";
 import { pixelRatioCap, qualityFor, shadowMapSize } from "./quality";
-import { canReplayFrom, frameLerp, pushSample, type ReplayTape } from "./replay";
+import { canReplayFrom, frameLerp, recordFrame, type ReplayTape } from "./replay";
 import { spinOffset } from "./spin-dot";
 import { trailOpacity } from "./trail-style";
 import { handoff, otherSeat, seatGroupNote, seatLabel, type Seat } from "./hotseat";
@@ -483,6 +483,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   let shot: ShotTrack = makeTrack();
   let acc = 0;
   let shotTime = 0;
+  let shotTicks = 0;
   let life = 0;
   let showCue = false;
   let trauma = 0;
@@ -654,11 +655,12 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     }
   }
 
-  function publish(hud: string, sub: string) {
+  function publish(hud: string, sub: string, foulNotice: string | null = null) {
     const down = balls.filter((b) => b.potted && b.id !== 0).map((b) => b.id);
     useGame.getState().patch({
       hud,
       sub,
+      foulNotice,
       turn,
       phase: phase === "stroke" ? "aim" : phase,
       yourGroup,
@@ -902,19 +904,19 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       showCue = false;
       handX = cueB.x;
       handZ = cueB.z;
-      publish("Биток в руке", kitchenOnly ? "Поставьте биток за линией дома" : "Поставьте биток куда угодно");
+      publish("Биток в руке", kitchenOnly ? "Поставьте биток за линией дома" : "Поставьте биток куда угодно", verdict.foul ? verdict.message : null);
       return;
     }
     if (turn === "rival") {
       phase = "ai";
       showCue = false;
-      publish("Ход клуба", verdict.message);
+      publish("Ход клуба", verdict.message, verdict.foul ? verdict.message : null);
       scheduleRival(!!verdict.ballInHand, kitchenOnly);
       return;
     }
     phase = "aim";
     showCue = true;
-    publish("Ваш ход", verdict.message);
+    publish("Ваш ход", verdict.message, verdict.foul ? verdict.message : null);
   }
 
   function respot(b: Ball) {
@@ -1014,20 +1016,20 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       showCue = false;
       handX = cueBall().x;
       handZ = cueBall().z;
-      publish("Биток в руке", "Поставьте биток куда угодно");
+      publish("Биток в руке", "Поставьте биток куда угодно", verdict.foul ? verdict.message : null);
       return;
     }
     if (turn === "rival") {
       phase = "ai";
       showCue = false;
-      publish("Ход клуба", verdict.message);
+      publish("Ход клуба", verdict.message, verdict.foul ? verdict.message : null);
       scheduleRival(!!verdict.ballInHand, false);
       return;
     }
     phase = "aim";
     showCue = true;
     const low = lowestUp(balls);
-    publish("Ваш ход", low ? `${verdict.message}. Бейте шар ${low}` : verdict.message);
+    publish("Ваш ход", low ? `${verdict.message}. Бейте шар ${low}` : verdict.message, verdict.foul ? verdict.message : null);
   }
 
   function endHot(title: string, detail: string) {
@@ -1037,6 +1039,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       result: { win: true, title, detail, delta: 0 },
       hud: title,
       sub: detail,
+      foulNotice: null,
       phase: "over",
       screen: "table",
     });
@@ -1086,7 +1089,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
     phase = "pass";
     showCue = false;
     turn = "you";
-    publish(handoff(seat), verdict.message || seatGroupNote(groups[seat], seat));
+    publish(handoff(seat), verdict.message || seatGroupNote(groups[seat], seat), verdict.foul ? verdict.message : null);
   }
 
   function showRack() {
@@ -1168,7 +1171,8 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       follow = shaped.follow;
     }
     strike(cueBall(), ang, pow, side, follow);
-    pushSample(tape, balls);
+    shotTicks = 0;
+    recordFrame(tape, balls, 0);
     phase = "shot";
     shotTime = 0;
     acc = 0;
@@ -1321,6 +1325,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
         mode: null,
         hud: "DALVETER",
         sub: "",
+        foulNotice: null,
       });
     },
     nudge: (dir) => {
@@ -1386,7 +1391,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
         showCue = false;
         handX = cueBall().x;
         handZ = cueBall().z;
-        publish(seatLabel(seat), passHand === "kitchen" ? "Биток за линией дома" : "Поставьте биток");
+        publish(seatLabel(seat), passHand === "kitchen" ? "Биток за линией дома" : "Поставьте биток", useGame.getState().foulNotice);
         passHand = null;
         return;
       }
@@ -1594,6 +1599,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       let settled = false;
       while (acc >= 1 / 240 && n < budget) {
         const asleep = step(balls, 1 / 240, shot);
+        recordFrame(tape, balls, ++shotTicks);
         juiceFromShot();
         acc -= 1 / 240;
         n++;
@@ -1612,9 +1618,9 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       if (settled) {
         acc = 0;
         shotTime = 0;
+        recordFrame(tape, balls, shotTicks, true);
         finishShot();
       }
-      pushSample(tape, balls);
     }
 
     if (phase === "replay") {
