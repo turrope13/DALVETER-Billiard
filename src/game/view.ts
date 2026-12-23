@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { chooseShot } from "./ai";
 import { createAudio } from "./audio";
@@ -60,7 +61,7 @@ const CUE_LOOK: Record<CueId, { shaft: string; butt: string; wrap: string }> = {
 
 type Phase = "attract" | "aim" | "shot" | "hand" | "ai" | "over" | "stroke" | "pass" | "replay";
 
-export function startTable(canvas: HTMLCanvasElement): () => void {
+export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies = FALLBACK_TABLE_FONTS): () => void {
   const audio = createAudio();
   audio.setVolume(useGame.getState().volume);
 
@@ -251,7 +252,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
   pg.fillStyle = "#3a2416";
   pg.fillRect(0, 0, 512, 128);
   pg.fillStyle = "#e6c98a";
-  pg.font = "600 54px 'Cormorant Garamond', Georgia, serif";
+  pg.font = `600 54px ${fonts.plaque}`;
   pg.textAlign = "center";
   pg.textBaseline = "middle";
   pg.fillText("DALVETER", 256, 64);
@@ -293,7 +294,7 @@ export function startTable(canvas: HTMLCanvasElement): () => void {
       g.strokeStyle = "rgba(0,0,0,0.25)";
       g.stroke();
       g.fillStyle = "#161616";
-      g.font = "700 52px Manrope, Georgia, sans-serif";
+      g.font = `700 52px ${fonts.ball}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillText(String(n), x, 132);

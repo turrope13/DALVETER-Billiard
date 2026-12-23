@@ -1,5 +1,5 @@
-# DALVETER Billiard — standalone baseline
-Автономная клиентская оболочка Vite/React. Исходная игровая логика и четыре игровых UI-компонента перенесены из проверенного архива с ограниченными исправлениями бокового вращения, выставления шаров и обозначений виртуальных очков. Убраны Grok, серверные интеграции, аутентификация, БД, внешние шрифты; незнакомые медиафайлы не импортируются. Очки клуба виртуальны и не являются деньгами.
+# DALVETER Billiard — автономный симулятор
+Автономная клиентская оболочка Vite/React. Исходная игровая логика и четыре игровых UI-компонента перенесены из проверенного архива с ограниченными исправлениями бокового вращения, выставления шаров и обозначений виртуальных очков. Убраны Grok, серверные интеграции, аутентификация, БД и удалённые шрифты; незнакомые медиафайлы не импортируются. CYCLE 004 использует локальные Manrope и Cormorant Garamond с лицензиями SIL OFL 1.1. Очки клуба виртуальны и не являются деньгами.
 
 ## Запуск (Node 24.24.0, npm 11.21.3)
 ```sh
@@ -13,7 +13,7 @@ npm run preview
 Сборка требует установленных зависимостей. После сборки симулятор обслуживается локальным HTTP-сервером; подключение к удалённому игровому серверу не предусмотрено. Проверка физического Android-устройства и лицензий для публикации остаётся отдельной задачей.
 
 ## Offline cache (experimental)
-Production build generates a deterministic, SHA-256-verified same-scope service worker and asset list. First online navigation and subsequent control are required. No forced update mid-game. Browser verification and installable web manifest are separate gates, Android not verified.
+Production build generates a deterministic, SHA-256-verified same-scope service worker and asset list. First online navigation and subsequent control are required. No forced update mid-game. CYCLE 003 verified actual offline Chromium reload and fresh tab; CYCLE 004 extends it with local fonts. Physical Android/PWA install is a separate open gate.
 
 
 ### Подготовка к установке PWA
@@ -39,3 +39,11 @@ done
 `npm run test:pwa-dist` после сборки дополнительно сверяет их SHA-256 и полноту
 офлайн-манифеста. Эти проверки не доказывают появление системного предложения
 установки или работу значка на физическом Android.
+
+## Проверки и контрольные точки
+
+- npm run test:ui — реальный SSR и обработчики UI.
+- python3 -m unittest discover -s scripts/qa-browser -p test_browser_tools.py — защитные тесты QA-инструментов.
+- Python handoff: docs/infrastructure/HANDOFF.md.
+- Лицензии шрифтов: docs/fonts/FONT_PROVENANCE.json; офлайн-ресурсы включают оригинальные OFL notices.
+- Фактический статус: FUNCTIONAL_MATRIX.md, PROJECT_STATE.json и docs/reports/.

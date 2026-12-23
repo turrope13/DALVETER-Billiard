@@ -15,7 +15,7 @@ from recover_browser import PIN, verify_runtime
 HEX = re.compile(r"[0-9a-f]{64}")
 MIMES = {"text/html","text/css","text/javascript","application/javascript",
          "image/png","image/jpeg","image/webp","image/svg+xml","image/x-icon",
-         "application/json","application/manifest+json","font/woff2","application/wasm","audio/mpeg","audio/wav"}
+         "application/json","application/manifest+json","font/woff2","application/font-woff2","text/plain","application/wasm","audio/mpeg","audio/wav"}
 MAX_BYTES = 128 * 1024 * 1024
 
 
@@ -79,6 +79,16 @@ def verify_dist(root, version, manifest_hash, worker_hash):
     files["/sw.js"]=(worker,"text/javascript")
     files["/offline-assets.json"]=(raw,"application/json")
     return files
+
+
+def compact_hud_limit(width, height):
+    if width>height and height<=430: return 56
+    if width<=430 and height>=width: return 120
+    return None
+
+
+def rects_overlap(a,b):
+    return a["x"]<b["right"] and b["x"]<a["right"] and a["y"]<b["bottom"] and b["y"]<a["bottom"]
 
 
 def main():
@@ -160,9 +170,23 @@ def main():
         return gl
     def layout_matrix(page):
         measurements=[]
-        page.evaluate("""() => {window.__menuTouches=[];addEventListener('pointerup',e=>{
-          if(e.target instanceof Element && e.target.closest('.club-menu'))
-            window.__menuTouches.push({trusted:e.isTrusted,pointer:e.pointerType});},true);}""")
+        def setup_touch():
+            page.evaluate("""() => {window.__qaButtonTouches=[];addEventListener('pointerup',e=>{
+              if(!(e.target instanceof Element))return;
+              const kind=e.target.closest('.club-menu')?'menu':e.target.closest('.club-info-toggle')?'info':null;
+              if(kind)window.__qaButtonTouches.push({kind,trusted:e.isTrusted,pointer:e.pointerType});},true);}""")
+        def take_touches():return page.evaluate("() => window.__qaButtonTouches.splice(0)")
+        def tapped(events,kind):return any(e["kind"]==kind and e["trusted"] and e["pointer"]=="touch" for e in events)
+        def pips_and_power():
+            return page.evaluate("""() => {
+              const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+              const power=document.querySelector('[aria-label="Сила удара"]');
+              return {power:box(power),groups:[...document.querySelectorAll('#club-score-details > [role="group"]')]
+                .map(e=>({label:e.getAttribute('aria-label'),...box(e)}))};
+            }""")
+        def pips_clear(geo):
+            return bool(geo["groups"]) and all(g["width"]>0 and g["height"]>0 and not rects_overlap(g,geo["power"]) for g in geo["groups"])
+        setup_touch()
         for width,height in [(320,568),(390,844),(568,320),(844,390),(1280,720)]:
             entry={"viewport":{"width":width,"height":height}}
             measurements.append(entry);report["layout_matrix"]=measurements
@@ -172,53 +196,90 @@ def main():
                 page.get_by_role("button",name="Тренировка",exact=True).tap(timeout=args.timeout_ms)
                 hud(page,"Линия показывает ход шара.")
                 geometry=page.evaluate("""() => {
-                  const menu=document.querySelector('.club-menu'), panel=document.querySelector('.club-hud-panel'),
-                        power=document.querySelector('[aria-label="Сила удара"]');
-                  if(!menu||!panel||!power)return null;
+                  const menu=document.querySelector('.club-menu'),panel=document.querySelector('.club-hud-panel'),
+                        power=document.querySelector('[aria-label="Сила удара"]'),
+                        info=document.querySelector('.club-info-toggle'),pips=document.querySelector('#club-score-details'),
+                        cameras=[...document.querySelectorAll('.club-camera-controls button')];
+                  if(!menu||!panel||!power||!info||!pips||cameras.length!==2)return null;
                   const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
-                  const M=box(menu),H=box(panel),P=box(power);
+                  const M=box(menu),H=box(panel),P=box(power),I=box(info);
                   const points=(b)=>[[b.x+b.width/2,b.y+b.height/2],[b.x+b.width*.25,b.y+b.height*.25],
                    [b.x+b.width*.75,b.y+b.height*.25],[b.x+b.width*.25,b.y+b.height*.75],[b.x+b.width*.75,b.y+b.height*.75]];
-                  const hit=(e,pts)=>pts.map(([x,y])=>{const a=document.elementFromPoint(x,y);return {x,y,hit:!!a&&(a===e||e.contains(a))};});
+                  const hit=(e,pts)=>pts.map(([x,y])=>{const el=document.elementFromPoint(x,y);return {x,y,hit:!!el&&(el===e||e.contains(el))};});
                   const style=getComputedStyle(panel);
                   const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
                   const ctx=canvas.getContext('2d');ctx.fillStyle=style.backgroundColor;ctx.fillRect(0,0,1,1);
+                  const alpha=ctx.getImageData(0,0,1,1).data[3]/255;
                   let effectiveOpacity=1;for(let e=panel;e;e=e.parentElement)effectiveOpacity*=Number(getComputedStyle(e).opacity);
+                  const label=[...power.querySelectorAll('span')].find(e=>e.textContent.trim()==='Сила');
+                  let labelInfo=null;
+                  if(label){const bg=getComputedStyle(label).backgroundColor;ctx.clearRect(0,0,1,1);ctx.fillStyle=bg;ctx.fillRect(0,0,1,1);
+                    let opacity=1;for(let e=label;e;e=e.parentElement)opacity*=Number(getComputedStyle(e).opacity);
+                    labelInfo={background:bg,alpha:ctx.getImageData(0,0,1,1).data[3]/255,opacity,...box(label)};}
                   return {menu:M,hud:H,power:P,menu_hit_tests:hit(menu,points(M)),
                    power_hit_tests:hit(power,[[P.x+P.width/2,P.y+P.height/2],[P.x+P.width/2,P.y+8],[P.x+P.width/2,P.bottom-8]]),
-                   background:style.backgroundColor,background_alpha:ctx.getImageData(0,0,1,1).data[3]/255,
+                   camera_buttons:cameras.map(e=>({label:e.textContent.trim(),...box(e),hit_tests:hit(e,points(box(e)))})),
+                   info:{...I,visible:I.width>0&&I.height>0,expanded:info.getAttribute('aria-expanded'),controls:info.getAttribute('aria-controls'),hit_tests:I.width>0?hit(info,points(I)):[]},
+                   pips_display:getComputedStyle(pips).display,
+                   background:style.backgroundColor,background_alpha:alpha,power_label:labelInfo,
                    opacity:effectiveOpacity,document_width:document.documentElement.scrollWidth,
                    document_height:document.documentElement.scrollHeight,
                    menu_in_secondary_scroller:!!menu.closest('.club-footer-actions')};
                 }""")
-                if not geometry: raise AssertionError("Missing HUD, Menu or PowerPull")
+                if not geometry:raise AssertionError("Missing HUD, Menu, camera, Info or PowerPull")
                 entry.update(geometry)
-                def in_view(b):return b["x"]>=-0.1 and b["y"]>=-0.1 and b["right"]<=width+0.1 and b["bottom"]<=height+0.1
-                menu=geometry["menu"];power=geometry["power"]
+                def in_view(box):return box["x"]>=-0.1 and box["y"]>=-0.1 and box["right"]<=width+0.1 and box["bottom"]<=height+0.1
+                def min_touch(box):return box["width"]>=44 and box["height"]>=44
+                menu=geometry["menu"];power=geometry["power"];limit=compact_hud_limit(width,height)
+                entry["hud_bottom_target"]=limit
                 entry["checks"]={
                   "menu_inside_viewport":in_view(menu),
-                  "menu_min_44x44":menu["width"]>=44 and menu["height"]>=44,
+                  "menu_min_44x44":min_touch(menu),
                   "menu_hit_points":all(v["hit"] for v in geometry["menu_hit_tests"]),
                   "menu_not_in_secondary_scroller":not geometry["menu_in_secondary_scroller"],
                   "hud_opaque":geometry["background_alpha"]==1 and geometry["opacity"]==1,
                   "power_inside_viewport":in_view(power),
-                  "power_min_44x44":power["width"]>=44 and power["height"]>=44,
+                  "power_min_44x44":min_touch(power),
                   "power_hit_points":all(v["hit"] for v in geometry["power_hit_tests"]),
+                  "power_label_opaque":bool(geometry["power_label"]) and geometry["power_label"]["alpha"]==1 and geometry["power_label"]["opacity"]==1,
+                  "camera_buttons_44x44":all(min_touch(c) and in_view(c) and all(v["hit"] for v in c["hit_tests"]) for c in geometry["camera_buttons"]),
                   "no_horizontal_overflow":geometry["document_width"]==width,
                 }
+                if limit is not None:entry["checks"]["compact_hud_bottom_target"]=geometry["hud"]["bottom"]<=limit+0.1
                 snap(page,f"layout-{width}x{height}.png")
+                info=page.locator(".club-info-toggle");pips=page.locator("#club-score-details")
+                if limit is not None:
+                    I=geometry["info"]
+                    entry["checks"]["info_accessible_initial"]=I["visible"] and in_view(I) and min_touch(I) and all(v["hit"] for v in I["hit_tests"]) and I["expanded"]=="false" and I["controls"]=="club-score-details" and geometry["pips_display"]=="none"
+                    if entry["checks"]["info_accessible_initial"]:
+                        take_touches()
+                        page.touchscreen.tap(I["x"]+I["width"]/2,I["y"]+I["height"]/2)
+                        pips.wait_for(state="visible",timeout=min(args.timeout_ms,5000))
+                        events=take_touches();entry["info_open_events"]=events
+                        entry["checks"]["info_trusted_open"]=tapped(events,"info") and info.get_attribute("aria-expanded")=="true" and pips.is_visible()
+                        entry["pips_power_expanded"]=pips_and_power()
+                        entry["checks"]["expanded_pips_no_power_overlap"]=pips_clear(entry["pips_power_expanded"])
+                        snap(page,f"layout-info-{width}x{height}.png")
+                        close=info.bounding_box();assert close
+                        page.touchscreen.tap(close["x"]+close["width"]/2,close["y"]+close["height"]/2)
+                        pips.wait_for(state="hidden",timeout=min(args.timeout_ms,5000))
+                        events=take_touches();entry["info_close_events"]=events
+                        entry["checks"]["info_trusted_close"]=tapped(events,"info") and info.get_attribute("aria-expanded")=="false" and not pips.is_visible()
+                    else:entry["checks"]["info_trusted_open"]=entry["checks"]["info_trusted_close"]=entry["checks"]["expanded_pips_no_power_overlap"]=False
+                else:
+                    entry["checks"]["desktop_pips_visible_info_hidden"]=not geometry["info"]["visible"] and geometry["pips_display"]!="none" and pips.is_visible()
+                    entry["pips_power_expanded"]=pips_and_power()
+                    entry["checks"]["expanded_pips_no_power_overlap"]=pips_clear(entry["pips_power_expanded"])
                 mid=geometry["menu_hit_tests"][0]
                 if mid["hit"] and in_view(menu):
-                    page.evaluate("() => window.__menuTouches.splice(0)")
+                    take_touches()
                     page.touchscreen.tap(mid["x"],mid["y"])
                     page.get_by_role("button",name="Тренировка",exact=True).wait_for(timeout=args.timeout_ms)
-                    events=page.evaluate("() => window.__menuTouches.splice(0)")
-                    entry["menu_input_events"]=events
-                    entry["checks"]["trusted_menu_returns"]=any(e["trusted"] and e["pointer"]=="touch" for e in events)
-                else:
-                    entry["checks"]["trusted_menu_returns"]=False
+                    events=take_touches();entry["menu_input_events"]=events
+                    entry["checks"]["trusted_menu_returns"]=tapped(events,"menu")
+                else:entry["checks"]["trusted_menu_returns"]=False
                 entry["status"]="PASS" if all(entry["checks"].values()) else "FAIL"
-                if entry["status"]=="PASS": mark(f"layout {width}x{height}: opaque HUD, bounded power and trusted Menu")
+                if entry["status"]=="PASS":mark(f"layout {width}x{height}: compact HUD, camera, Info, bounded power and trusted Menu")
                 else:
                     report["findings"].append(f"Layout failure {width}x{height}: {[k for k,v in entry['checks'].items() if not v]}")
                     print("FAIL",width,height,entry["checks"],flush=True)
@@ -230,9 +291,7 @@ def main():
                 if not page.get_by_role("button",name="Тренировка",exact=True).count():
                     page.reload(wait_until="domcontentloaded",timeout=args.timeout_ms)
                     page.get_by_role("button",name="Тренировка",exact=True).wait_for(timeout=args.timeout_ms)
-                    page.evaluate("""() => {window.__menuTouches=[];addEventListener('pointerup',e=>{
-                      if(e.target instanceof Element && e.target.closest('.club-menu'))
-                        window.__menuTouches.push({trusted:e.isTrusted,pointer:e.pointerType});},true);}""")
+                    setup_touch()
         page.set_viewport_size({"width":390,"height":844});game_ready(page)
         return all(entry["status"]=="PASS" for entry in measurements)
 
@@ -338,11 +397,11 @@ def main():
                 touch(cdp,"touchStart",px,py);touch(cdp,"touchMove",px,py+bb["height"]*.16);charge(page,.1)
                 touch(cdp,"touchEnd");ev=event_records(page,"power-release");trusted(ev,"pointerup","power")
                 hud(page,"Шары идут");mark("trusted touch power release fires real offline shot");snap(page,"offline-shot.png")
-                page.locator(".club-hud-panel > p:first-child").filter(has_text="Ход клуба").wait_for(timeout=args.rival_timeout_ms)
+                page.locator(".club-hud-title, .club-hud-panel > p:first-child").filter(has_text="Ход клуба").wait_for(timeout=args.rival_timeout_ms)
                 replay=page.get_by_role("button",name="Повтор",exact=True)
                 assert replay.is_disabled();box=replay.bounding_box();assert box
                 page.touchscreen.tap(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
-                assert not page.locator(".club-hud-panel > p:first-child").filter(has_text="Повтор").is_visible()
+                assert not page.locator(".club-hud-title, .club-hud-panel > p:first-child").filter(has_text="Повтор").is_visible()
                 mark("rival turn: replay disabled and trusted tap does not trigger it");snap(page,"offline-rival-replay-disabled.png")
                 assert len(req)==n
                 if not layout_ok: raise AssertionError("One or more requested layout checkpoints failed")

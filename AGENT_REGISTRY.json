@@ -4,8 +4,8 @@
     "name": "Chief Architect",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "C003 source-only integrated; reproducible build",
-    "cycle": "003",
+    "result": "Root integration/handoff",
+    "cycle": "004",
     "lane": "root integration"
   },
   {
@@ -13,8 +13,8 @@
     "name": "Physics Mechanics Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "7 focused CCD tests; 2160 analytic grazing stress agent, integrated and reviewed",
-    "cycle": "003",
+    "result": "Rail symmetry fixed; 147 game tests",
+    "cycle": "004",
     "lane": "Physics"
   },
   {
@@ -22,18 +22,18 @@
     "name": "Spin Physics Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Spin",
-    "result": "C004 analytic free motion prototype separate; 12 pass in memory"
+    "result": "Analytic motion research only"
   },
   {
     "role": 4,
     "name": "Cushion & Pocket Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Physics",
-    "result": "rail/pocket complete CCD remains queued"
+    "result": "Jaw candidate blocked by slow corner regression; new corridor research"
   },
   {
     "role": 5,
@@ -41,7 +41,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "timed replay and exact WPA-profile design; replay integrated",
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Rules"
   },
   {
@@ -49,38 +49,40 @@
     "name": "AI Opponent Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Rules",
-    "result": "C004 safety prototype verified memory, not integrated"
+    "result": "Worker safety candidate, no app integration"
   },
   {
     "role": 7,
     "name": "Shot Prediction Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 8,
     "name": "3D Rendering Engineer",
-    "status": "QUEUED",
+    "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004",
+    "result": "Camera and WebGL active loss research"
   },
   {
     "role": 9,
     "name": "Material & Asset Engineer",
-    "status": "QUEUED",
+    "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004",
+    "result": "Licensed font assets verified"
   },
   {
     "role": 10,
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "foulNotice and HUD/menu integrated, browser pending",
-    "cycle": "003",
+    "result": "Compact HUD local candidate",
+    "cycle": "004",
     "lane": "Design"
   },
   {
@@ -88,7 +90,7 @@
     "name": "Mobile Input Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Design",
     "result": "responsive touch hit-test active QA"
   },
@@ -97,58 +99,58 @@
     "name": "Audio & Haptics Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 13,
     "name": "Game Modes Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 14,
     "name": "Career & Progression Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 15,
     "name": "Game Balance Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 16,
     "name": "Multiplayer Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 17,
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Security",
-    "result": "storage v1 guarded, 9 tests PASS; next profile codec"
+    "result": "Profile codec and atomic import candidate"
   },
   {
     "role": 18,
     "name": "Performance Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003"
+    "cycle": "004"
   },
   {
     "role": 19,
     "name": "Android & PWA Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Context",
     "result": "PWA manifest/icons integrated, install UI not verified"
   },
@@ -157,8 +159,8 @@
     "name": "Security Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "public allowlist audit, QA corrections and storage warning",
-    "cycle": "003",
+    "result": "Independent source/license audit",
+    "cycle": "004",
     "lane": "Security"
   },
   {
@@ -166,18 +168,18 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "CI/QA",
-    "result": "browser recovery scripts and final runtime smoke"
+    "result": "Real browser exact freeze rerun"
   },
   {
     "role": 22,
     "name": "CI/CD Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "QUEUED",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "CI/QA",
-    "result": "standard runner workflow updates, no remote run yet"
+    "result": "Hosted CI pending"
   },
   {
     "role": 23,
@@ -185,7 +187,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "verified local typography and WPA sources",
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Research"
   },
   {
@@ -193,8 +195,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "003",
+    "cycle": "004",
     "lane": "Independent review",
-    "result": "physics and replay read-only 36/36 PASS"
+    "result": "Independent final acceptance required"
   }
 ]

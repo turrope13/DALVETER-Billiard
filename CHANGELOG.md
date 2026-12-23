@@ -19,3 +19,9 @@
 - Explicit foul status, accessible handoff notice, opaque HUD, pinned menu and responsive controls.
 - Original PWA icons and relocatable Web App Manifest, hashed precache of 8 assets; browser recovery and smoke scripts with signed package pins.
 - Candidate local game 132/132, UI host 15/15, PWA source 9/9 and dist 5/5, TypeScript and build PASS. Browser and final independent gates pending.
+
+## CYCLE 004 (candidate)
+- Corrected opposite-rail spin kick sign; 180-degree symmetry and head-on controls.
+- Local licensed variable fonts, bounded procedural font selection and explicit WebGL startup retry.
+- Compact gameplay HUD with expandable score/detail, mode-correct ball pips, selected camera semantics, reduced short-landscape spin pad.
+- Bounded local handoff cards and independent browser test tools; no new runtime packages.

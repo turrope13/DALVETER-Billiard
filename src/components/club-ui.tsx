@@ -10,6 +10,8 @@ const STRIPES = [9, 10, 11, 12, 13, 14, 15];
 function Pip({ n, hot, down }: { n: number; hot: boolean; down: boolean }) {
   return (
     <span
+      role="img"
+      aria-label={`Шар ${n}, ${down ? "забит" : "на столе"}`}
       className={
         "grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-semibold sm:size-7 sm:text-xs " +
         (down ? "border-brass-dim text-muted line-through " : hot ? "border-brass bg-ivory text-ink " : "border-brass-dim text-ivory ")
@@ -52,10 +54,21 @@ export function ClubChrome() {
   const ownedFelts = useGame((s) => s.ownedFelts);
   const [note, setNote] = useState("");
   const [spin, setSpin] = useState({ x: 0, y: 0 });
+  const [infoOpen, setInfoOpen] = useState(false);
+  useEffect(() => { setInfoOpen(false); }, [screen, mode]);
   const cancelPowerPull = useRef<(() => void) | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
   const dailyTaken = lastDaily === today;
+
+  const singleRack = mode === "nine" ? 9 : mode === "daily" ? 6 : null;
+  const rackSize = singleRack ?? 15;
+  const pottedCount = down.filter(n => n >= 1 && n <= rackSize).length;
+  const groupLabel = mode === "nine" ? "Бейте младший шар"
+    : mode === "daily" ? "Шесть шаров"
+    : yourGroup === "solids" ? (mode === "hotseat" ? "Сплошные" : "Ваши — сплошные")
+    : yourGroup === "stripes" ? (mode === "hotseat" ? "Полосатые" : "Ваши — полосатые")
+    : "Стол открыт";
 
   function coinsLabel(n: number) {
     return `${n} очков`;
@@ -63,12 +76,12 @@ export function ClubChrome() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
-      <header className="flex items-start justify-between gap-2 px-3 pt-2 sm:px-6">
-        <div className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
+      <header className={"flex items-start justify-between gap-2 px-3 pt-2 sm:px-6" + (screen === "table" ? " club-table-header" : "")}>
+        <div data-camera-occluder className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
           <p className="font-display text-2xl leading-none tracking-wide text-brass sm:text-3xl">DALVETER</p>
           <p className="text-[10px] tracking-wide text-muted uppercase">DALVETER Billiard</p>
         </div>
-        <div className="shrink-0 rounded-full border border-brass-dim bg-ink px-3 py-1.5 text-sm text-brass">
+        <div data-camera-occluder className="shrink-0 rounded-full border border-brass-dim bg-ink px-3 py-1.5 text-sm text-brass">
           {coinsLabel(coins)}
         </div>
       </header>
@@ -245,7 +258,7 @@ export function ClubChrome() {
           <div className="rise mx-auto w-full max-w-md rounded-2xl border border-brass-dim bg-ink/92 p-5 backdrop-blur-md">
             <h2 className="font-display text-3xl text-ivory">Как играют</h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-ivory">
-              <li>Сверху — стол как в пуле: кий смотрит вверх экрана. «От кия» — взгляд вдоль кия.</li>
+              <li>«Сверху» — общий вид стола. «От кия» — взгляд вдоль кия.</li>
               <li>Касание и протяжка по сукну только крутят прицел. Короткое касание целится в точку.</li>
               <li>Сила отдельно: полоска справа. Потяните вниз и отпустите — кий замахивается и бьёт.</li>
               <li>Стрелки и кнопки уточняют прицел, пробел заряжает удар.</li>
@@ -268,69 +281,84 @@ export function ClubChrome() {
       )}
 
       {storageStatus !== "ready" && (
-        <p role="status" className="pointer-events-none mx-4 mt-1 max-w-md rounded-lg bg-ink px-3 py-2 text-xs text-brass">
+        <p data-camera-occluder role="status" className="pointer-events-none mx-4 mt-1 max-w-md rounded-lg bg-ink px-3 py-2 text-xs text-brass">
           {storageStatus === "session-only" ? "Хранилище недоступно: прогресс этой сессии не сохранится." : "Не удалось сохранить прогресс. Следующая попытка сохранения будет автоматической."}
         </p>
       )}
 
       {screen === "table" && (
         <>
-          <div className="pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
-            <div className="club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2">
-            <p className="font-display text-xl leading-tight text-ivory">{hud}</p>
-            <p className="max-w-sm text-sm leading-snug text-muted">{sub}</p>
-            <FoulBanner text={phase === "over" || result ? null : foulNotice} inline={phase === "hand"} visuallyHidden={phase === "pass"} />
-            <p className="mt-1 text-xs tracking-wide text-brass uppercase">
-              {mode === "nine"
-                ? "Бейте младший шар"
-                : mode === "daily"
-                  ? "Шесть шаров"
-                  : mode === "hotseat"
-                    ? yourGroup === "solids"
-                      ? "Сплошные"
-                      : yourGroup === "stripes"
-                        ? "Полосатые"
-                        : "Стол открыт"
-                    : yourGroup === "solids"
-                      ? "Ваши — сплошные"
-                      : yourGroup === "stripes"
-                        ? "Ваши — полосатые"
-                        : "Стол открыт"}
-            </p>
-            <div className="pointer-events-auto mt-2 inline-flex rounded-full border border-brass-dim bg-ink/80 p-0.5">
-              <button
-                className={
-                  "h-11 rounded-full px-3 text-sm " + (camera === "over" ? "bg-brass font-semibold text-ink" : "text-ivory")
-                }
-                onClick={() => useGame.getState().setCamera("over")}
-              >
-                Сверху
-              </button>
-              <button
-                className={
-                  "h-11 rounded-full px-3 text-sm " + (camera === "eye" ? "bg-brass font-semibold text-ink" : "text-ivory")
-                }
-                onClick={() => useGame.getState().setCamera("eye")}
-              >
-                От кия
-              </button>
-            </div>
+          <div className="club-hud-shell pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
+            <div data-camera-occluder className={"club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2" + (infoOpen ? " club-info-open" : "")}>
+              <div className="club-hud-copy min-w-0">
+                <div className="club-hud-title-row">
+                  <p className="club-hud-title font-display text-xl leading-tight text-ivory">{hud}</p>
+                  <span className="club-compact-coins hidden text-xs text-brass">{coinsLabel(coins)}</span>
+                </div>
+                <p className={"club-hud-sub max-w-sm text-sm leading-snug text-muted" + (phase === "hand" ? " club-hud-essential" : "")}>{sub}</p>
+                <p className="club-hud-group mt-1 text-xs tracking-wide text-brass uppercase">
+                  {groupLabel}
+                  <span className="club-compact-progress hidden" aria-label={`Забито ${pottedCount} из ${rackSize} шаров`}> · {pottedCount}/{rackSize}</span>
+                </p>
+                <FoulBanner text={phase === "over" || result ? null : foulNotice} inline={phase === "hand"} visuallyHidden={phase === "pass"} />
+              </div>
+              <div className="club-hud-control-row flex items-center gap-2">
+                <div role="group" aria-label="Предпочитаемый ракурс камеры" className="club-camera-controls pointer-events-auto mt-2 inline-flex rounded-full border border-brass-dim bg-ink/80 p-0.5">
+                  <button
+                    className={
+                      "h-11 rounded-full px-3 text-sm " + (camera === "over" ? "bg-brass font-semibold text-ink" : "text-ivory")
+                    }
+                    aria-pressed={camera === "over"}
+                    onClick={() => useGame.getState().setCamera("over")}
+                  >
+                    Сверху
+                  </button>
+                  <button
+                    className={
+                      "h-11 rounded-full px-3 text-sm " + (camera === "eye" ? "bg-brass font-semibold text-ink" : "text-ivory")
+                    }
+                    aria-pressed={camera === "eye"}
+                    onClick={() => useGame.getState().setCamera("eye")}
+                  >
+                    От кия
+                  </button>
+                </div>
+                <button
+                  className="club-info-toggle pointer-events-auto hidden h-11 min-w-11 rounded-xl border border-brass-dim bg-ink px-2 text-sm text-ivory"
+                  aria-expanded={infoOpen}
+                  aria-controls="club-score-details"
+                  aria-label="Информация о ходе и шарах"
+                  onClick={() => setInfoOpen(open => !open)}
+                >
+                  {infoOpen ? "Скрыть" : "Инфо"}
+                </button>
+              </div>
             </div>
           </div>
-          <div className="club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24">
-            <div className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1">
-              {SOLIDS.map((n) => (
-                <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
-              ))}
-            </div>
-            <div className="flex min-w-0 flex-wrap justify-end gap-0.5 rounded-lg bg-ink px-2 py-1">
-              {STRIPES.map((n) => (
-                <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
-              ))}
-            </div>
+          <div id="club-score-details" className={"club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24" + (infoOpen ? " club-info-open" : "")}>
+            {singleRack !== null ? (
+              <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Шары партии">
+                {Array.from({ length: singleRack }, (_, i) => i + 1).map(n => (
+                  <Pip key={n} n={n} down={down.includes(n)} hot={false} />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Сплошные шары">
+                  {SOLIDS.map((n) => (
+                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
+                  ))}
+                </div>
+                <div data-camera-occluder className="flex min-w-0 flex-wrap justify-end gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Полосатые шары">
+                  {STRIPES.map((n) => (
+                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <PowerPull disabled={phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
-          <div className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
+          <div data-camera-occluder className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
             <div className="flex shrink-0 gap-2">
               <HoldNudge dir={-1} label="Прицел левее" />
               <HoldNudge dir={1} label="Прицел правее" />
@@ -477,6 +505,7 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
   return (
     <div
       ref={ref}
+      data-camera-occluder
       className={
         "club-power-pull pointer-events-auto absolute right-2 flex w-16 touch-none flex-col items-center select-none " +
         (disabled ? "opacity-40" : "")
@@ -509,7 +538,7 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
           <div id="dv-power" className="absolute inset-x-0 bottom-0 h-full origin-bottom bg-brass" />
         </div>
       </div>
-      <span className="mt-1 text-xs tracking-widest text-brass uppercase">Сила</span>
+      <span className="mt-1 rounded bg-ink px-1 text-xs tracking-widest text-brass uppercase">Сила</span>
     </div>
   );
 }
@@ -588,7 +617,7 @@ function SpinPad({
   }
   return (
     <div
-      className="relative size-20 rounded-full border border-brass bg-ivory/90"
+      className="club-spin-pad relative size-20 rounded-full border border-brass bg-ivory/90"
       onPointerDown={(e) => {
         if (disabled) return;
         (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);

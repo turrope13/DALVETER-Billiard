@@ -1,0 +1,5 @@
+# Local handoff cards — 24 logical roles
+
+Run `python3 scripts/handoff/handoff.py --base EXACT_COMMIT_SHA --cards REDACTED_RECEIPTS.json --output NEW_DIRECTORY`. The output is a compact deterministic coordinator overview and one line per role. No network, automatic source ingestion, arbitrary logs or agent launch. A role receipt is a claim until independently reviewed; the tool never sums test counts across roles or source revisions. It checks structure, bounds and basic secret-like patterns, not completeness of redaction. Always review before indexing/sharing. No global configuration changes.
+
+Synthetic 24-card benchmark: raw deliberately repetitive logs 559,896 bytes, cards 9,362 B, coordinator overview 1,081 B, direct card 373 B. Pinned Context Mode indexed and selected the expected role; index + search replies 1,115 B (1,860 B including init). This is a deliberately lossy synthetic fixture, not a measured token or limit reduction. Direct lookup minimizes data for a known role; Context Mode helps fuzzy retrieval.

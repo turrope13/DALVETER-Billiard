@@ -12,24 +12,27 @@
     "role": "Physics Mechanics Engineer",
     "task": "verify collision invariants and focused regression",
     "priority": "P1",
-    "status": "CYCLE_001_RESULT_AVAILABLE",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "rail rotational symmetry correction, 9 tests; 147 full game PASS; final remote pending"
   },
   {
     "id": "BIL-03",
     "role": "Spin Physics Engineer",
     "task": "measured slide/roll/spin transition model",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "analytic slide/roll reference 12 memory tests; calibrated runtime not integrated"
   },
   {
     "id": "BIL-04",
     "role": "Cushion & Pocket Engineer",
     "task": "pocket boundaries and cushion conservation tests",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "BLOCKED_CANDIDATE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "14 focused jaw checks pass but 7020 slow off-center genuine pots lost; redesign directed corridor"
   },
   {
     "id": "BIL-05",
@@ -44,8 +47,9 @@
     "role": "AI Opponent Engineer",
     "task": "AI shot selection and deterministic opponents",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "CANDIDATE_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "bounded worker safety 24 isolated checks incl view lifecycle; 20 actual browser worker positions; integrate next"
   },
   {
     "id": "BIL-07",
@@ -60,24 +64,27 @@
     "role": "3D Rendering Engineer",
     "task": "renderer visual smoke and camera checks",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "local font start and WebGL retry verified; active context loss and camera frame unresolved"
   },
   {
     "id": "BIL-09",
     "role": "Material & Asset Engineer",
     "task": "verify licenses and original generated materials",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "OFL variable fonts with original license files and hashes verified"
   },
   {
     "id": "BIL-10",
     "role": "UI/UX Designer",
     "task": "portrait/landscape interaction baselines",
     "priority": "P1",
-    "status": "CYCLE_001_RESULT_AVAILABLE",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "LOCAL_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "compact HUD and mode pips 26 UI checks; final browser pending"
   },
   {
     "id": "BIL-11",
@@ -132,8 +139,9 @@
     "role": "Persistence Engineer",
     "task": "save migration and corruption tests",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "CANDIDATE_PASS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "strict codec/atomic import/export 20 isolated checks, UI not integrated"
   },
   {
     "id": "BIL-18",
@@ -156,16 +164,18 @@
     "role": "Security Engineer",
     "task": "public import rights/security gate",
     "priority": "P0",
-    "status": "CYCLE_001_RESULT_AVAILABLE",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "current 94 selected source resources screened; final allowlist and CI still required"
   },
   {
     "id": "BIL-21",
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "IN_PROGRESS",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "final compact browser exact manifest 27f4f4c9, earlier 2 layout fails corrected"
   },
   {
     "id": "BIL-22",
@@ -173,7 +183,8 @@
     "task": "standard free CI on sanitized tree",
     "priority": "P0",
     "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "publish exact tested branch and fresh-run GitHub CI only"
   },
   {
     "id": "BIL-23",
@@ -188,8 +199,9 @@
     "role": "Independent Code Reviewer",
     "task": "independent audit of standalone and changes",
     "priority": "P0",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "independent audit of rail/fonts/compact/handoff; visible pips overlap corrected, exact final rerun pending"
   },
   {
     "id": "BIL-025",

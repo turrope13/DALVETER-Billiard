@@ -148,7 +148,8 @@ function bounceCushion(b: Ball, shot: ShotTrack, axis: "x" | "z") {
     vnOut = vn * e;
     vtOut = vt * e;
     if (b.id === 0 && b.spin) {
-      const kick = b.spin * vnOut * 0.4;
+      // Signed vertical spin reverses the tangential kick on opposite walls.
+      const kick = b.spin * vnOut * 0.4 * normalSign;
       vtOut += axis === "x" ? kick : -kick;
     }
     if (follow) vtOut *= Math.max(0.5, 1 + follow * 0.14);

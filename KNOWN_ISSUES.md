@@ -17,3 +17,10 @@
 - Local regressions confirm storage failure guards, timed replay, first missed grazing contact and foul notice. Real mobile input and updated layout require current browser pass.
 - Open: camera fit, actual Android/PWA OS install, full WPA rule profile, AI safety, font adoption, calibrated rolling/angular states. Conservative collision correction is NOT full CCD; unmodeled rail/cluster events remain.
 - Guarded storage preserves memory on denied writes, but no guarantee of durable persistence; profile export/import not implemented.
+
+### CYCLE004 follow-ups
+- Active WebGL context loss can leave game frame loop progressing; startup retry is separate. Need state-safe pause/recovery.
+- Actual camera framing and ball size on small viewports remain acceptance gates: compact HUD is not proof of full tabletop visibility.
+- High-speed near-mouth side and corner escape incorrectly counts a pot. Independent RED fixture and conservative patch candidate exist, not integrated in C004.
+- Bounded AI safety search and worker protocol candidate tested in isolation; not shipped pending integration browser/cancellation checks.
+- Strict profile codec and write-before-memory preview/confirm candidate tested by agent, not wired to UI yet. No public import claim.
