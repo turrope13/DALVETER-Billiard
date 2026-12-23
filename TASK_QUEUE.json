@@ -177,9 +177,9 @@
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "LOCAL_PASS_C8",
+    "status": "LOCAL_PASS_C9",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "411 automatic +28 deterministic full matches +78 exact browser PASS (additional native probes pending)"
+    "result": "416 automatic, 28 complete deterministic matches; browser combined pending"
   },
   {
     "id": "BIL-22",
@@ -311,16 +311,18 @@
     "role": "3D Rendering Engineer",
     "task": "Fix first-frame negative delta and zero-life pocket ring flash after RED reproduction",
     "priority": "P1",
-    "status": "RESEARCH_REPRODUCED_HOST",
-    "acceptance": "Exact native trace if available; deterministic RED/GREEN; actual normal pocket highlight; no regression physics/replay and native browser compare"
+    "status": "LOCAL_PASS_C9",
+    "acceptance": "Exact native trace if available; deterministic RED/GREEN; actual normal pocket highlight; no regression physics/replay and native browser compare",
+    "result": "Negative RAF RED/GREEN 5 and 4 independent; native instrumented backdated clamps; frame-only real positive pot/context"
   },
   {
     "id": "BIL-040",
     "role": "UI/UX Designer",
     "task": "Audit touch-only help/tutorial and exit visibility, 320px and short landscape",
     "priority": "P1",
-    "status": "INDEPENDENT_RESEARCH",
-    "acceptance": "Trusted touch and keyboard tests; all original instructions and persistent return, preserve prior layout"
+    "status": "LOCAL_PASS_CANDIDATE_C9",
+    "acceptance": "Trusted touch and keyboard tests; all original instructions and persistent return, preserve prior layout",
+    "result": "C8 three trapped touch viewports, R2 actual scroll/return; final exact combined matrix pending"
   },
   {
     "id": "BIL-041",
@@ -337,5 +339,37 @@
     "priority": "P0",
     "status": "RESEARCH_PARTIAL",
     "acceptance": "38 cases not run; v1 compatibility, old worker, atomicity and real synthetic data safe recovery, no dual write"
+  },
+  {
+    "id": "BIL-043",
+    "role": "AI Opponent Engineer",
+    "task": "Guard sharper fallback against new terminal loss/scratch using bounded exact physics before any adoption",
+    "priority": "P1",
+    "status": "HOLD_ADVERSE_FOUND",
+    "acceptance": "Preserve adverse fixtures, separate bounded worker, original on uncertain and safe score; new independent grid"
+  },
+  {
+    "id": "BIL-044",
+    "role": "Rules Engineer",
+    "task": "Open table and both groups exhausted: sole final eight should not be automatically lost",
+    "priority": "P1",
+    "status": "RESEARCH_CANDIDATE",
+    "acceptance": "Exact reducer RED/GREEN, preserve scratch/wrong call and existing club rules; independent review and actual runtime"
+  },
+  {
+    "id": "BIL-045",
+    "role": "Career & Progression Engineer",
+    "task": "Read-only derived cosmetic milestones and honest lifetime profile view",
+    "priority": "P2",
+    "status": "RESEARCH_CANDIDATE",
+    "acceptance": "No dummy data, no currency, no storage schema, old profile workflows/a11y/browser test"
+  },
+  {
+    "id": "BIL-046",
+    "role": "Android & PWA Engineer",
+    "task": "Reproducible offline Android wrapper and secure export/import with exact verified web assets",
+    "priority": "P1",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Pinned free SDK/runner and licenses, APK compile and real Android install/update synthetic profiles and no egress"
   }
 ]

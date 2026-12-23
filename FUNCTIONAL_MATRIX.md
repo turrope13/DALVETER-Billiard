@@ -48,3 +48,8 @@ Final exact C7 81 Chromium checkpoints PASS, 4 targeted playable +1 constraint c
 - 340 game, 71 other automation, typecheck/Vite all PASS; 28 deterministic callback matches completed. Exact browser core, graphics recovery and transfer regression in progress; no APK or native-device FPS.
 
 Independent exact C8 browser core18, font7, profile21+8, active graphics5, called pocket11, native PWA upgrade8 =78 checkpoints PASS, 0 unexpected errors or observed external requests. Additional worker/short-modal GL probes not counted until receipt.
+
+## CYCLE 009 candidate
+- Timing: isolated C9 negative startup RAF instrumented trace 2 cold contexts raw backdated, clamped effectively zero; no spurious flashes. Actual positive pot and native GL recovery independently passed on frame-only build; exact combined recheck separately. All existing physics match outcomes in host harness unchanged.
+- Rules/tutorial: exact C8 trapped 320×568,568×320,422×195; isolated candidate root text, scrolling and persistent return tested, exact C9 full combined matrix pending.
+- No AI sharp retarget, scoring/rule/profile schema change. 416 local automated checks PASS; all 28 deterministic callback matches complete. Physical Android and APK still NOT RUN.

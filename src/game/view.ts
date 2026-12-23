@@ -1824,8 +1824,10 @@ export function startTable(
     if (renderer.getContext().isContextLost()) { pauseGraphics(); return; }
     refreshLayout();
     if (dragging && (pointerLife!==life || pointerPhase!==phase || turn!=="you")) clearPointer();
-    const dt = Math.min(0.05, (now - clock) / 1000);
-    clock = now;
+    // A RAF timestamp can precede the performance.now() sampled at startup
+    // or explicit graphics resume. Do not age effects backwards or rewind time.
+    const dt = Math.max(0, Math.min(0.05, (now - clock) / 1000));
+    clock = Math.max(clock, now);
     if (phase === "aim" && turn === "you") {
       if (keys.has("ArrowLeft")) angle -= dt * 0.9;
       if (keys.has("ArrowRight")) angle += dt * 0.9;

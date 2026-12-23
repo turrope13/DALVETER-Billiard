@@ -50,3 +50,9 @@
 - Local cycle 008 411/411 automated, compile/build pass, 28/28 deterministic callback matches and 656 real physics shots. Exact browser regression runs separately. No claimed physical performance, Android acceptance or production release.
 
 Independent exact C8 browser core18, font7, profile21+8, active graphics5, called pocket11, native PWA upgrade8 =78 checkpoints PASS, 0 unexpected errors or observed external requests. Additional worker/short-modal GL probes not counted until receipt.
+
+## CYCLE 009 candidate
+- Correct first-frame and post-resume RAF timestamps: effective dt nonnegative, clock monotonic, existing 50ms cap. Five actual extracted frame consumer tests, independent four RED/GREEN controls, instrumented natural negative timestamps no longer resurrect all-six pocket highlights.
+- Rules screen previously trapped touch users on three tested short logical sizes. Group all eleven existing instructions without changing rule text; panel uses remaining viewport height and scroll region, persistent 44px return, named sections, keyboard focus/Escape and return focus. Native text pan/pinch remains enabled (no custom gesture).
+- 345 game +71 other automatic checks =416 PASS, typecheck/build PASS, 28 completed deterministic callback matches, 656 physical shots. Exact combined browser validation in progress.
+- Sharp AI retargeting NOT integrated: independent adverse early loss in two call-disabled fixtures. Rule reducer and cosmetic progress candidates remain separate; no storage or rules change here.

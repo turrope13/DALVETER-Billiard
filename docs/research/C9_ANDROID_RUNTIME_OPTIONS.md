@@ -1,0 +1,20 @@
+# Android / offline wrapper preflight (research only)
+
+C9 web candidate manifest 6febd9273fad8e26329ddfbf02b94b8381d37e36510a7f2ab92131b93520256d. Environment: x86_64, Java 21.0.13.1 (not an Android build receipt), Node24.24.0, ~15 GiB free scratch, 9 logical CPUs, ~9.7 GiB total memory, no adb/sdkmanager/gradle/SDK at searched standard locations, no visible /dev/kvm. Local APK/device acceptance NOT RUN.
+
+Current product has relative Vite base, 13 verified cache assets plus manifest/SW; includes dedicated module Web Worker and local fonts. Web entry registers service worker for production secure origins; profile export creates a Blob object URL + download anchor, profile import is a file input, localStorage v1 persisted. These are real requirements; simply loading HTML in WebView is not acceptance.
+
+Primary sources reviewed 2026-12-23:
+- Android WebViewAssetLoader reference: https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader (AndroidX WebKit, default reserved HTTPS origin)
+- Android security guidance local file inclusion: https://developer.android.com/privacy-and-security/risks/webview-unsafe-file-inclusion (avoid file:// and broad local file access)
+- Android ServiceWorkerClient: https://developer.android.com/reference/android/webkit/ServiceWorkerClient.html, AndroidX https://developer.android.com/reference/androidx/webkit/ServiceWorkerClientCompat (request interception only supported features)
+- Capacitor 8 existing web bundle + native build docs: https://capacitorjs.com/docs/v8/getting-started ; https://capacitorjs.com/docs/v8/android ; https://capacitorjs.com/docs/v8/android/setting-target-sdk
+- Standard hosted runner published image contents: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md?plain=1 lists Android 35/36 platforms and tools. Image inventory is not proof of actual successful APK, runner availability or emulator acceleration.
+
+Option A (preferred experiment): a small Android shell using a verified pinned AndroidX WebKit artifact and a fixed reserved HTTPS appassets origin. Bundle exact checked dist assets; refuse all other URL origins and arbitrary file access, no broad permissions/JS bridge, no cleartext. Use app-native build flag to omit PWA worker caching (bundled assets already offline) only after verifying APK update keeps origin/storage; otherwise correctly intercept worker and gate stale-cache lifecycle. Native file chooser and explicitly scoped local export need a documented and secure solution; no silently broken Blob export. Test localStorage, WebGL/module Worker, fonts, sound, touch/keyboard/Back, visibility, loss/recovery, profile export/import, install/update, airplane-mode cold launch, no network/permission side effects. Keep package ID and signature stable for update checks. No real private backups used; synthetic profile only.
+
+Option B: Capacitor 8 with pinned core/CLI/android and a minimal native bridge through audited official APIs; build directory dist; native file functionality may ease export/import but adds dependency/permissions/bridge surface. API and SDK requirements must be pinned to chosen release; documentation routes differ, do not infer min SDK from unversioned page. Compare actual APK size, startup, Android crop, file I/O, security and update with option A on same application source.
+
+Option C: PWA install in Chrome (already observed native Chromium offline worker update; Android actual installation not proven). Does not produce independent local APK and needs first installation path. TWA depends on externally hosted origin; out of scope until zero-cost availability and offline/verified origin are established.
+
+Next: validate exact stable C9 web first. Build isolated candidate using authorized standard public repo CI after checking image/dev tools availability, hashes and current license. No paid runners, no uncontrolled downloads or unpinned repositories, no production key, no release. Locally no SDK/emulator claim. Existing Android app project DALVETER remains stopped and unrelated.

@@ -48,3 +48,10 @@
 - Four felt contrast samples are image-pixel estimates, not formal WCAG conformance, color-deficiency or two-digit small-ball readability proof.
 - Hidden-page callbacks can progress an uncommitted AI turn; proposed combined visibility/native-context lifecycle model 8/8 in isolation, not integrated.
 - Profile V2 design: no migration in C8, 38 future acceptance cases not run. Pinned old-worker compatibility, durable transactions, explicit downgrade/rollback and no dual writes all remain gates.
+
+### CYCLE 009 scope and remaining limitations
+- C9 monotonic frame timestamp handles the proven negative delta defect; independent native instrumented C8/C9 and frame-only positive-pot GL recovery pass. Combined exact browser acceptance separately.
+- Rules guidance short screen cannot promise every display size; fixture matrix and explicit limits reported separately. Physical Android font, screen cutout and OS access remain unverified.
+- Sharp AI retarget candidate improves many previously wrong first contacts but independent new 5k seeded positions found two new terminal early-black losses (call disabled) and additional scratches. HOLD, not integrated. Bounded worker-only paired validation before consideration; origin-plan on uncertain/timeout. No CPU/phone claim.
+- Open table after all colored balls cleared by fouls has an advertised rule inconsistency, separate C10 narrow correction candidate. No strict WPA mode claimed.
+- Native Android local WebView packaging requires verified origin isolation, module worker, profile export/import, upgrade and no permission/network leaks; research only.

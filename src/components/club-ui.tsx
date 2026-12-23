@@ -123,6 +123,21 @@ export function ClubChrome() {
   const [spin, setSpin] = useState({ x: 0, y: 0 });
   const [infoOpen, setInfoOpen] = useState(false);
   const infoButton=useRef<HTMLButtonElement>(null);
+  const rulesMenuButton=useRef<HTMLButtonElement>(null);
+  const rulesHeading=useRef<HTMLHeadingElement>(null);
+  const restoreRulesFocus=useRef(false);
+  useEffect(()=>{
+    if(graphicsPaused)return;
+    if(screen==="howto")rulesHeading.current?.focus({preventScroll:true});
+    else if(screen==="menu" && restoreRulesFocus.current){
+      restoreRulesFocus.current=false;
+      rulesMenuButton.current?.focus();
+    }
+  },[screen,graphicsPaused]);
+  const closeRules=()=>{
+    restoreRulesFocus.current=true;
+    useGame.getState().patch({screen:"menu"});
+  };
   const shortLayout=useMediaQuery(SHORT_TABLE), constrainedLayout=useMediaQuery(CONSTRAINED_TABLE);
   const modalBlocking=constrainedLayout || (shortLayout && infoOpen);
   useEffect(() => { setInfoOpen(false); }, [screen, mode, shortLayout, constrainedLayout, graphicsPaused]);
@@ -252,6 +267,7 @@ export function ClubChrome() {
               </button>
             </div>
             <button
+              ref={rulesMenuButton}
               className="mt-2 h-11 w-full rounded-xl border border-brass-dim text-sm text-ivory"
               onClick={() => useGame.getState().patch({ screen: "howto" })}
             >
@@ -392,29 +408,48 @@ export function ClubChrome() {
       )}
 
       {screen === "howto" && (
-        <div className="pointer-events-auto mt-auto px-4 pb-6 sm:px-6">
-          <div className="rise mx-auto w-full max-w-md rounded-2xl border border-brass-dim bg-ink/92 p-5 backdrop-blur-md">
-            <h2 className="font-display text-3xl text-ivory">Как играют</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-ivory">
-              <li>«Сверху» — общий вид стола. «От кия» — взгляд вдоль кия.</li>
-              <li>Касание и протяжка по сукну только крутят прицел. Короткое касание целится в точку.</li>
-              <li>Сила отдельно: полоска справа. Потяните вниз и отпустите — кий замахивается и бьёт.</li>
-              <li>Стрелки и кнопки уточняют прицел, пробел заряжает удар.</li>
-              <li>Свой шар в лузе — бьёте ещё. Чужой шар первым или биток в лузе — фол и биток сопернику.</li>
-              <li>Девятка: бейте младший шар на столе. Девятый в лузу заканчивает партию.</li>
-              <li>Стол дня — одни и те же шесть шаров. В тренировке «Назад» отменяет удар.</li>
-              <li>Заказ лузы: коснитесь лузы до удара. Шар в другую не считается.</li>
-              <li>Кий из лавки меняет мазь и винт. Подсказка стоит 20 очков.</li>
-              <li>Восьмёрка последней, без фола. Раньше времени — стол проигран.</li>
-              <li>Кружок «винт» сдвигает точку удара: бок и оттяжку.</li>
-            </ul>
-            <button
-              className="mt-4 h-11 w-full rounded-xl bg-brass font-semibold text-ink"
-              onClick={() => useGame.getState().patch({ screen: "menu" })}
-            >
-              К столу
-            </button>
-          </div>
+        <div className="club-rules-shell pointer-events-auto px-4 sm:px-6">
+          <section aria-labelledby="club-rules-title"
+            className="club-rules-panel rise mx-auto rounded-2xl border border-brass-dim bg-ink text-ivory"
+            onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();closeRules();}}}>
+            <div className="club-rules-header">
+              <h2 id="club-rules-title" ref={rulesHeading} tabIndex={-1} className="font-display text-brass">Как играют</h2>
+              <button
+                className="club-rules-return rounded-xl bg-brass font-semibold text-ink"
+                onClick={closeRules}
+              >
+                К столу
+              </button>
+            </div>
+            <div className="club-rules-scroll" tabIndex={0} role="region" aria-label="Правила и управление">
+              <section aria-labelledby="rules-controls">
+                <h3 id="rules-controls">Управление</h3>
+                <ul>
+                  <li>«Сверху» — общий вид стола. «От кия» — взгляд вдоль кия.</li>
+                  <li>Касание и протяжка по сукну только крутят прицел. Короткое касание целится в точку.</li>
+                  <li>Сила отдельно: полоска справа. Потяните вниз и отпустите — кий замахивается и бьёт.</li>
+                  <li>Стрелки и кнопки уточняют прицел, пробел заряжает удар.</li>
+                  <li>Кружок «винт» сдвигает точку удара: бок и оттяжку.</li>
+                </ul>
+              </section>
+              <section aria-labelledby="rules-match">
+                <h3 id="rules-match">Правила партии</h3>
+                <ul>
+                  <li>Свой шар в лузе — бьёте ещё. Чужой шар первым или биток в лузе — фол и биток сопернику.</li>
+                  <li>Восьмёрка последней, без фола. Раньше времени — стол проигран.</li>
+                  <li>Девятка: бейте младший шар на столе. Девятый в лузу заканчивает партию.</li>
+                  <li>Заказ лузы: коснитесь лузы до удара. Шар в другую не считается.</li>
+                </ul>
+              </section>
+              <section aria-labelledby="rules-extra">
+                <h3 id="rules-extra">Режимы и помощь</h3>
+                <ul>
+                  <li>Стол дня — одни и те же шесть шаров. В тренировке «Назад» отменяет удар.</li>
+                  <li>Кий из лавки меняет мазь и винт. Подсказка стоит 20 очков.</li>
+                </ul>
+              </section>
+            </div>
+          </section>
         </div>
       )}
 
