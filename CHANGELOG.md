@@ -79,3 +79,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 013 candidate
 - Reject duplicate decoded JSON object keys in V1 and legacy profile imports, including escaped/nested keys. The bounded iterative scan runs after standard grammar parsing; whitespace, valid escapes, distinct scope, and existing schema/confirmation/export behavior preserved. Replacing pending preview on invalid attempt does not mutate profile.
 - Exact combined 530/530 automatic, TypeScript/Vite PASS, actual Chromium profile transfer 23/23. Independent 2000 JSON scenarios passed. Exact context recovery8 also PASS. Wider browser/CI acceptance pending.
+
+## CYCLE 014 candidate
+- At 320dp / synthetic 200% text, preserve menu Training label and playing Menu hit area: adapt grid to intrinsic text, cap non-text arrow/spin sizes, retain minimum target. No action, currency or renderer changes in UI patch.
+- Reuse fixed Three guide position/line-distance buffers; avoid redundant per-frame attribute replacement/transfer when bytes unchanged. Initial draw range and cumulative Float32 math preserved, ghost/pocket unaffected.
+- Exact combined 532/532 automated, TypeScript/Vite, 28 callback matches/656 strikes. Exact native core/modal18, guide/dynamic/context12, two quality tier steady 48 frames show redundant upload 24→0 per tier, no observed errors/network. Exact final 320/100 and 200% two 9/9 native rows PASS; CI pending. No device FPS or leak claim.
