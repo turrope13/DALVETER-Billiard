@@ -75,3 +75,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Session-only menu graphics quality selection (standard/low/medium/high/auto). Explicit user selection applies between matches, and native lost-context recovery disposes stale Three shadow target; genuine dev idle remount preserves selected tier with new-context limits or explicitly falls back to Standard.
 - Hint button shows the virtual-point price before activation, reachable by keyboard. Compact quality labels and wrapped accessible help replace clipped native option text.
 - Local exact R3: 516/516 automation, 28/28 callback matches/656 physical strikes, build/typecheck. Independent source review passed; exact browser acceptance and hosted CI pending. Actual device/FPS not verified.
+
+## CYCLE 013 candidate
+- Reject duplicate decoded JSON object keys in V1 and legacy profile imports, including escaped/nested keys. The bounded iterative scan runs after standard grammar parsing; whitespace, valid escapes, distinct scope, and existing schema/confirmation/export behavior preserved. Replacing pending preview on invalid attempt does not mutate profile.
+- Exact combined 530/530 automatic, TypeScript/Vite PASS, actual Chromium profile transfer 23/23. Independent 2000 JSON scenarios passed. Exact context recovery8 also PASS. Wider browser/CI acceptance pending.

@@ -75,3 +75,7 @@
 - Native caps dropping after context recovery intentionally fail closed; actual device performance/thermal/caps not established.
 - Android shell separate C9-source diagnostic real Debug build/Lint/strict manifest gate PASS at CI 51442485392; APK not retained; exact provenance/offline build, emulator, actual system document picker and release acceptance not verified.
 - Isolated native SAF and common duplicate-key parser candidates are not in this web build.
+
+## CYCLE 013 follow-ups
+- Duplicate JSON keys corrected for shared web V1 import and legacy; native Android SAF remains isolated/unaccepted. C13 does not eliminate non-atomic localStorage compare/write race. A separate observer/export candidate will be independently tested before integration.
+- Existing 200% Training/Menu control clipping, repeated guide GL allocation, Sharp Nine wrong-first risk all independently reproduced; isolated candidates require further gates.
