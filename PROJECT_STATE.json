@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "011",
-  "cycle": "011",
+  "stage": "012",
+  "cycle": "012",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C11 exact local candidate, native sharp-worker target and combined browser/hosted CI pending",
-  "apk": "DIAGNOSTIC separate branch assembleDebug executed but lint failed; no inspected APK/device",
+  "public_import": "C12 R3 locally tested candidate; independent scoped source audit PASS, exact browser and hosted CI pending",
+  "apk": "Separate diagnostic C9-based Android shell CI PASS: 2799650-byte signed Debug APK not retained/uploaded; no native runtime acceptance",
   "real_device": "NOT RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-011-cycle-011",
+  "candidate_branch": "petro/stage-012-cycle-012",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -29,24 +29,25 @@
     "hint_currency": 1
   },
   "context_real_log": {
-    "raw_bytes": 4185,
-    "index_search_reply_bytes": 371
+    "raw_bytes": 90202,
+    "index_search_reply_bytes": 4396,
+    "scope": "isolated local Context Mode wire bytes, not token or subscription savings"
   },
   "integrated_tests": {
-    "pass": 426,
+    "pass": 445,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C11 exact regular/targeted in progress; no reuse of other manifests",
-  "base_commit": "5953d9d6b196c2111ce84ae6b6a7e7a3c4d9bb80",
+  "browser": "C12 R3 exact pending; baseline 915bb1 graphics5/5, compact quality label RED and dev remount RED; new fixes independently reviewed",
+  "base_commit": "af8ac7e482d8905a443634e778c267ce50cfdc3e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "fcaabbe5a7254ea1f9fa207814736381aea50f9375700a6a53aa7522d5c3ef49",
+  "offline_asset_version": "ce20a1866f409191849e83de75aedb18916bff7d9e68724d01e1bb0af86ac4bf",
   "ui_ssr_handler_tests": {
     "pass": 26,
     "fail": 0
@@ -68,12 +69,12 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "C11 in progress",
+  "browser_font_exact": "C12 R3 targeted quality labels pending; separate pre-existing 200% training/menu controls need work",
   "independent_cross_tab": {
     "pass": 5,
     "fail": 0
   },
-  "browser_profile_exact": "C11 in progress",
+  "browser_profile_exact": "C12 R3 full acceptance pending",
   "context_tools_tests": {
     "pass": 8,
     "fail": 0
@@ -82,11 +83,11 @@
     "completed": 28,
     "shots": 656
   },
-  "browser_tiny_layout": "C11 exact matrix pending",
+  "browser_tiny_layout": "C12 R3 pending",
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
-  "pwa_upgrade": "C10→C11 native pending",
+  "pwa_upgrade": "C11 to C12 not yet run",
   "automatic_total": {
-    "pass": 497,
+    "pass": 516,
     "fail": 0,
     "skipped": 0
   }

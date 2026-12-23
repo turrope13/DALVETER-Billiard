@@ -69,3 +69,9 @@
 - Native Android isolated diagnostic assembleDebug task completed but Lint [GestureBackNavigation] rejects legacy Back path. No final verified APK, asset/signature inspection, installation, update, SAF or runtime. Correct Back lifecycle via supported AndroidX dispatcher under independent review, keep permissions/components gate.
 - Runtime graphics quality diagnostic and background lifecycle proposal are separate research; not user settings here.
 
+
+## CYCLE 012 follow-ups
+- Prior real compact quality-select clipping and dev idle remount divergence captured as RED; C12 R3 contains fixes with independent source acceptance. Final production browser gate pending. Separate existing 320px root 200% Training text and Back/Menu glyph/target failures remain.
+- Native caps dropping after context recovery intentionally fail closed; actual device performance/thermal/caps not established.
+- Android shell separate C9-source diagnostic real Debug build/Lint/strict manifest gate PASS at CI 51442485392; APK not retained; exact provenance/offline build, emulator, actual system document picker and release acceptance not verified.
+- Isolated native SAF and common duplicate-key parser candidates are not in this web build.

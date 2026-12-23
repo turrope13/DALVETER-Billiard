@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { registerHooks, stripTypeScriptTypes } from "node:module";
+import { releaseLostShadow } from "./menu-quality.ts";
 import * as physics from "./physics.ts";
 import * as nine from "./nine.ts";
 import * as hotseat from "./hotseat.ts";
@@ -75,6 +76,7 @@ export function makeHarness(opts:{callPocket?:boolean;policy?:WorkerPolicy;diffi
  const deps={
   ...physics,...nine,...hotseat,GraphicsPause,pauseDecision,guardControls,
   strike:(b:physics.Ball,a:number,p:number,s:number,f:number)=>{strokeInputs.push({id:b.id,angle:a,power:p,spin:s,follow:f});physics.strike(b,a,p,s,f)},
+  releaseLostShadow,spot:{shadow:{map:null,mapPass:null,dispose(){}}},
   renderer:{getContext:()=>({isContextLost:()=>nativeLost}),render:()=>{}},
   setNativeLost:(b:boolean)=>{nativeLost=b},onGraphicsState:(s:string)=>graphicsEvents.push(s),
   judge,creditClubPots,pocketAt,pocketName,useGame,tableApi,STAKE,safetyClient,

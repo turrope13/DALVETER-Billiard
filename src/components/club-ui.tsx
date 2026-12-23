@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject, type ReactNode } from "react";
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
+import { isMenuQuality } from "@/game/menu-quality";
+import { HINT_COST } from "@/game/hint";
 import { ProfileTransfer } from "./profile-transfer";
 import { ProfileProgress } from "./profile-progress";
 import { FoulBanner } from "./foul-banner";
@@ -104,6 +106,8 @@ export function ClubChrome() {
   const down = useGame((s) => s.down);
   const result = useGame((s) => s.result);
   const phase = useGame((s) => s.phase);
+  const menuQuality = useGame((s) => s.menuQuality);
+  const [qualityNote,setQualityNote] = useState("");
   const graphicsPaused = useGame((s) => s.graphicsPaused);
   const turn = useGame((s) => s.turn);
   const mode = useGame((s) => s.mode);
@@ -202,10 +206,16 @@ export function ClubChrome() {
                 Повтор
               </button>
               <button
-                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-1.5 text-sm text-ivory"
+                onFocus={e => {
+                  if (!shortLayout && e.currentTarget.matches(":focus-visible")) {
+                    e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  }
+                }}
                 onClick={() => toolAction(()=>tableApi.current?.hint())}
               >
-                20 очков
+                <span className="block leading-tight">Подсказка</span>
+                <span className="block leading-tight">{HINT_COST} очков</span>
               </button>
               {(mode === "practice" || mode === "daily" || mode === "nine") && (
                 <button
@@ -354,6 +364,26 @@ export function ClubChrome() {
             >
               Вибрация: {haptic ? "да" : "нет"}
             </button>
+            {phase === "attract" && mode === null && !graphicsPaused && <div className="mt-3">
+              <label htmlFor="club-quality" className="block text-sm text-ivory">Качество графики</label>
+              <select id="club-quality" value={menuQuality} aria-describedby="club-quality-help club-quality-scope"
+                className="mt-1 min-h-11 w-full rounded-xl border border-brass-dim bg-ink px-[8px] text-sm text-ivory"
+                onChange={event=>{
+                  const next=event.currentTarget.value;
+                  if(!isMenuQuality(next))return;
+                  tableApi.current?.selectMenuQuality(next);
+                  setQualityNote(useGame.getState().menuQuality===next?"":"Стол пока не готов к смене качества. Попробуйте ещё раз.");
+                }}>
+                <option value="standard">Обычное</option>
+                <option value="low">Низкое</option>
+                <option value="medium">Среднее</option>
+                <option value="high">Высокое</option>
+                <option value="adaptive">Авто</option>
+              </select>
+              <p id="club-quality-help" className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">Обычное: стандартные настройки. Низкое: без динамических теней. Авто: подбор при выборе.</p>
+              <p id="club-quality-scope" className="mt-1 text-xs text-muted">Можно менять между партиями. Выбор действует до перезагрузки страницы и не сохраняется в профиле.</p>
+              {qualityNote && <p role="status" className="mt-1 text-xs text-brass">{qualityNote}</p>}
+            </div>}
             {phase === "attract" && <ProfileTransfer />}
           </div>
         </div>

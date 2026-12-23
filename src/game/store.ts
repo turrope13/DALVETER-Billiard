@@ -1,3 +1,4 @@
+import type { MenuQuality } from "./menu-quality";
 import { create } from "zustand";
 import { decodeProfile, encodeProfile, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
 
@@ -92,6 +93,8 @@ function stillOwnsSnapshot(raw: string | null): boolean {
 }
 
 type State = Persisted & {
+  /** Transient, not part of Persisted, profile import/export or cross-tab state. */
+  menuQuality: MenuQuality;
   graphicsPaused: boolean;
   storageStatus: "ready" | "session-only" | "write-failed" | "conflict";
   screen: "menu" | "shop" | "howto" | "table";
@@ -183,6 +186,7 @@ export const useGame = create<State>((set, get) => ({
   difficulty: saved.difficulty === "soft" || saved.difficulty === "sharp" ? saved.difficulty : "club",
   callPocket: saved.callPocket ?? false,
   dailyBest: saved.dailyBest ?? 0,
+  menuQuality: "standard",
   graphicsPaused: false,
   storageStatus: initial.storage ? "ready" : "session-only",
   screen: "menu",
@@ -397,6 +401,7 @@ export function commitProfileImport(token: number): ProfileImportCommit {
 }
 
 export type TableApi = {
+  selectMenuQuality: (choice: MenuQuality) => void;
   startEight: () => void;
   startNine: () => void;
   startPractice: () => void;

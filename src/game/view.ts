@@ -17,6 +17,7 @@ import { buyHint, HINT_COST, hintLine } from "./hint";
 import { kitchenRect } from "./kitchen";
 import { pocketName } from "./names";
 import { spawnPop, tickPops, type PotPop } from "./pot-pop";
+import { createQualitySession, initializeMenuQuality, readGlBudgetLimit, releaseLostShadow, isMenuQuality, type MenuQuality } from "./menu-quality";
 import { pixelRatioCap, qualityFor, shadowMapSize } from "./quality";
 import { canReplayFrom, frameLerp, recordFrame, type ReplayTape } from "./replay";
 import { spinOffset } from "./spin-dot";
@@ -100,11 +101,19 @@ export function startTable(
   const spot = new THREE.SpotLight(0xfff1dc, 18, 9, 0.82, 0.55, 1.2);
   spot.position.set(0.05, 2.7, 0.15);
   spot.castShadow = true;
-  {
-    const q = qualityFor(typeof window === "undefined" ? 390 : window.innerWidth, navigator.hardwareConcurrency || 8);
-    const shadow = shadowMapSize(q);
-    spot.shadow.mapSize.set(shadow, shadow);
-  }
+  // Preserve the original startup choice and three-argument product entry point.
+  const standardShadow = shadowMapSize(qualityFor(typeof window === "undefined" ? 390 : window.innerWidth, navigator.hardwareConcurrency || 8));
+  const rememberedChoice=useGame.getState().menuQuality;
+  // A new runtime can be mounted in the same page (e.g. a startup retry). The
+  // transient selector survives it, but budgets must belong to this actual GL.
+  const initialQuality=initializeMenuQuality(rememberedChoice,{
+    width:canvas.clientWidth,height:canvas.clientHeight,devicePixelRatio:window.devicePixelRatio || 1,
+    logicalCores:navigator.hardwareConcurrency,
+  },()=>readGlBudgetLimit(renderer.getContext()));
+  let qualitySession=initialQuality.session;
+  const initialShadow=qualitySession?.shadowMapSize ?? standardShadow;
+  renderer.shadowMap.enabled=spot.castShadow=initialShadow!==0;
+  if (initialShadow) spot.shadow.mapSize.set(initialShadow,initialShadow);
   spot.shadow.bias = -0.0002;
   spot.shadow.normalBias = 0.02;
   spot.shadow.camera.near = 0.6;
@@ -595,7 +604,15 @@ export function startTable(
     layoutDirty = false;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
-    const dpr = pixelRatioCap(qualityFor(w,navigator.hardwareConcurrency || 8),window.devicePixelRatio || 1);
+    const ratio = qualitySession?.plan(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio || 1,
+      restoring ? readGlBudgetLimit(renderer.getContext()) : undefined);
+    if (ratio === null) {
+      // Retain the last valid buffer while a hidden/zero-sized surface cannot be measured.
+      // Resume never publishes a generation whose original shadow target exceeds restored caps.
+      if (restoring) throw new Error("Cannot restore selected graphics budget");
+      return;
+    }
+    const dpr = ratio ?? pixelRatioCap(qualityFor(w,navigator.hardwareConcurrency || 8),window.devicePixelRatio || 1);
     const nodes = new Set(surface.querySelectorAll("[data-camera-occluder], .foul-banner"));
     for (const n of watched) if (!nodes.has(n)) { ro.unobserve(n); watched.delete(n); }
     const rects: Rect[] = [];
@@ -607,7 +624,8 @@ export function startTable(
     }
     const key=[rect.left,rect.top,w,h,...rects.flat()].join(",");
     if (w!==screenW || h!==screenH || dpr!==lastDpr) {
-      renderer.setPixelRatio(dpr); renderer.setSize(w,h,false);
+      if (qualitySession) renderer.setDrawingBufferSize(w,h,dpr);
+      else { renderer.setPixelRatio(dpr); renderer.setSize(w,h,false); }
       screenW=w; screenH=h; lastDpr=dpr; lensKey="";
     }
     if (key===geometryKey) return;
@@ -1390,7 +1408,31 @@ export function startTable(
     });
   }
 
+  function selectMenuQuality(choice: MenuQuality) {
+    // Both the live engine and the UI snapshot must agree; retained callbacks cannot
+    // change render resources during gameplay, a draw, or a suspended GL generation.
+    const state=useGame.getState();
+    if (dead || !graphics.running || renderer.getContext().isContextLost() || state.graphicsPaused ||
+        phase !== "attract" || mode !== null || state.screen !== "menu" || state.phase !== "attract" || state.mode !== null ||
+        !isMenuQuality(choice) || choice===state.menuQuality) return;
+    const next=choice==="standard" ? null : createQualitySession(choice,{
+      width:canvas.clientWidth,height:canvas.clientHeight,devicePixelRatio:window.devicePixelRatio || 1,
+      logicalCores:navigator.hardwareConcurrency,limit:readGlBudgetLimit(renderer.getContext()),
+    });
+    if (choice!=="standard" && !next) return;
+    const size=next?.shadowMapSize ?? standardShadow;
+    // Three 0.188 resizes its own shadow target when mapSize changes. Never dispose
+    // or replace the renderer/canvas/target here. Low suppresses the realtime pass;
+    // a previously allocated target may remain cached until the context is released.
+    renderer.shadowMap.enabled=spot.castShadow=size!==0;
+    if (size) spot.shadow.mapSize.set(size,size);
+    qualitySession=next;
+    lastDpr=0; layoutDirty=true;
+    state.patch({menuQuality:choice});
+  }
+
   const actions: TableApi = {
+    selectMenuQuality,
     startEight: () => begin("eight"),
     startNine: () => begin("nine"),
     startPractice: () => begin("practice"),
@@ -1735,6 +1777,7 @@ export function startTable(
     // Dispose old GL names while the old native context is still lost. Disposing
     // them AFTER native restore raises INVALID_OPERATION on the new GPU generation.
     releaseEnvironment();
+    releaseLostShadow(spot.shadow,renderer.getContext().isContextLost());
     onGraphicsState(graphics.state);
   }
   function onContextLost(event: Event) {
@@ -1931,6 +1974,9 @@ export function startTable(
     },
   };
 
+  // Only after successful initialization publish a fallback preference; a
+  // failed setup must never claim that a budget has actually been applied.
+  if (initialQuality.choice!==rememberedChoice) useGame.getState().patch({menuQuality:initialQuality.choice});
   return Object.assign(() => {
     dead = true;
     life++;

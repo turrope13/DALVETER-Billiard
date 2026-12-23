@@ -70,3 +70,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Keyboard native aim-left/right buttons now handle semantic detail0 click, while touch/mouse pointer down/hold behavior unchanged. Exact C10 RED2 and isolated C11 GREEN2 at320/568, real rendered guide comparison; no duplicate movement or shot.
 - Exact combined local 497/497 automatic, typecheck/build PASS, 28 callback matches/656 physics shots. Independent actual worker-conditioned host tests passed; native strict guard diagnosis and final exact browser acceptance in progress. No full authentic new match outcome claim.
 - Android separate diagnostic stage fix reached Java compile and assembleDebug, but Lint GestureBackNavigation failure blocks acceptance; no inspected APK or device.
+
+## CYCLE 012 candidate
+- Session-only menu graphics quality selection (standard/low/medium/high/auto). Explicit user selection applies between matches, and native lost-context recovery disposes stale Three shadow target; genuine dev idle remount preserves selected tier with new-context limits or explicitly falls back to Standard.
+- Hint button shows the virtual-point price before activation, reachable by keyboard. Compact quality labels and wrapped accessible help replace clipped native option text.
+- Local exact R3: 516/516 automation, 28/28 callback matches/656 physical strikes, build/typecheck. Independent source review passed; exact browser acceptance and hosted CI pending. Actual device/FPS not verified.
