@@ -79,3 +79,8 @@
 ## CYCLE 013 follow-ups
 - Duplicate JSON keys corrected for shared web V1 import and legacy; native Android SAF remains isolated/unaccepted. C13 does not eliminate non-atomic localStorage compare/write race. A separate observer/export candidate will be independently tested before integration.
 - Existing 200% Training/Menu control clipping, repeated guide GL allocation, Sharp Nine wrong-first risk all independently reproduced; isolated candidates require further gates.
+
+## CYCLE 014 follow-ups
+- Training/Menu high text clipping corrected in scoped actual UI test; wider 200% controls/very small sizes still require independent tests.
+- Fixed steady guide attribute allocations and uploads in Chromium. Other render loops and physical GPU/thermal/performance/complete teardown after context loss remain unverified.
+- C15 observed storage conflict and explicit durable/memory export candidate separate. Nine Sharp guard R2 still awaiting independent and native tests; Android CI candidate separate.

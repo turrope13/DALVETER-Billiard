@@ -441,8 +441,9 @@
     "role": "Mobile Input Engineer",
     "task": "Fix inherited 320dp / 200% Training and menu button overflowing text/target",
     "priority": "P2",
-    "status": "READY",
-    "acceptance": "Separate final visual proof; do not aggregate with quality label fix"
+    "status": "LOCAL_PASS_C14_CANDIDATE",
+    "acceptance": "Separate final visual proof; do not aggregate with quality label fix",
+    "result": "Actual baseline 200% 4/9 and R1 9/9; native normal core18 exact combined pass; final target 200 pending."
   },
   {
     "id": "BIL-055",
@@ -457,8 +458,9 @@
     "role": "Performance Engineer",
     "task": "Reuse unchanged guide buffers and avoid redundant WebGL upload",
     "priority": "P2",
-    "status": "ISOLATED_CANDIDATE",
-    "acceptance": "Byte-identical 4098 line cases; native measured reduction and visual/context lifecycle regression; no hardware FPS claim."
+    "status": "LOCAL_PASS_C14_CANDIDATE",
+    "acceptance": "Byte-identical 4098 line cases; native measured reduction and visual/context lifecycle regression; no hardware FPS claim.",
+    "result": "Actual Standard/Low 48 stationary frames redundant uploads 24 to0 per tier, native loss/dynamic12/12, 4098 byte parity. No hardware FPS/memory leak claim."
   },
   {
     "id": "BIL-057",

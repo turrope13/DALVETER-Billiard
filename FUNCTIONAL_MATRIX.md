@@ -74,3 +74,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 013 candidate
 - Shared V1 profile import stricter duplicate decoded key validation before existing preview/confirm, 23/23 actual browser including new envelope/legacy duplicate and valid escaped/whitespace controls. No schema or auto-write changes; Android native SAF unverified.
 - 530/530 local automatic tests, TypeScript/Vite. Exact context recovery8 PASS; wider browser and CI acceptance pending.
+
+## CYCLE 014 candidate
+- Actual old 320/200 Training/Menu clipped; isolated R1 real hit/glyph 9/9, final normal layout/core18 and targeted font 9/9 each PASS.
+- Actual final native Standard/Low stationary 24 frames each; prior exact C12 24 buffer creates and 24 uploads each →0, draw medians unchanged. Dynamic aim, ghost, context loss and resumed shot12/12; no hardware FPS or leak claim.
+- Exact 532/532 automation and 28/28 callback matches, 656 physical strikes; TS/Vite. Wider browser and CI pending.

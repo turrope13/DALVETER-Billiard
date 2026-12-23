@@ -1,3 +1,4 @@
+import { updateGuideData } from "./guide-distance";
 import * as THREE from "three";
 import { GraphicsPause, guardControls, pauseDecision, type GraphicsState } from "./context-pause";
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
@@ -438,7 +439,11 @@ export function startTable(
 
   const guideGeo = new THREE.BufferGeometry();
   const guidePts = new Float32Array(9 * 3);
+  const guideLineDistances = new Float32Array(guidePts.length / 3);
+  const guideDistances = new THREE.BufferAttribute(guideLineDistances, 1);
   guideGeo.setAttribute("position", new THREE.BufferAttribute(guidePts, 3));
+  guideGeo.setAttribute("lineDistance", guideDistances);
+  guideGeo.setDrawRange(0,3);
   const guide = new THREE.Line(
     guideGeo,
     new THREE.LineDashedMaterial({
@@ -819,10 +824,10 @@ export function startTable(
     }
     const y = BALL_R * 0.35;
     const pts = [cueB.x, y, cueB.z, x2, y, z2, x3, y, z3];
-    arr.set(pts);
-    attr.needsUpdate = true;
-    guide.geometry.setDrawRange(0, 3);
-    guide.computeLineDistances();
+    if (updateGuideData(arr,guideLineDistances,pts)) {
+      attr.needsUpdate = true;
+      guideDistances.needsUpdate = true;
+    }
     if (cast.kind === "ball") {
       ghost.visible = true;
       ghost.position.set(cast.x, BALL_R, cast.z);

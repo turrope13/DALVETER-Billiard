@@ -255,8 +255,8 @@ export function ClubChrome() {
       </header>
 
       {screen === "menu" && (
-        <div className="mt-auto px-4 pb-6 sm:px-6">
-          <div className="rise pointer-events-auto mx-auto max-h-[70vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brass-dim bg-ink/88 p-5 shadow-2xl backdrop-blur-md">
+        <div className="mt-auto px-[min(1rem,16px)] pb-6 sm:px-[min(1.5rem,24px)]">
+          <div className="rise pointer-events-auto mx-auto max-h-[70vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brass-dim bg-ink/88 px-[min(1.25rem,20px)] py-5 shadow-2xl backdrop-blur-md">
             <p className="font-display text-2xl text-ivory">Частный стол</p>
             <p className="mt-1 text-sm text-muted">
               Восьмёрка против клуба. Сукно, борта и кий — ваши. Победы {wins} · поражения {losses}
@@ -265,7 +265,7 @@ export function ClubChrome() {
             {firstClubMatch && <p id="club-practice-guide" className="mt-2 text-xs leading-snug text-muted">
               <span className="font-semibold text-brass">Начните с тренировки без взноса.</span> Коснитесь стола для прицела, потяните «Сила» вниз и отпустите.
             </p>}
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(7rem,45%)),1fr))] gap-2">
               {firstClubMatch?<>{practiceStart}{competitionStart}</>:<>{competitionStart}{practiceStart}</>}
               <button className="h-12 rounded-xl border border-brass text-ivory" onClick={() => tableApi.current?.startDaily()}>
                 Стол дня{dailyBest > 0 ? ` · ${dailyBest}` : ""}
@@ -548,13 +548,13 @@ export function ClubChrome() {
             {scoreGroups}
           </div>}
           <PowerPull disabled={graphicsPaused || modalBlocking || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
-          <div data-camera-occluder className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
-            <div className="flex shrink-0 gap-2">
+          <div data-camera-occluder className="club-footer pointer-events-auto gap-[min(.5rem,8px)] px-[min(1rem,16px)] pb-[min(1rem,16px)] sm:px-[min(1.5rem,24px)]">
+            <div className="flex shrink-0 gap-[min(.5rem,8px)]">
               <HoldNudge dir={-1} label="Прицел левее" disabled={modalBlocking} />
               <HoldNudge dir={1} label="Прицел правее" disabled={modalBlocking} />
             </div>
             <button
-              className="club-menu h-12 min-w-[44px] shrink-0 rounded-xl border border-brass bg-ink px-2 text-sm font-semibold text-ivory"
+              className="club-menu min-h-[48px] min-w-[44px] shrink-0 rounded-xl border border-brass bg-ink px-[2px] py-[min(.25rem,4px)] text-sm font-semibold text-ivory min-[480px]:px-2"
               onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
             >
               Меню
@@ -757,7 +757,7 @@ function HoldNudge({ dir, label, disabled }: { dir: number; label: string; disab
   return (
     <button
       disabled={disabled}
-      className="h-12 min-w-12 rounded-xl border border-brass bg-ink/80 text-lg text-ivory"
+      className="h-[48px] min-w-[48px] rounded-xl border border-brass bg-ink/80 text-[min(1.125rem,24px)] leading-none text-ivory"
       aria-label={label}
       onClick={(e) => {
         // Keyboard/semantic button activation has no pointer down. Pointer clicks
@@ -842,7 +842,7 @@ function SpinPad({
   }
   return (
     <div
-      className="club-spin-pad relative size-20 rounded-full border border-brass bg-ivory/90"
+      className="club-spin-pad relative size-20 max-h-[80px] max-w-[80px] rounded-full border border-brass bg-ivory/90"
       onPointerDown={(e) => {
         if (disabled || tableModalOpen()) return;
         release();
