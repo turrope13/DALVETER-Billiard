@@ -1,0 +1,63 @@
+{
+  "scope": "Exact Chromium software renderer; not physical Android or hardware FPS",
+  "manifest": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba",
+  "manifest_sha256": "1f5fc55ab25fcc69ebc898f343a6bd05ccd4731a804159c1e09097a4482498c1",
+  "worker_sha256": "86a5661f91ba469890fa52ede766c480dc835780ac178f514add4551e586f4e1",
+  "receipts": {
+    "core": {
+      "sha256": "244e5543ab48e6bc736770123f6828144165942c0f44cbcf7a02c3207c6e3bd8",
+      "status": "PASS",
+      "steps": 18,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "font": {
+      "sha256": "59b55e941d0cdfbd2930a24b08fef92ecde24236793230b98710acfe56245bad",
+      "status": "PASS",
+      "steps": 7,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "profile_transfer": {
+      "sha256": "fd6675087af8b83f3c0948a1b0db4b72243c65f82f7525f60c6f0734c3ae7a83",
+      "status": "PASS",
+      "steps": 21,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "profile_context": {
+      "sha256": "b1244e855cbbe70e321ec7fa5713f8a863c5ed8b5caa10df7d64d62b758b9efa",
+      "status": "PASS",
+      "steps": 8,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "called_pocket": {
+      "sha256": "807389982ad65bc018d65018b192becde29f602263cce784ce5ae225a957b0d1",
+      "status": "PASS",
+      "steps": 11,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "native_upgrade": {
+      "sha256": "2f25d36746b3fcfd2ed2c926c687b5ca40c23ead280c6f14dbc25c2ea2aa9fc4",
+      "status": "PASS",
+      "steps": 8,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "gl_active": {
+      "sha256": "28cf1b963a892fb233465d385303788a996b412c8aa4e7236e1300e043b7d5f3",
+      "status": "PASS",
+      "steps": 4,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    },
+    "gl_score": {
+      "sha256": "2a6eabef7f40fe5625f0201abcc240d2714f1d5b74c6561e91c1beb5d70e6ef2",
+      "status": "PASS",
+      "steps": 1,
+      "manifest_version": "1c6605762e42e8ef96aa53fb9ae79f0e62de36fc230f58d6f49fc3d1767f1fba"
+    }
+  },
+  "browser_total": 78,
+  "limits": [
+    "422×195 guidance only; not playable while constrained",
+    "six playable matrix plus constrained control",
+    "separate targeted visual contrast samples are not formal accessibility compliance",
+    "full real browser match outcomes and physical Android remain unverified"
+  ]
+}

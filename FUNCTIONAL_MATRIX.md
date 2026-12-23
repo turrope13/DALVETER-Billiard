@@ -41,3 +41,10 @@ Native C5→C6 update: 8/8 PASS including waiting until old tabs all close, prof
 Short landscape/portrait Info is a native modal; standard viewport play remains full fit. At very short logical width/height, explicit constrained guidance prevents new shots and preserves match on resize. Exact R6 targeted 4 playable +1 constrained cases PASS; final combined core/profile/context/GL/called-pocket runs underway. Do not equate 422×195 constraint with playable layout or synthetic DPR2 with physical Android accessibility.
 
 Final exact C7 81 Chromium checkpoints PASS, 4 targeted playable +1 constraint case separately. Native PWA C6→C7 upgrade8/8, profile and context29/29, GL8/8. Core18/18 includes six playable matrix sizes and explicit constrained layout. No physical phone/APK/system accessibility or hardware FPS claim.
+
+## CYCLE 008 candidate
+- Graphics: exact Chromium samples show stronger felt/guide/cue contrast for all four existing cloth variants and correct seven solid/stripe hue pairs. Larger decal at rack; independent numeric and geometry checks pass. Not a complete accessibility/color-deficiency audit.
+- Onboarding: actual first-run practice button 154×48 with no-entry-fee instruction; synthetic returning profile wins=1 retains existing order, no new fee or persistent field.
+- 340 game, 71 other automation, typecheck/Vite all PASS; 28 deterministic callback matches completed. Exact browser core, graphics recovery and transfer regression in progress; no APK or native-device FPS.
+
+Independent exact C8 browser core18, font7, profile21+8, active graphics5, called pocket11, native PWA upgrade8 =78 checkpoints PASS, 0 unexpected errors or observed external requests. Additional worker/short-modal GL probes not counted until receipt.

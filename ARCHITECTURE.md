@@ -3,3 +3,9 @@
 Original `src/game/` simulation/rules/AI/store/view; four React UI components in `src/components/`, Three.js renderer and original CSS. Standalone entry mounts TableCanvas and ClubChrome, Vite builds static bundle. No server, auth/DB, Grok runtime or P2P in baseline. Maintain physics/rules separately from orchestration/rendering; staged improvements preserve tested local game.
 
 C6+ core boundaries: deterministic game physics/rules remain separate from Three.js and the fixed-step runtime. Dedicated bounded nine-ball safety worker consumes cloned snapshot and returns generation-correlated exact plan; stale requests canceled on match/GL loss. Context recovery preserves current match and accepted gameplay state; uncommitted inputs canceled. C7 native modal handles short viewport Info/tools and explicit constraint, while simulation lifecycle remains separate. Current durable profile v1 remains localStorage with observed-conflict fail-closed and import epoch, no automatic IndexedDB migration. FTS5/Context tooling is optional local developer-only and not bundled into Vite runtime. PWA precache verifies manifest bytes and waits for old clients.
+
+## CYCLE 008 candidate
+- Renderer exposure, scene environment intensity and original materials are visual only. Ball appearance pure palette/quaternion module is separate from physics coordinates and spin.
+- PMREM lifetime and context ownership unchanged; no additional assets or runtime dependency.
+- Onboarding only changes menu presentation/entry order based on existing completed-match totals; does not alter fees or saved data.
+- Separate view timing, hidden-page lifecycle, quality settings and profile schema V2 require further independent acceptance.

@@ -75,5 +75,10 @@
     "version": "0.188.0",
     "license": "MIT",
     "status": "pinned renderer dependency; quality policy research separate and no new dependency"
+  },
+  {
+    "name": "Original ball and cloth appearance",
+    "license": "original project procedural artwork, no new third-party graphics",
+    "status": "C8 seven proper solid/stripe pairs and lighting/cloth guide separation; Three.js existing MIT dependency, no binary or font import"
   }
 ]

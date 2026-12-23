@@ -199,6 +199,21 @@ export function ClubChrome() {
                   Снова
                 </button>
               )}</>;
+  const firstClubMatch=wins===0 && losses===0;
+  const practiceStart=<button
+    className={"h-12 rounded-xl "+(firstClubMatch?"bg-brass font-semibold text-ink":"border border-brass text-ivory")}
+    aria-describedby={firstClubMatch?"club-practice-guide":undefined}
+    onClick={()=>tableApi.current?.startPractice()}>
+    Тренировка
+  </button>;
+  const competitionStart=<>
+    <button className={"h-12 rounded-xl "+(firstClubMatch?"border border-brass text-ivory":"bg-brass font-semibold text-ink")} onClick={()=>tableApi.current?.startEight()}>
+      Восьмёрка
+    </button>
+    <button className={"h-12 rounded-xl "+(firstClubMatch?"border border-brass text-ivory":"bg-brass font-semibold text-ink")} onClick={()=>tableApi.current?.startNine()}>
+      Девятка
+    </button>
+  </>;
   const menuAction=()=>toolAction(()=>tableApi.current?.backToMenu());
 
   return (
@@ -221,16 +236,11 @@ export function ClubChrome() {
               Восьмёрка против клуба. Сукно, борта и кий — ваши. Победы {wins} · поражения {losses}
               {streak > 1 ? ` · серия ${streak}` : ""}
             </p>
+            {firstClubMatch && <p id="club-practice-guide" className="mt-2 text-xs leading-snug text-muted">
+              <span className="font-semibold text-brass">Начните с тренировки без взноса.</span> Коснитесь стола для прицела, потяните «Сила» вниз и отпустите.
+            </p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button className="h-12 rounded-xl bg-brass font-semibold text-ink" onClick={() => tableApi.current?.startEight()}>
-                Восьмёрка
-              </button>
-              <button className="h-12 rounded-xl bg-brass font-semibold text-ink" onClick={() => tableApi.current?.startNine()}>
-                Девятка
-              </button>
-              <button className="h-12 rounded-xl border border-brass text-ivory" onClick={() => tableApi.current?.startPractice()}>
-                Тренировка
-              </button>
+              {firstClubMatch?<>{practiceStart}{competitionStart}</>:<>{competitionStart}{practiceStart}</>}
               <button className="h-12 rounded-xl border border-brass text-ivory" onClick={() => tableApi.current?.startDaily()}>
                 Стол дня{dailyBest > 0 ? ` · ${dailyBest}` : ""}
               </button>

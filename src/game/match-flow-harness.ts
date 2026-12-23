@@ -14,6 +14,8 @@ import { chooseShotDetailed } from "./ai.ts";
 import { prepareRivalShot, type RivalPreparation } from "./rival-prepare.ts";
 import { applyCue as playCue } from "./cue-stats.ts";
 import { recordFrame } from "./replay.ts";
+import { Quaternion } from "three";
+import { RACK_MARK_QUATERNION } from "./ball-appearance.ts";
 registerHooks({resolve(specifier,context,next){return next(specifier==="./physics"?"./physics.ts":specifier,context);}});
 const { judge } = await import("./rules.ts");
 const { calledOk, pocketAt, CALL_POCKETS } = await import("./callshot.ts");
@@ -48,8 +50,10 @@ export function makeHarness(opts:{callPocket?:boolean;policy?:WorkerPolicy;diffi
    terminate(){workerEvents.push("terminate")}
   };return worker as unknown as Worker
  },350,{set:clock.set,clear:clock.clear});
- const mesh=()=>({visible:false,quaternion:{identity(){}}});
- const deps={...physics,...nine,...hotseat,guardControls,renderer:{getContext:()=>({isContextLost:()=>false})},judge,calledOk,pocketAt,pocketName,useGame,tableApi,STAKE,safetyClient,prepareRivalShot:opts.forcedRival?()=>opts.forcedRival!:prepareRivalShot,chooseShot:()=>null,playCue,recordFrame,window:{setTimeout:clock.set},performance:{now:()=>clock.now},requestAnimationFrame:(fn:()=>void)=>clock.set(fn,17),CALL_POCKETS,ballMeshes:Array.from({length:16},mesh),shadowMeshes:Array.from({length:16},mesh),replayGhosts:Array.from({length:16},mesh),canvas:{setPointerCapture:()=>{},hasPointerCapture:()=>false,releasePointerCapture:()=>{}},tablePoint:(e:{x:number,z:number})=>e,document:{getElementById:()=>null}};
+ // Rendering is still absent; represent the actual non-rendering quaternion API
+ // invoked by production rack reset, rather than skipping any match callback.
+ const mesh=()=>({visible:false,quaternion:new Quaternion()});
+ const deps={...physics,...nine,...hotseat,guardControls,renderer:{getContext:()=>({isContextLost:()=>false})},judge,calledOk,pocketAt,pocketName,useGame,tableApi,STAKE,safetyClient,prepareRivalShot:opts.forcedRival?()=>opts.forcedRival!:prepareRivalShot,chooseShot:()=>null,playCue,recordFrame,window:{setTimeout:clock.set},performance:{now:()=>clock.now},requestAnimationFrame:(fn:()=>void)=>clock.set(fn,17),CALL_POCKETS,rackMarkRotation:new Quaternion(...RACK_MARK_QUATERNION),ballMeshes:Array.from({length:16},mesh),shadowMeshes:Array.from({length:16},mesh),replayGhosts:Array.from({length:16},mesh),canvas:{setPointerCapture:()=>{},hasPointerCapture:()=>false,releasePointerCapture:()=>{}},tablePoint:(e:{x:number,z:number})=>e,document:{getElementById:()=>null}};
  type Runtime={
   snap():{phase:string;turn:"you"|"rival";mode:string;balls:physics.Ball[];open:boolean;yourGroup:"solids"|"stripes"|null;isBreak:boolean;called:number|null;kitchenOnly:boolean;shotTicks:number;life:number};
   logs:LogRow[];begin(next:"eight"|"nine"|"hotseat"):void;aim(plan:Plan["plan"],call:number|null):void;hand(point:{x:number;z:number}):void;tick():void;menu():void;ready():void;

@@ -65,27 +65,27 @@
     "role": "3D Rendering Engineer",
     "task": "renderer visual smoke and camera checks",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "LOCAL_PASS_C8",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "stable camera and same-match GL; C7 tiny modal interaction exact targeted pass"
+    "result": "All four cloth probes and independent native GL five cases PASS; extra GL checks separate"
   },
   {
     "id": "BIL-09",
     "role": "Material & Asset Engineer",
     "task": "verify licenses and original generated materials",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "LOCAL_PASS_C8",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "OFL variable fonts with original license files and hashes verified"
+    "result": "Own procedural materials, all seven correct colors; no external binary"
   },
   {
     "id": "BIL-10",
     "role": "UI/UX Designer",
     "task": "portrait/landscape interaction baselines",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "LOCAL_PASS_C8",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "R6 4 playable logical widths +1 explicit constraint; final exact browser core pending"
+    "result": "Practice first for zero wins/losses; actual menu and trusted practice CTA"
   },
   {
     "id": "BIL-11",
@@ -141,9 +141,9 @@
     "role": "Persistence Engineer",
     "task": "save migration and corruption tests",
     "priority": "P1",
-    "status": "RESEARCH_PARTIAL",
+    "status": "LOCAL_PASS_C8_RESEARCH_PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "C6 durable protection; C7 concurrent IDB head prototype 13 real browser tests, not runtime migration"
+    "result": "29/29 real exact Chromium transfer/context; V2 migration research not implemented"
   },
   {
     "id": "BIL-18",
@@ -159,8 +159,9 @@
     "role": "Android & PWA Engineer",
     "task": "offline reload and PWA install",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "LOCAL_PASS_C8",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "Native C7 to C8 PWA update 8/8; Android not run"
   },
   {
     "id": "BIL-20",
@@ -176,9 +177,9 @@
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "IN_PROGRESS",
+    "status": "LOCAL_PASS_C8",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "409 local proofs, exact R6 targeted and overall browser pending"
+    "result": "411 automatic +28 deterministic full matches +78 exact browser PASS (additional native probes pending)"
   },
   {
     "id": "BIL-22",
@@ -304,5 +305,37 @@
     "task": "Separate explicit strict 8-ball profile based on WPA, evidence reducer only first",
     "priority": "P2",
     "status": "READY"
+  },
+  {
+    "id": "BIL-039",
+    "role": "3D Rendering Engineer",
+    "task": "Fix first-frame negative delta and zero-life pocket ring flash after RED reproduction",
+    "priority": "P1",
+    "status": "RESEARCH_REPRODUCED_HOST",
+    "acceptance": "Exact native trace if available; deterministic RED/GREEN; actual normal pocket highlight; no regression physics/replay and native browser compare"
+  },
+  {
+    "id": "BIL-040",
+    "role": "UI/UX Designer",
+    "task": "Audit touch-only help/tutorial and exit visibility, 320px and short landscape",
+    "priority": "P1",
+    "status": "INDEPENDENT_RESEARCH",
+    "acceptance": "Trusted touch and keyboard tests; all original instructions and persistent return, preserve prior layout"
+  },
+  {
+    "id": "BIL-041",
+    "role": "Performance Engineer",
+    "task": "Combined visibility and native context blocker with explicit resume",
+    "priority": "P1",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Model 8/8, future product RED/GREEN actual visibility + context, exactly one RAF and no hidden score commits"
+  },
+  {
+    "id": "BIL-042",
+    "role": "Persistence Engineer",
+    "task": "Design profile V2 extension and explicit IDB migration/rollback",
+    "priority": "P0",
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "38 cases not run; v1 compatibility, old worker, atomicity and real synthetic data safe recovery, no dual write"
   }
 ]
