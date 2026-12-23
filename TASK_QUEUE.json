@@ -1,0 +1,222 @@
+[
+  {
+    "id": "BIL-01",
+    "role": "Chief Architect",
+    "task": "standalone shell architecture and dependency isolation",
+    "priority": "P0",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-02",
+    "role": "Physics Mechanics Engineer",
+    "task": "verify collision invariants and focused regression",
+    "priority": "P1",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-03",
+    "role": "Spin Physics Engineer",
+    "task": "measured slide/roll/spin transition model",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-04",
+    "role": "Cushion & Pocket Engineer",
+    "task": "pocket boundaries and cushion conservation tests",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-05",
+    "role": "Rules Engineer",
+    "task": "WPA eight/nine rule profile matrix",
+    "priority": "P1",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-06",
+    "role": "AI Opponent Engineer",
+    "task": "AI shot selection and deterministic opponents",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-07",
+    "role": "Shot Prediction Engineer",
+    "task": "legal trajectory and collision predictor",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-08",
+    "role": "3D Rendering Engineer",
+    "task": "renderer visual smoke and camera checks",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-09",
+    "role": "Material & Asset Engineer",
+    "task": "verify licenses and original generated materials",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-10",
+    "role": "UI/UX Designer",
+    "task": "portrait/landscape interaction baselines",
+    "priority": "P1",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-11",
+    "role": "Mobile Input Engineer",
+    "task": "touch cancellation and repeated shot regression",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-12",
+    "role": "Audio & Haptics Engineer",
+    "task": "local audio settings and haptic fallback",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-13",
+    "role": "Game Modes Engineer",
+    "task": "verify all five existing modes from UI",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-14",
+    "role": "Career & Progression Engineer",
+    "task": "progression persistence and achievements",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-15",
+    "role": "Game Balance Engineer",
+    "task": "simulation difficulty and scoring checks",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-16",
+    "role": "Multiplayer Engineer",
+    "task": "separate optional P2P from offline baseline",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-17",
+    "role": "Persistence Engineer",
+    "task": "save migration and corruption tests",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-18",
+    "role": "Performance Engineer",
+    "task": "fixed replay and performance samples",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-19",
+    "role": "Android & PWA Engineer",
+    "task": "offline reload and PWA install",
+    "priority": "P1",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-20",
+    "role": "Security Engineer",
+    "task": "public import rights/security gate",
+    "priority": "P0",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-21",
+    "role": "QA Automation Engineer",
+    "task": "aggregate all 19 game tests, typecheck, build",
+    "priority": "P0",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-22",
+    "role": "CI/CD Engineer",
+    "task": "standard free CI on sanitized tree",
+    "priority": "P0",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-23",
+    "role": "Research Engineer",
+    "task": "context mode smoke and physics primary sources",
+    "priority": "P0",
+    "status": "CYCLE_001_RESULT_AVAILABLE",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-24",
+    "role": "Independent Code Reviewer",
+    "task": "independent audit of standalone and changes",
+    "priority": "P0",
+    "status": "READY",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+  },
+  {
+    "id": "BIL-025",
+    "role": "Mobile Input Engineer",
+    "task": "Reproduce pointercancel and pointer ownership bug; fix gesture state with test",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-026",
+    "role": "AI Opponent Engineer",
+    "task": "Replay cannot suspend live rival turn; state guard and deterministic regression",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-027",
+    "role": "Physics Mechanics Engineer",
+    "task": "Repair remaining cue placement and called-pocket respot; reject nonfinite coords",
+    "priority": "P1",
+    "status": "READY"
+  },
+  {
+    "id": "BIL-028",
+    "role": "Android & PWA Engineer",
+    "task": "Generate versioned content-hashed precache, verify update and offline reload",
+    "priority": "P1",
+    "status": "READY"
+  }
+]

@@ -1,0 +1,1735 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { chooseShot } from "./ai";
+import { createAudio } from "./audio";
+import { calledOk, pocketAt } from "./callshot";
+import { applyCue as playCue } from "./cue-stats";
+import { comebackAvailable, refundStake } from "./comeback";
+import { DAILY_HINT, dailyBalls, dailyGoal } from "./daily";
+import { shapeShot } from "./difficulty";
+import { restoreBalls, snapshotBalls, type BallSnap } from "./history";
+import { buyHint, HINT_COST, hintLine } from "./hint";
+import { kitchenRect } from "./kitchen";
+import { pocketName } from "./names";
+import { spawnPop, tickPops, type PotPop } from "./pot-pop";
+import { pixelRatioCap, qualityFor, shadowMapSize } from "./quality";
+import { frameLerp, pushSample, type ReplayTape } from "./replay";
+import { spinOffset } from "./spin-dot";
+import { trailOpacity } from "./trail-style";
+import { handoff, otherSeat, seatGroupNote, seatLabel, type Seat } from "./hotseat";
+import { judgeNine, lowestUp, rackNine, spotNine } from "./nine";
+import {
+  BALL_R,
+  HEAD_STRING,
+  FOOT_X,
+  TABLE_L,
+  TABLE_W,
+  aimCast,
+  canPlace,
+  makeTrack,
+  moving,
+  rackBalls,
+  spotEight,
+  step,
+  strike,
+  type Ball,
+  type ShotTrack,
+} from "./physics";
+import { judge, type Group } from "./rules";
+import { FELTS, STAKE, tableApi, useGame, type CueId, type FeltId, type TableMode } from "./store";
+
+const COLORS: Record<number, string> = {
+  1: "#e2b423",
+  2: "#2c62d6",
+  3: "#d04545",
+  4: "#7044b8",
+  5: "#e37a2e",
+  6: "#1f8f4c",
+  7: "#8a3a32",
+  8: "#141414",
+};
+
+const CUE_LOOK: Record<CueId, { shaft: string; butt: string; wrap: string }> = {
+  ash: { shaft: "#e7d3a4", butt: "#6a3d22", wrap: "#2a2118" },
+  brass: { shaft: "#f0e2c4", butt: "#8a6230", wrap: "#c6a15b" },
+  ebony: { shaft: "#ddd4c6", butt: "#141414", wrap: "#2c2c2c" },
+  ivory: { shaft: "#f6f0e4", butt: "#d9c7a4", wrap: "#1c1c1c" },
+};
+
+type Phase = "attract" | "aim" | "shot" | "hand" | "ai" | "over" | "stroke" | "pass" | "replay";
+
+export function startTable(canvas: HTMLCanvasElement): () => void {
+  const audio = createAudio();
+  audio.setVolume(useGame.getState().volume);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setClearColor(0x12110f, 1);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#12110f");
+  scene.fog = new THREE.Fog("#12110f", 5.2, 10);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.045).texture;
+
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
+  camera.position.set(0.2, 1.7, 2.15);
+
+  const hemi = new THREE.HemisphereLight(0xd7e2dc, 0x2a1c12, 0.55);
+  scene.add(hemi);
+  const spot = new THREE.SpotLight(0xfff1dc, 46, 9, 0.82, 0.55, 1.2);
+  spot.position.set(0.05, 2.7, 0.15);
+  spot.castShadow = true;
+  {
+    const q = qualityFor(typeof window === "undefined" ? 390 : window.innerWidth, navigator.hardwareConcurrency || 8);
+    const shadow = shadowMapSize(q);
+    spot.shadow.mapSize.set(shadow, shadow);
+  }
+  spot.shadow.bias = -0.0002;
+  spot.shadow.normalBias = 0.02;
+  spot.shadow.camera.near = 0.6;
+  spot.shadow.camera.far = 6.5;
+  scene.add(spot);
+  scene.add(spot.target);
+  const fill = new THREE.PointLight(0xffc99a, 6, 8, 2);
+  fill.position.set(-1.4, 1.15, 1.1);
+  scene.add(fill);
+  const rim = new THREE.PointLight(0x9eb4c4, 3.2, 7, 2);
+  rim.position.set(1.5, 0.9, -1.3);
+  scene.add(rim);
+
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(7, 48),
+    new THREE.MeshStandardMaterial({ color: "#1a1410", roughness: 0.92, metalness: 0.02 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.12;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  function clothMap() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) {
+      for (let x = 0; x < 256; x++) {
+        const i = (y * 256 + x) * 4;
+        const weave = (x + y * 3) % 5 === 0 ? 10 : 0;
+        const n = 214 + ((x * 13 + y * 7) % 19) - 9 + weave;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
+        img.data[i + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  const feltMat = new THREE.MeshStandardMaterial({
+    color: "#0c6a45",
+    map: clothMap(),
+    roughness: 0.9,
+    metalness: 0,
+  });
+  const felt = new THREE.Mesh(new THREE.BoxGeometry(TABLE_L, 0.05, TABLE_W), feltMat);
+  felt.position.y = -0.025;
+  felt.receiveShadow = true;
+  scene.add(felt);
+
+  const wood = new THREE.MeshStandardMaterial({ color: "#4a2e1c", roughness: 0.55, metalness: 0.08 });
+  const woodDark = new THREE.MeshStandardMaterial({ color: "#2a1a12", roughness: 0.7, metalness: 0.05 });
+  const brass = new THREE.MeshStandardMaterial({ color: "#c6a15b", roughness: 0.32, metalness: 0.72 });
+  const pocketMat = new THREE.MeshStandardMaterial({ color: "#070706", roughness: 0.9, metalness: 0.05 });
+
+  function addBox(w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  }
+
+  const railH = 0.064;
+  const railY = railH / 2;
+  const railT = 0.085;
+  const mouth = 0.15;
+  const segL = (TABLE_L - mouth) / 2 - 0.01;
+  const segX = mouth / 2 + segL / 2;
+  for (const s of [1, -1]) {
+    addBox(segL, railH, railT, -segX, railY, s * (TABLE_W / 2 + railT / 2), wood);
+    addBox(segL, railH, railT, segX, railY, s * (TABLE_W / 2 + railT / 2), wood);
+  }
+  const shortL = TABLE_W - 0.2;
+  for (const s of [1, -1]) {
+    addBox(railT, railH, shortL, s * (TABLE_L / 2 + railT / 2), railY, 0, wood);
+  }
+  addBox(TABLE_L + 0.36, 0.08, TABLE_W + 0.36, 0, -0.07, 0, woodDark);
+
+  const mark = new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0.42 });
+  const kitchen = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0012, TABLE_W - 0.05), mark);
+  kitchen.position.set(HEAD_STRING, 0.001, 0);
+  scene.add(kitchen);
+  const zone = kitchenRect();
+  const kitchenZone = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.max(0.05, zone.w), Math.max(0.05, zone.d)),
+    new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0.16, depthWrite: false }),
+  );
+  kitchenZone.rotation.x = -Math.PI / 2;
+  kitchenZone.position.set(zone.x, 0.004, zone.z);
+  kitchenZone.visible = false;
+  scene.add(kitchenZone);
+  for (const x of [HEAD_STRING, FOOT_X]) {
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.011, 24), mark);
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.set(x, 0.0015, 0);
+    scene.add(dot);
+  }
+
+  const pockets = [
+    [-TABLE_L / 2 - 0.012, -TABLE_W / 2 - 0.012, 0.07],
+    [TABLE_L / 2 + 0.012, -TABLE_W / 2 - 0.012, 0.07],
+    [-TABLE_L / 2 - 0.012, TABLE_W / 2 + 0.012, 0.07],
+    [TABLE_L / 2 + 0.012, TABLE_W / 2 + 0.012, 0.07],
+    [0, -TABLE_W / 2 - 0.02, 0.06],
+    [0, TABLE_W / 2 + 0.02, 0.06],
+  ];
+  const flashes: { mesh: THREE.Mesh; life: number }[] = [];
+  for (const [x, z, r] of pockets) {
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(r!, r! * 0.86, 0.06, 28), pocketMat);
+    hole.position.set(x!, -0.02, z!);
+    scene.add(hole);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r! + 0.004, 0.006, 8, 28), brass);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(x!, 0.008, z!);
+    scene.add(ring);
+    const flash = new THREE.Mesh(
+      new THREE.RingGeometry(r! * 0.5, r! * 1.35, 28),
+      new THREE.MeshBasicMaterial({
+        color: 0xf3e6c8,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    flash.rotation.x = -Math.PI / 2;
+    flash.position.set(x!, 0.018, z!);
+    flash.visible = false;
+    scene.add(flash);
+    flashes.push({ mesh: flash, life: 0 });
+  }
+
+  const dia = new THREE.OctahedronGeometry(0.014, 0);
+  for (const z of [1, -1]) {
+    for (const x of [-0.96, -0.62, -0.3, 0.3, 0.62, 0.96]) {
+      const m = new THREE.Mesh(dia, brass);
+      m.position.set(x, railH + 0.004, z * (TABLE_W / 2 + railT * 0.55));
+      m.scale.y = 0.35;
+      scene.add(m);
+    }
+  }
+
+  const plaqueCanvas = document.createElement("canvas");
+  plaqueCanvas.width = 512;
+  plaqueCanvas.height = 128;
+  const pg = plaqueCanvas.getContext("2d")!;
+  pg.fillStyle = "#3a2416";
+  pg.fillRect(0, 0, 512, 128);
+  pg.fillStyle = "#e6c98a";
+  pg.font = "600 54px 'Cormorant Garamond', Georgia, serif";
+  pg.textAlign = "center";
+  pg.textBaseline = "middle";
+  pg.fillText("DALVETER", 256, 64);
+  const plaqueMap = new THREE.CanvasTexture(plaqueCanvas);
+  plaqueMap.colorSpace = THREE.SRGBColorSpace;
+  const plaque = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.01, 0.16),
+    new THREE.MeshStandardMaterial({ map: plaqueMap, roughness: 0.55, metalness: 0.2 }),
+  );
+  plaque.rotation.x = -Math.PI / 2;
+  plaque.position.set(0, 0.012, -(TABLE_W / 2 + 0.16));
+  scene.add(plaque);
+
+  function paintBall(n: number) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const g = c.getContext("2d")!;
+    const stripe = n > 8;
+    const color = n === 9 ? "#e2b423" : (COLORS[n === 8 ? 8 : ((n - 1) % 7) + 1] ?? "#ccc");
+    if (n === 8) {
+      g.fillStyle = "#121212";
+      g.fillRect(0, 0, 512, 256);
+    } else if (!stripe) {
+      g.fillStyle = color;
+      g.fillRect(0, 0, 512, 256);
+    } else {
+      g.fillStyle = "#f4f1ea";
+      g.fillRect(0, 0, 512, 256);
+      g.fillStyle = color;
+      g.fillRect(0, 78, 512, 100);
+    }
+    const drawCircle = (x: number) => {
+      g.fillStyle = n === 8 ? "#f4f0e6" : "#f7f4ee";
+      g.beginPath();
+      g.arc(x, 128, 46, 0, Math.PI * 2);
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = "rgba(0,0,0,0.25)";
+      g.stroke();
+      g.fillStyle = "#161616";
+      g.font = "700 52px Manrope, Georgia, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(String(n), x, 132);
+    };
+    drawCircle(256);
+    drawCircle(0);
+    drawCircle(512);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  const ballGeo = new THREE.SphereGeometry(BALL_R, 32, 20);
+  const ballMeshes: THREE.Mesh[] = [];
+  const ballMats: THREE.MeshStandardMaterial[] = [];
+  for (let id = 0; id < 16; id++) {
+    let mat: THREE.MeshStandardMaterial;
+    if (id === 0) {
+      mat = new THREE.MeshStandardMaterial({
+        color: "#fbfaf6",
+        roughness: 0.22,
+        metalness: 0.08,
+        envMapIntensity: 0.85,
+      });
+    } else {
+      mat = new THREE.MeshStandardMaterial({
+        map: paintBall(id),
+        roughness: 0.28,
+        metalness: 0.06,
+        envMapIntensity: 0.7,
+      });
+    }
+    const mesh = new THREE.Mesh(ballGeo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.position.y = BALL_R;
+    scene.add(mesh);
+    ballMeshes.push(mesh);
+    ballMats.push(mat);
+  }
+
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = 64;
+  shadowCanvas.height = 64;
+  const sctx = shadowCanvas.getContext("2d")!;
+  const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grad.addColorStop(0, "rgba(0,0,0,0.55)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, 64, 64);
+  const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+  const shadowGeo = new THREE.PlaneGeometry(BALL_R * 3.1, BALL_R * 3.1);
+  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+  const shadowMeshes: THREE.Mesh[] = [];
+  for (let id = 0; id < 16; id++) {
+    const s = new THREE.Mesh(shadowGeo, shadowMat);
+    s.rotation.x = -Math.PI / 2;
+    s.position.y = 0.003;
+    scene.add(s);
+    shadowMeshes.push(s);
+  }
+
+  const cue = new THREE.Group();
+  const shaftMat = new THREE.MeshStandardMaterial({ color: "#e7d3a4", roughness: 0.4, metalness: 0.05 });
+  const buttMat = new THREE.MeshStandardMaterial({ color: "#6a3d22", roughness: 0.45, metalness: 0.08 });
+  const wrapMat = new THREE.MeshStandardMaterial({ color: "#2a2118", roughness: 0.6, metalness: 0.1 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: "#2f6ea5", roughness: 0.35, metalness: 0.05 });
+  const ferruleMat = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: 0.3, metalness: 0.02 });
+  function cyl(r: number, len: number, mat: THREE.Material, x: number) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), mat);
+    m.rotation.z = Math.PI / 2;
+    m.position.x = x;
+    m.castShadow = true;
+    cue.add(m);
+  }
+  cyl(0.0054, 0.86, shaftMat, -0.45);
+  cyl(0.0105, 0.28, buttMat, -1.02);
+  cyl(0.0112, 0.09, wrapMat, -0.86);
+  cyl(0.0056, 0.02, ferruleMat, -0.012);
+  cyl(0.0052, 0.012, tipMat, 0.004);
+  scene.add(cue);
+
+  const spinMark = new THREE.Mesh(
+    new THREE.SphereGeometry(0.006, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xc45a4a }),
+  );
+  spinMark.visible = false;
+  scene.add(spinMark);
+
+  let pops: PotPop[] = [];
+  const popSprites: THREE.Sprite[] = [];
+  const popTex = new Map<number, THREE.CanvasTexture>();
+  function labelTex(n: number) {
+    const cached = popTex.get(n);
+    if (cached) return cached;
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 64;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#f3e6c8";
+    g.font = "700 48px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(n), 64, 34);
+    const tex = new THREE.CanvasTexture(c);
+    popTex.set(n, tex);
+    return tex;
+  }
+  for (let i = 0; i < 4; i++) {
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ transparent: true, depthWrite: false, color: 0xffffff }),
+    );
+    sprite.visible = false;
+    sprite.scale.set(0.16, 0.08, 1);
+    scene.add(sprite);
+    popSprites.push(sprite);
+  }
+
+  const guideGeo = new THREE.BufferGeometry();
+  const guidePts = new Float32Array(9 * 3);
+  guideGeo.setAttribute("position", new THREE.BufferAttribute(guidePts, 3));
+  const guide = new THREE.Line(
+    guideGeo,
+    new THREE.LineDashedMaterial({
+      color: 0xf0ddb0,
+      transparent: true,
+      opacity: 0.85,
+      dashSize: 0.035,
+      gapSize: 0.02,
+      toneMapped: false,
+    }),
+  );
+  guide.frustumCulled = false;
+  scene.add(guide);
+
+  const ghost = new THREE.Mesh(
+    new THREE.SphereGeometry(BALL_R, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xf0ddb0, transparent: true, opacity: 0.28, depthWrite: false }),
+  );
+  ghost.visible = false;
+  scene.add(ghost);
+
+  const TRAIL_N = 14;
+  const trailHist: { x: number; z: number }[][] = [];
+  const trailGeos: THREE.BufferGeometry[] = [];
+  const trails: THREE.Line[] = [];
+  for (let id = 0; id < 16; id++) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TRAIL_N * 3), 3));
+    const line = new THREE.Line(
+      geo,
+      new THREE.LineBasicMaterial({
+        color: id === 0 ? 0xf3e6c8 : 0xe7c98a,
+        transparent: true,
+        opacity: trailOpacity(id),
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    line.frustumCulled = false;
+    line.visible = false;
+    scene.add(line);
+    trails.push(line);
+    trailGeos.push(geo);
+    trailHist.push([]);
+  }
+
+  let balls = rackBalls();
+  let phase: Phase = "attract";
+  let mode: TableMode | null = null;
+  let angle = 0;
+  let power = 0;
+  let cuePull = 0;
+  let cueThrust = 0;
+  let strokeT = 0;
+  let strokePower = 0;
+  let strokeSide = 0;
+  let strokeFollow = 0;
+  let spinSide = 0;
+  let spinFollow = 0;
+  let turn: "you" | "rival" = "you";
+  let open = true;
+  let yourGroup: Group | null = null;
+  let isBreak = true;
+  let kitchenOnly = false;
+  let shot: ShotTrack = makeTrack();
+  let acc = 0;
+  let shotTime = 0;
+  let life = 0;
+  let showCue = false;
+  let trauma = 0;
+  let aimPocket = -1;
+  let undoSnap: BallSnap[] | null = null;
+  let tape: ReplayTape = [];
+  let replayT = 0;
+  let called: number | null = null;
+  let seat: Seat = 0;
+  let groups: [Group | null, Group | null] = [null, null];
+  let dailyShots = 0;
+  let strokeFromYou = true;
+  let passHand: "anywhere" | "kitchen" | null = null;
+  const replayMat = new THREE.MeshBasicMaterial({
+    color: 0xf3e6c8,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+  });
+  const replayGhosts: THREE.Mesh[] = [];
+  for (let id = 0; id < 16; id++) {
+    const ghostBall = new THREE.Mesh(ballGeo, replayMat);
+    ghostBall.visible = false;
+    scene.add(ghostBall);
+    replayGhosts.push(ghostBall);
+  }
+  let shakeOn = useGame.getState().shake;
+  let cameraMode = useGame.getState().camera;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  let lastHit = 0;
+  let lastCushion = 0;
+  let lastPotted = 0;
+  const dropping = new Map<number, number>();
+  let clock = performance.now();
+  let raf = 0;
+  let dead = false;
+
+  const keys = new Set<string>();
+  let dragging = false;
+  let pointerId = -1;
+  let angle0 = 0;
+  let origin: { x: number; z: number } | null = null;
+  let spaceCharge = false;
+  let handX = 0;
+  let handZ = 0;
+
+  const raycaster = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const ndc = new THREE.Vector2();
+  const hitPoint = new THREE.Vector3();
+  const desired = new THREE.Vector3();
+  const look = new THREE.Vector3(0, 0, 0);
+  const lookTarget = new THREE.Vector3();
+  const qAxis = new THREE.Vector3();
+  const qDelta = new THREE.Quaternion();
+
+  function applyFelt(id: FeltId) {
+    const item = FELTS.find((f) => f.id === id);
+    feltMat.color.set(item?.color ?? "#0c6a45");
+  }
+  function applyCue(id: CueId) {
+    const look = CUE_LOOK[id];
+    shaftMat.color.set(look.shaft);
+    buttMat.color.set(look.butt);
+    wrapMat.color.set(look.wrap);
+  }
+  applyFelt(useGame.getState().felt);
+  applyCue(useGame.getState().cue);
+
+  function resize() {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    const dpr = pixelRatioCap(qualityFor(w, navigator.hardwareConcurrency || 8), window.devicePixelRatio || 1);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+
+  function cueBall() {
+    return balls[0]!;
+  }
+
+  function pocketNear(x: number, z: number): number {
+    let best = -1;
+    let bestD = 0.17 * 0.17;
+    for (let i = 0; i < pockets.length; i++) {
+      const px = pockets[i]![0]!;
+      const pz = pockets[i]![1]!;
+      const d = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function popPocket(x: number, z: number) {
+    const i = pocketNear(x, z);
+    if (i >= 0) flashes[i]!.life = 1;
+  }
+
+  function tickFlashes(dt: number) {
+    for (let i = 0; i < flashes.length; i++) {
+      const f = flashes[i]!;
+      if (i === aimPocket) f.life = Math.max(f.life, 0.72);
+      else f.life = Math.max(0, f.life - dt * 1.8);
+      const mat = f.mesh.material as THREE.MeshBasicMaterial;
+      if (f.life <= 0.02) {
+        f.mesh.visible = false;
+        continue;
+      }
+      f.mesh.visible = true;
+      mat.opacity = Math.min(0.9, f.life);
+      const s = 1 + (1 - Math.min(1, f.life)) * 0.35;
+      f.mesh.scale.setScalar(s);
+    }
+  }
+
+  function clearTrails() {
+    for (let i = 0; i < trails.length; i++) {
+      trailHist[i]!.length = 0;
+      trails[i]!.visible = false;
+    }
+  }
+
+  function updateTrails() {
+    const show = phase === "shot";
+    for (const b of balls) {
+      const hist = trailHist[b.id]!;
+      const line = trails[b.id]!;
+      if (!show || b.potted) {
+        hist.length = 0;
+        line.visible = false;
+        continue;
+      }
+      const sp = Math.hypot(b.vx, b.vz);
+      if (sp > 0.08) {
+        const last = hist[hist.length - 1];
+        if (!last || (b.x - last.x) ** 2 + (b.z - last.z) ** 2 > 0.028 ** 2) {
+          hist.push({ x: b.x, z: b.z });
+          if (hist.length > TRAIL_N) hist.shift();
+        }
+      } else if (hist.length) {
+        hist.shift();
+      }
+      if (hist.length < 2) {
+        line.visible = false;
+        continue;
+      }
+      const attr = line.geometry.getAttribute("position") as THREE.BufferAttribute;
+      const arr = attr.array as Float32Array;
+      for (let i = 0; i < hist.length; i++) {
+        arr[i * 3] = hist[i]!.x;
+        arr[i * 3 + 1] = 0.012;
+        arr[i * 3 + 2] = hist[i]!.z;
+      }
+      attr.needsUpdate = true;
+      line.geometry.setDrawRange(0, hist.length);
+      line.visible = true;
+    }
+  }
+
+  function publish(hud: string, sub: string) {
+    const down = balls.filter((b) => b.potted && b.id !== 0).map((b) => b.id);
+    useGame.getState().patch({
+      hud,
+      sub,
+      turn,
+      phase: phase === "stroke" ? "aim" : phase,
+      yourGroup,
+      mode,
+      down,
+      screen: phase === "attract" ? useGame.getState().screen : "table",
+    });
+    const bar = document.getElementById("dv-power");
+    if (bar) bar.style.transform = `scaleY(${power})`;
+  }
+
+  function tablePoint(ev: PointerEvent): { x: number; z: number } | null {
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.ray.intersectPlane(plane, hitPoint);
+    if (!hit) return null;
+    return { x: hit.x, z: hit.z };
+  }
+
+  function updateGuide() {
+    const cueB = cueBall();
+    const attr = guide.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
+    const hide = phase !== "aim" && phase !== "stroke" && phase !== "ai";
+    guide.visible = !hide;
+    if (hide) {
+      ghost.visible = false;
+      aimPocket = -1;
+      return;
+    }
+    aimPocket = -1;
+    const cast = aimCast(balls, cueB.x, cueB.z, angle, 0);
+    const ax = Math.cos(angle);
+    const az = Math.sin(angle);
+    let x2 = cueB.x + ax * 1.3;
+    let z2 = cueB.z + az * 1.3;
+    let x3 = x2;
+    let z3 = z2;
+    if (cast.kind === "ball") {
+      x2 = cast.x;
+      z2 = cast.z;
+      const obj = balls.find((b) => b.id === cast.id)!;
+      const dx = obj.x - cast.x;
+      const dz = obj.z - cast.z;
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = dx / len;
+      const nz = dz / len;
+      const next = aimCast(balls, obj.x, obj.z, Math.atan2(nz, nx), obj.id);
+      const travel = next.kind === "none" ? 0.9 : Math.min(next.t, 2.2);
+      x3 = obj.x + nx * travel;
+      z3 = obj.z + nz * travel;
+      if (next.kind === "rail") {
+        const pk = pocketNear(next.x, next.z);
+        if (pk >= 0) aimPocket = pk;
+      }
+    } else if (cast.kind === "rail") {
+      x2 = cast.x;
+      z2 = cast.z;
+      const dot = ax * cast.nx + az * cast.nz;
+      const rx = ax - 2 * dot * cast.nx;
+      const rz = az - 2 * dot * cast.nz;
+      x3 = cast.x + rx * 0.85;
+      z3 = cast.z + rz * 0.85;
+      const pk = pocketNear(cast.x, cast.z);
+      if (pk >= 0) aimPocket = pk;
+    }
+    const y = BALL_R * 0.35;
+    const pts = [cueB.x, y, cueB.z, x2, y, z2, x3, y, z3];
+    arr.set(pts);
+    attr.needsUpdate = true;
+    guide.geometry.setDrawRange(0, 3);
+    guide.computeLineDistances();
+    if (cast.kind === "ball") {
+      ghost.visible = true;
+      ghost.position.set(cast.x, BALL_R, cast.z);
+    } else {
+      ghost.visible = false;
+    }
+    if (called !== null && useGame.getState().callPocket && (mode === "eight" || mode === "hotseat")) {
+      aimPocket = called;
+    }
+  }
+
+  function placeCueVisual() {
+    const b = cueBall();
+    const pullDist = Math.max(0, cuePull) * 0.5;
+    const back = BALL_R + 0.012 + pullDist * (1 - cueThrust);
+    cue.visible = showCue && !b.potted && (phase === "aim" || phase === "ai" || phase === "stroke");
+    cue.position.set(b.x - Math.cos(angle) * back, BALL_R, b.z - Math.sin(angle) * back);
+    cue.rotation.set(0, -angle, 0);
+    const tip = spinOffset(spinSide, spinFollow);
+    const ax = Math.cos(angle);
+    const az = Math.sin(angle);
+    spinMark.visible = cue.visible && (Math.abs(spinSide) > 0.04 || Math.abs(spinFollow) > 0.04);
+    spinMark.position.set(b.x + ax * -tip.z + -az * tip.x, BALL_R * 1.15, b.z + az * -tip.z + ax * tip.x);
+  }
+
+  function buzz(pattern: number | number[]) {
+    if (!useGame.getState().haptic) return;
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+      /* some webviews throw */
+    }
+  }
+
+  function syncBalls(dt: number) {
+    if (phase === "replay") {
+      for (const mesh of ballMeshes) mesh.visible = false;
+      for (const sh of shadowMeshes) sh.visible = false;
+      return;
+    }
+    for (const b of balls) {
+      const mesh = ballMeshes[b.id]!;
+      if (b.potted) {
+        if (!dropping.has(b.id)) dropping.set(b.id, 0);
+        const t = Math.min(1, (dropping.get(b.id) ?? 0) + dt);
+        dropping.set(b.id, t);
+        mesh.visible = t < 1;
+        mesh.position.set(b.x, BALL_R - t * t * 0.42, b.z);
+        const sh = shadowMeshes[b.id]!;
+        sh.visible = t < 0.7;
+        sh.position.set(b.x, 0.003, b.z);
+      } else {
+        dropping.delete(b.id);
+        mesh.visible = true;
+        mesh.position.set(b.x, BALL_R, b.z);
+        const sh = shadowMeshes[b.id]!;
+        sh.visible = true;
+        sh.position.set(b.x, 0.003, b.z);
+        const sp = Math.hypot(b.vx, b.vz);
+        if (sp > 0.02) {
+          qAxis.set(b.vz, 0, -b.vx).normalize();
+          qDelta.setFromAxisAngle(qAxis, (sp * dt) / BALL_R);
+          mesh.quaternion.premultiply(qDelta);
+        }
+      }
+    }
+  }
+
+  function juiceFromShot() {
+    if (shot.hit > lastHit + 0.55) {
+      audio.collide(shot.hit);
+      trauma = Math.min(0.3, trauma + Math.min(0.1, shot.hit * 0.015));
+    }
+    if (shot.cushion > lastCushion + 0.35) audio.rail(shot.cushion);
+    if (shot.potted.length > lastPotted) {
+      for (let i = lastPotted; i < shot.potted.length; i++) {
+        const id = shot.potted[i]!;
+        const b = balls.find((ball) => ball.id === id);
+        if (b) {
+          popPocket(b.x, b.z);
+          if (b.id !== 0) pops = [...pops, spawnPop(b.id, b.x, b.z)].slice(-4);
+        }
+      }
+      audio.pocket();
+      buzz(20);
+      trauma = Math.min(0.3, trauma + 0.1);
+    }
+    lastHit = shot.hit;
+    lastCushion = shot.cushion;
+    lastPotted = shot.potted.length;
+  }
+
+  function endMatch(youWin: boolean, detail: string) {
+    phase = "over";
+    showCue = false;
+    const stake = useGame.getState().stakeOn && (mode === "eight" || mode === "nine");
+    const delta = youWin ? (stake ? STAKE * 2 : 70) : stake ? -STAKE : 0;
+    if (youWin) audio.win();
+    else audio.lose();
+    useGame.getState().applyResult(youWin, delta, detail);
+  }
+
+  function finishShot() {
+    if (phase !== "shot") return;
+    if (mode === "eight" || mode === "hotseat") applyCalledPots();
+    called = null;
+    if (mode === "practice") {
+      const cueB = cueBall();
+      if (cueB.potted) {
+        cueB.potted = false;
+        cueB.x = HEAD_STRING;
+        cueB.z = 0.04;
+        cueB.vx = 0;
+        cueB.vz = 0;
+      }
+      phase = "aim";
+      showCue = true;
+      turn = "you";
+      publish("Тренировка", "Стол ваш. Бейте спокойно.");
+      return;
+    }
+    if (mode === "daily") {
+      finishDaily();
+      return;
+    }
+    if (mode === "nine") {
+      finishNine();
+      return;
+    }
+    if (mode === "hotseat") {
+      finishHotseat();
+      return;
+    }
+    const shooterGroup: Group | null = open ? null : turn === "you" ? yourGroup : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
+    const verdict = judge({
+      isBreak,
+      open,
+      group: open ? null : shooterGroup,
+      balls,
+      firstHit: shot.firstHit,
+      potted: shot.potted,
+      cuePotted: shot.cuePotted,
+      railAfter: shot.railAfter,
+    });
+    if (verdict.foul) buzz([12, 40, 18]);
+    if (verdict.spotEight) spotEight(balls);
+    if (verdict.assign) {
+      yourGroup = turn === "you" ? verdict.assign : verdict.assign === "solids" ? "stripes" : "solids";
+      open = false;
+    }
+    const youAreShooter = turn === "you";
+    if (verdict.win || verdict.loss) {
+      const youWin = (verdict.win && youAreShooter) || (verdict.loss && !youAreShooter);
+      endMatch(youWin, verdict.message);
+      return;
+    }
+    const cueB = cueBall();
+    if (verdict.continueTurn) {
+      isBreak = false;
+      if (cueB.potted) {
+        cueB.potted = false;
+        cueB.x = HEAD_STRING;
+        cueB.z = 0;
+        cueB.vx = 0;
+        cueB.vz = 0;
+      }
+      phase = turn === "you" ? "aim" : "ai";
+      showCue = turn === "you";
+      publish(turn === "you" ? "Ваш ход" : "Ход клуба", verdict.message);
+      if (turn === "rival") scheduleRival(false, false);
+      return;
+    }
+    turn = turn === "you" ? "rival" : "you";
+    isBreak = false;
+    kitchenOnly = verdict.ballInHand === "kitchen";
+    if (cueB.potted || verdict.ballInHand) {
+      cueB.potted = false;
+      cueB.vx = 0;
+      cueB.vz = 0;
+      cueB.spin = 0;
+      if (!canPlace(balls, kitchenOnly ? HEAD_STRING - 0.04 : cueB.x, cueB.z, kitchenOnly)) {
+        cueB.x = kitchenOnly ? HEAD_STRING - 0.06 : 0;
+        cueB.z = 0.18;
+      } else if (kitchenOnly) {
+        cueB.x = Math.min(cueB.x, HEAD_STRING - 0.02);
+      }
+    }
+    if (turn === "you" && verdict.ballInHand) {
+      phase = "hand";
+      showCue = false;
+      handX = cueB.x;
+      handZ = cueB.z;
+      publish("Биток в руке", kitchenOnly ? "Поставьте биток за линией дома" : "Поставьте биток куда угодно");
+      return;
+    }
+    if (turn === "rival") {
+      phase = "ai";
+      showCue = false;
+      publish("Ход клуба", verdict.message);
+      scheduleRival(!!verdict.ballInHand, kitchenOnly);
+      return;
+    }
+    phase = "aim";
+    showCue = true;
+    publish("Ваш ход", verdict.message);
+  }
+
+  function respot(b: Ball) {
+    b.potted = false;
+    b.vx = 0;
+    b.vz = 0;
+    b.spin = 0;
+    b.follow = 0;
+    b.x = TABLE_L;
+    b.z = TABLE_W;
+    for (let i = 0; i < 10; i++) {
+      const x = FOOT_X - i * BALL_R * 2.2;
+      const z = i % 2 === 0 ? 0 : 0.07;
+      if (canPlace(balls, x, z, false)) {
+        b.x = x;
+        b.z = z;
+        return;
+      }
+    }
+    b.x = FOOT_X;
+    b.z = 0.16;
+  }
+
+  function applyCalledPots() {
+    if (!useGame.getState().callPocket) return;
+    if (mode !== "eight" && mode !== "hotseat") return;
+    if (called === null) return;
+    const keep: number[] = [];
+    for (const id of shot.potted) {
+      if (id === 0) {
+        keep.push(id);
+        continue;
+      }
+      const b = balls.find((ball) => ball.id === id);
+      if (b && calledOk(called, b.x, b.z)) keep.push(id);
+      else if (b) respot(b);
+    }
+    shot.potted = keep;
+  }
+
+  function placeCueAfter(hand: "anywhere" | "kitchen" | null) {
+    const cueB = cueBall();
+    if (!cueB.potted && !hand) return;
+    cueB.potted = false;
+    cueB.vx = 0;
+    cueB.vz = 0;
+    cueB.spin = 0;
+    kitchenOnly = hand === "kitchen";
+    if (!canPlace(balls, kitchenOnly ? HEAD_STRING - 0.04 : cueB.x, cueB.z, kitchenOnly)) {
+      cueB.x = kitchenOnly ? HEAD_STRING - 0.06 : 0;
+      cueB.z = 0.18;
+    } else if (kitchenOnly) {
+      cueB.x = Math.min(cueB.x, HEAD_STRING - 0.02);
+    }
+  }
+
+  function finishDaily() {
+    const cueB = cueBall();
+    if (cueB.potted) {
+      cueB.potted = false;
+      cueB.x = HEAD_STRING;
+      cueB.z = 0.04;
+      cueB.vx = 0;
+      cueB.vz = 0;
+    }
+    if (dailyGoal(balls)) {
+      const best = useGame.getState().dailyBest;
+      const better = best === 0 || dailyShots < best;
+      if (better) useGame.getState().setDailyBest(dailyShots);
+      endMatch(true, `${dailyShots} уд.${better ? " Рекорд." : ""}`);
+      return;
+    }
+    phase = "aim";
+    showCue = true;
+    turn = "you";
+    publish("Стол дня", `${dailyShots} уд. · ${DAILY_HINT}`);
+  }
+
+  function finishNine() {
+    const verdict = judgeNine({
+      balls,
+      firstHit: shot.firstHit,
+      potted: shot.potted,
+      cuePotted: shot.cuePotted,
+      railAfter: shot.railAfter,
+    });
+    if (verdict.foul) buzz([12, 40, 18]);
+    if (verdict.spotNine) spotNine(balls);
+    const youAreShooter = turn === "you";
+    if (verdict.win) {
+      endMatch(youAreShooter, verdict.message);
+      return;
+    }
+    isBreak = false;
+    if (verdict.continueTurn) {
+      const cueB = cueBall();
+      if (cueB.potted) {
+        cueB.potted = false;
+        cueB.x = 0;
+        cueB.z = 0.12;
+        cueB.vx = 0;
+        cueB.vz = 0;
+      }
+      phase = turn === "you" ? "aim" : "ai";
+      showCue = turn === "you";
+      const low = lowestUp(balls);
+      publish(turn === "you" ? "Ваш ход" : "Ход клуба", low ? `${verdict.message}. Дальше шар ${low}` : verdict.message);
+      if (turn === "rival") scheduleRival(false, false);
+      return;
+    }
+    turn = turn === "you" ? "rival" : "you";
+    placeCueAfter(verdict.ballInHand);
+    if (turn === "you" && verdict.ballInHand) {
+      phase = "hand";
+      showCue = false;
+      handX = cueBall().x;
+      handZ = cueBall().z;
+      publish("Биток в руке", "Поставьте биток куда угодно");
+      return;
+    }
+    if (turn === "rival") {
+      phase = "ai";
+      showCue = false;
+      publish("Ход клуба", verdict.message);
+      scheduleRival(!!verdict.ballInHand, false);
+      return;
+    }
+    phase = "aim";
+    showCue = true;
+    const low = lowestUp(balls);
+    publish("Ваш ход", low ? `${verdict.message}. Бейте шар ${low}` : verdict.message);
+  }
+
+  function endHot(title: string, detail: string) {
+    phase = "over";
+    showCue = false;
+    useGame.getState().patch({
+      result: { win: true, title, detail, delta: 0 },
+      hud: title,
+      sub: detail,
+      phase: "over",
+      screen: "table",
+    });
+  }
+
+  function finishHotseat() {
+    const shooter = seat;
+    const verdict = judge({
+      isBreak,
+      open,
+      group: open ? null : groups[shooter],
+      balls,
+      firstHit: shot.firstHit,
+      potted: shot.potted,
+      cuePotted: shot.cuePotted,
+      railAfter: shot.railAfter,
+    });
+    if (verdict.foul) buzz([12, 40, 18]);
+    if (verdict.spotEight) spotEight(balls);
+    if (verdict.assign) {
+      groups[shooter] = verdict.assign;
+      groups[otherSeat(shooter)] = verdict.assign === "solids" ? "stripes" : "solids";
+      open = false;
+    }
+    if (verdict.win) {
+      endHot(`${seatLabel(shooter)} победил`, verdict.message);
+      return;
+    }
+    if (verdict.loss) {
+      endHot(`${seatLabel(otherSeat(shooter))} победил`, verdict.message);
+      return;
+    }
+    isBreak = false;
+    if (verdict.continueTurn) {
+      placeCueAfter(null);
+      phase = "aim";
+      showCue = true;
+      turn = "you";
+      yourGroup = groups[seat];
+      publish(seatLabel(seat), verdict.message);
+      return;
+    }
+    seat = otherSeat(seat);
+    yourGroup = groups[seat];
+    passHand = verdict.ballInHand;
+    placeCueAfter(verdict.ballInHand);
+    phase = "pass";
+    showCue = false;
+    turn = "you";
+    publish(handoff(seat), verdict.message || seatGroupNote(groups[seat], seat));
+  }
+
+  function showRack() {
+    const live = new Set(balls.map((b) => b.id));
+    for (let id = 0; id < ballMeshes.length; id++) {
+      const on = live.has(id);
+      ballMeshes[id]!.visible = on;
+      shadowMeshes[id]!.visible = on;
+    }
+  }
+
+  function fire() {
+    if (phase !== "aim" || turn !== "you") return;
+    if ((mode === "eight" || mode === "hotseat") && useGame.getState().callPocket && called === null) {
+      publish("Назовите лузу", "Коснитесь лузы, потом бейте.");
+      power = 0;
+      cuePull = 0;
+      return;
+    }
+    if (power < 0.08) {
+      power = 0;
+      cuePull = 0;
+      return;
+    }
+    audio.unlock();
+    beginStroke(power, true);
+  }
+
+  function beginStroke(shotPower: number, fromYou: boolean) {
+    phase = "stroke";
+    strokeT = 0;
+    strokePower = Math.max(0, Math.min(1, shotPower));
+    strokeSide = fromYou ? spinSide : 0;
+    strokeFollow = fromYou ? spinFollow : 0;
+    strokeFromYou = fromYou;
+    cuePull = strokePower;
+    cueThrust = 0;
+    power = strokePower;
+    showCue = true;
+  }
+
+  function tickStroke(dt: number) {
+    const hold = reduceMotion ? 0.02 : 0.1;
+    const swing = reduceMotion ? 0.05 : 0.13;
+    strokeT += dt;
+    cuePull = strokePower;
+    if (strokeT < hold) {
+      cueThrust = 0;
+      return;
+    }
+    if (strokeT < hold + swing) {
+      const k = (strokeT - hold) / swing;
+      cueThrust = k * k;
+      return;
+    }
+    audio.cue(strokePower);
+    buzz(strokePower > 0.72 ? 26 : 14);
+    shot = makeTrack();
+    lastHit = 0;
+    lastCushion = 0;
+    lastPotted = 0;
+    clearTrails();
+    aimPocket = -1;
+    if (mode === "practice" || mode === "daily") undoSnap = snapshotBalls(balls);
+    if (mode === "daily") dailyShots += 1;
+    tape = [];
+    let ang = angle;
+    let pow = strokePower;
+    let side = strokeSide;
+    let follow = strokeFollow;
+    if (strokeFromYou) {
+      const shaped = playCue(
+        { angle, power: strokePower, spin: strokeSide, follow: strokeFollow },
+        useGame.getState().cue,
+      );
+      ang = shaped.angle;
+      pow = shaped.power;
+      side = shaped.spin;
+      follow = shaped.follow;
+    }
+    strike(cueBall(), ang, pow, side, follow);
+    pushSample(tape, balls);
+    phase = "shot";
+    shotTime = 0;
+    acc = 0;
+    showCue = false;
+    power = 0;
+    cuePull = 0;
+    cueThrust = 0;
+    publish(turn === "you" ? "Удар" : "Ход клуба", turn === "you" ? "Шары идут" : "Клуб ударил");
+  }
+
+  function scheduleRival(ballInHand: boolean, kitchen: boolean) {
+    const token = life;
+    window.setTimeout(() => {
+      if (dead || token !== life || phase !== "ai") return;
+      const group: Group | null = open ? null : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
+      const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
+      const raw = chooseShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, only);
+      const plan = shapeShot(raw, useGame.getState().difficulty);
+      if (plan.place) {
+        const cueB = cueBall();
+        cueB.potted = false;
+        cueB.vx = 0;
+        cueB.vz = 0;
+        cueB.x = plan.place.x;
+        cueB.z = plan.place.z;
+      }
+      const from = angle;
+      const target = plan.angle;
+      const t0 = performance.now();
+      showCue = true;
+      const glide = () => {
+        if (dead || token !== life) return;
+        const k = Math.min(1, (performance.now() - t0) / 680);
+        const e = 1 - (1 - k) ** 3;
+        const d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
+        angle = from + d * e;
+        power = plan.power * e;
+        if (k < 1) requestAnimationFrame(glide);
+        else {
+          window.setTimeout(() => {
+            if (dead || token !== life || phase !== "ai") return;
+            beginStroke(plan.power, false);
+          }, 120);
+        }
+      };
+      requestAnimationFrame(glide);
+    }, 560);
+  }
+
+  function begin(next: TableMode) {
+    audio.unlock();
+    const s = useGame.getState();
+    if ((next === "eight" || next === "nine") && s.stakeOn && s.coins < STAKE) {
+      useGame.getState().patch({ stakeOn: false });
+    }
+    life++;
+    const today = new Date().toISOString().slice(0, 10);
+    balls = next === "nine" ? rackNine() : next === "daily" ? dailyBalls(today) : rackBalls();
+    for (const mesh of ballMeshes) mesh.quaternion.identity();
+    for (const ghostBall of replayGhosts) ghostBall.visible = false;
+    showRack();
+    dropping.clear();
+    clearTrails();
+    aimPocket = -1;
+    undoSnap = null;
+    tape = [];
+    called = null;
+    seat = 0;
+    groups = [null, null];
+    dailyShots = 0;
+    passHand = null;
+    mode = next;
+    phase = "aim";
+    turn = "you";
+    open = next === "eight" || next === "hotseat";
+    yourGroup = null;
+    isBreak = next === "eight" || next === "nine" || next === "hotseat";
+    kitchenOnly = false;
+    angle = next === "nine" ? 0 : 0.015;
+    power = 0;
+    cuePull = 0;
+    cueThrust = 0;
+    strokeT = 0;
+    spaceCharge = false;
+    if (next === "eight" || next === "hotseat" || next === "nine") {
+      phase = "hand";
+      kitchenOnly = true;
+      showCue = false;
+      handX = balls[0]!.x;
+      handZ = balls[0]!.z;
+      const title = next === "nine" ? "Девятка" : next === "hotseat" ? seatLabel(0) : "Разбой";
+      const sub =
+        next === "nine"
+          ? "Биток в доме. Первым бейте единицу."
+          : "Поставьте биток за линией дома и отпустите.";
+      publish(title, sub);
+    } else if (next === "daily") {
+      phase = "aim";
+      showCue = true;
+      publish("Стол дня", DAILY_HINT);
+    } else {
+      phase = "aim";
+      showCue = true;
+      publish("Тренировка", "Линия показывает ход шара. Свет у лузы — он туда идёт.");
+    }
+    shot = makeTrack();
+    useGame.getState().patch({
+      screen: "table",
+      result: null,
+      mode: next,
+      yourGroup: null,
+      phase,
+      turn: "you",
+      comebackUsed: false,
+    });
+  }
+
+  tableApi.current = {
+    startEight: () => begin("eight"),
+    startNine: () => begin("nine"),
+    startPractice: () => begin("practice"),
+    startDaily: () => begin("daily"),
+    startHotseat: () => begin("hotseat"),
+    backToMenu: () => {
+      life++;
+      phase = "attract";
+      mode = null;
+      showCue = false;
+      power = 0;
+      cuePull = 0;
+      cueThrust = 0;
+      balls = rackBalls();
+      dropping.clear();
+      for (const mesh of ballMeshes) {
+        mesh.visible = true;
+        mesh.quaternion.identity();
+      }
+      useGame.getState().patch({
+        screen: "menu",
+        phase: "attract",
+        result: null,
+        mode: null,
+        hud: "DALVETER",
+        sub: "",
+      });
+    },
+    nudge: (dir) => {
+      if (phase === "aim" && turn === "you") angle += dir * 0.012;
+    },
+    setSpin: (side, follow) => {
+      if (phase === "stroke") return;
+      spinSide = Math.max(-1, Math.min(1, side));
+      spinFollow = Math.max(-1, Math.min(1, follow));
+    },
+    setPower: (v) => {
+      if (phase !== "aim" || turn !== "you" || spaceCharge) return;
+      power = Math.max(0, Math.min(1, v));
+    },
+    releaseShot: () => {
+      spaceCharge = false;
+      fire();
+    },
+    rerack: () => {
+      if (mode === "practice" || mode === "daily" || mode === "nine") begin(mode);
+    },
+    undo: () => {
+      if (!undoSnap || (mode !== "practice" && mode !== "daily")) return;
+      if (phase === "shot" || phase === "stroke" || phase === "replay") return;
+      restoreBalls(balls, undoSnap);
+      if (mode === "daily" && dailyShots > 0) dailyShots -= 1;
+      phase = "aim";
+      showCue = true;
+      turn = "you";
+      showRack();
+      publish(mode === "daily" ? "Стол дня" : "Тренировка", mode === "daily" ? `${dailyShots} уд.` : "Удар отменён");
+    },
+    replay: () => {
+      if (tape.length < 2) return;
+      if (phase === "shot" || phase === "stroke" || phase === "hand") return;
+      replayT = 0;
+      phase = "replay";
+      showCue = false;
+      publish("Повтор", "Шары проходят удар ещё раз");
+    },
+    hint: () => {
+      if (phase !== "aim" || turn !== "you") return;
+      const paid = buyHint(useGame.getState().coins);
+      if (!paid.ok) {
+        publish(useGame.getState().hud, hintLine(false));
+        return;
+      }
+      useGame.getState().grantCoins(-HINT_COST);
+      const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
+      const group: Group | null =
+        mode === "hotseat" ? groups[seat] : open ? null : yourGroup;
+      const plan = chooseShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, false, false, only);
+      angle = plan.angle;
+      publish("Подсказка", hintLine(true));
+    },
+    ready: () => {
+      if (phase !== "pass") return;
+      turn = "you";
+      if (passHand) {
+        phase = "hand";
+        showCue = false;
+        handX = cueBall().x;
+        handZ = cueBall().z;
+        publish(seatLabel(seat), passHand === "kitchen" ? "Биток за линией дома" : "Поставьте биток");
+        passHand = null;
+        return;
+      }
+      phase = "aim";
+      showCue = true;
+      publish(seatLabel(seat), seatGroupNote(groups[seat], seat));
+    },
+    comeback: () => {
+      const s = useGame.getState();
+      if (!s.result || !comebackAvailable(!s.result.win, s.stakeOn, s.comebackUsed)) return;
+      const coins = refundStake(s.coins, STAKE);
+      useGame.getState().patch({
+        coins,
+        comebackUsed: true,
+        result: { ...s.result, delta: 0, detail: `${s.result.detail} Ставка возвращена.` },
+      });
+      useGame.getState().grantCoins(0);
+    },
+  };
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.code === "Space") e.preventDefault();
+    keys.add(e.code);
+    if (e.code === "Space" && phase === "aim" && turn === "you") {
+      spaceCharge = true;
+      audio.unlock();
+    }
+  }
+  function onKeyUp(e: KeyboardEvent) {
+    keys.delete(e.code);
+    if (e.code === "Space" && spaceCharge) {
+      spaceCharge = false;
+      fire();
+    }
+  }
+
+  function onPointerDown(e: PointerEvent) {
+    if (phase !== "aim" && phase !== "hand") return;
+    if (turn !== "you") return;
+    audio.unlock();
+    dragging = true;
+    pointerId = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    const p = tablePoint(e);
+    origin = p;
+    angle0 = angle;
+    if (phase === "hand" && p && canPlace(balls, p.x, p.z, kitchenOnly)) {
+      cueBall().x = p.x;
+      cueBall().z = p.z;
+    }
+  }
+  function onPointerMove(e: PointerEvent) {
+    if (!dragging || e.pointerId !== pointerId || !origin) return;
+    const p = tablePoint(e);
+    if (!p) return;
+    if (phase === "hand") {
+      if (canPlace(balls, p.x, p.z, kitchenOnly)) {
+        handX = p.x;
+        handZ = p.z;
+        cueBall().x = p.x;
+        cueBall().z = p.z;
+      }
+      return;
+    }
+    if (phase !== "aim") return;
+    const dx = p.x - origin.x;
+    const dz = p.z - origin.z;
+    const ax0 = Math.cos(angle0);
+    const az0 = Math.sin(angle0);
+    const perp = dx * -az0 + dz * ax0;
+    angle = angle0 + perp * 1.15;
+  }
+  function onPointerUp(e: PointerEvent) {
+    if (!dragging || e.pointerId !== pointerId) return;
+    dragging = false;
+    const p = tablePoint(e);
+    if (phase === "hand") {
+      if (p && canPlace(balls, p.x, p.z, kitchenOnly)) {
+        cueBall().x = p.x;
+        cueBall().z = p.z;
+      } else {
+        cueBall().x = handX;
+        cueBall().z = handZ;
+      }
+      phase = "aim";
+      showCue = true;
+      publish("Ваш ход", "Крутите прицел. Если луза загорелась — шар идёт в неё.");
+      return;
+    }
+    if (phase === "aim" && origin && p) {
+      if ((mode === "eight" || mode === "hotseat") && useGame.getState().callPocket) {
+        const pocket = pocketAt(p.x, p.z);
+        if (pocket >= 0) {
+          called = pocket;
+          publish(pocketName(pocket), "Шар в другую лузу не считается.");
+          return;
+        }
+      }
+      const dist = Math.hypot(p.x - origin.x, p.z - origin.z);
+      if (dist < 0.05) {
+        const c = cueBall();
+        const dx = p.x - c.x;
+        const dz = p.z - c.z;
+        if (dx * dx + dz * dz > 0.08 * 0.08) angle = Math.atan2(dz, dx);
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerUp);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  const onVis = () => {
+    if (document.visibilityState === "visible") audio.unlock();
+  };
+  document.addEventListener("visibilitychange", onVis);
+
+  const unsub = useGame.subscribe((s, prev) => {
+    if (s.felt !== prev.felt) applyFelt(s.felt);
+    if (s.cue !== prev.cue) applyCue(s.cue);
+    if (s.volume !== prev.volume) audio.setVolume(s.volume);
+    shakeOn = s.shake;
+    cameraMode = s.camera;
+  });
+
+  function frame(now: number) {
+    if (dead) return;
+    const dt = Math.min(0.05, (now - clock) / 1000);
+    clock = now;
+    if (phase === "aim" && turn === "you") {
+      if (keys.has("ArrowLeft")) angle -= dt * 0.9;
+      if (keys.has("ArrowRight")) angle += dt * 0.9;
+      if (spaceCharge) power = Math.min(1, power + dt * 0.55);
+    }
+    if (phase === "aim" || phase === "ai") {
+      cuePull = power;
+      cueThrust = 0;
+    }
+    if (phase === "stroke") tickStroke(dt);
+
+    if (phase === "shot") {
+      shotTime += dt;
+      acc += dt;
+      let n = 0;
+      const budget = Math.min(36, Math.ceil(dt / (1 / 240)) + 2);
+      let settled = false;
+      while (acc >= 1 / 240 && n < budget) {
+        const asleep = step(balls, 1 / 240, shot);
+        juiceFromShot();
+        acc -= 1 / 240;
+        n++;
+        if (asleep && !moving(balls)) {
+          settled = true;
+          break;
+        }
+      }
+      if (shotTime > 12) {
+        for (const b of balls) {
+          b.vx = 0;
+          b.vz = 0;
+        }
+        settled = true;
+      }
+      if (settled) {
+        acc = 0;
+        shotTime = 0;
+        finishShot();
+      }
+      pushSample(tape, balls);
+    }
+
+    if (phase === "replay") {
+      replayT += dt * 0.5;
+      const sample = frameLerp(tape, Math.min(1, replayT));
+      if (sample) {
+        for (const s of sample) {
+          const mesh = replayGhosts[s.id];
+          if (!mesh) continue;
+          mesh.visible = !s.potted;
+          mesh.position.set(s.x, BALL_R, s.z);
+        }
+      }
+      if (replayT >= 1.05) {
+        for (const mesh of replayGhosts) mesh.visible = false;
+        phase = "aim";
+        showCue = true;
+        publish(useGame.getState().hud === "Повтор" ? "Ваш ход" : useGame.getState().hud, "Можно бить");
+      }
+    }
+
+    syncBalls(dt);
+    updateTrails();
+    tickFlashes(dt);
+    pops = tickPops(pops, dt);
+    for (let i = 0; i < popSprites.length; i++) {
+      const pop = pops[i];
+      const sprite = popSprites[i]!;
+      const mat = sprite.material as THREE.SpriteMaterial;
+      if (!pop) {
+        sprite.visible = false;
+        continue;
+      }
+      sprite.visible = true;
+      mat.map = labelTex(pop.id);
+      mat.opacity = pop.life;
+      sprite.position.set(pop.x, 0.09 + (1 - pop.life) * 0.16, pop.z);
+    }
+    updateGuide();
+    placeCueVisual();
+    kitchenZone.visible = phase === "hand" && kitchenOnly;
+
+    const cueB = cueBall();
+    const ax = Math.cos(angle);
+    const az = Math.sin(angle);
+    const portrait = camera.aspect < 1.05;
+    let fov = 32;
+    if (phase === "attract" || phase === "over") {
+      const t = now * 0.00018;
+      desired.set(Math.sin(t) * 1.85, 1.62, Math.cos(t) * 1.85);
+      lookTarget.set(0, 0, 0);
+      fov = 32;
+    } else if (phase === "hand") {
+      if (portrait) {
+        desired.set(-2.35, 2.7, 0.05);
+        lookTarget.set(0.15, 0, 0);
+        fov = 50;
+      } else {
+        desired.set(0.05, 2.55, 2.15);
+        lookTarget.set(0, 0, 0);
+        fov = 36;
+      }
+    } else if (phase === "shot" || phase === "replay") {
+      if (portrait) {
+        desired.set(-2.35, 2.75, 0.05);
+        lookTarget.set(0.2, 0, 0);
+        fov = 50;
+      } else {
+        desired.set(0, 2.7, 2.15);
+        lookTarget.set(0, 0, 0);
+        fov = 36;
+      }
+    } else if (cameraMode === "eye") {
+      const back = 0.46 + cuePull * 0.14;
+      desired.set(cueB.x - ax * back, 0.145, cueB.z - az * back);
+      lookTarget.set(cueB.x + ax * 1.45, 0.025, cueB.z + az * 1.45);
+      fov = 52;
+    } else if (portrait) {
+      desired.set(cueB.x - ax * 0.55, 2.72, cueB.z - az * 0.55);
+      lookTarget.set(cueB.x + ax * 0.85, 0, cueB.z + az * 0.85);
+      fov = 40;
+    } else {
+      desired.set(cueB.x - ax * 0.85, 2.15, cueB.z - az * 0.85);
+      lookTarget.set(cueB.x + ax * 1.05, 0, cueB.z + az * 1.05);
+      fov = 36;
+    }
+    if (Math.abs(camera.fov - fov) > 0.4) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    const rise = phase === "shot" ? 11 : 5;
+    const k = 1 - Math.exp(-rise * dt);
+    camera.position.lerp(desired, k);
+    look.lerp(lookTarget, k);
+    camera.lookAt(look);
+    if (phase === "shot") {
+      trauma = Math.max(0, trauma - dt * 4);
+    } else if (shakeOn && trauma > 0) {
+      trauma = Math.max(0, trauma - dt * 1.7);
+      const s = trauma * trauma;
+      camera.position.x += Math.sin(now * 0.05) * 0.012 * s;
+      camera.position.y += Math.cos(now * 0.041) * 0.008 * s;
+    }
+    const bar = document.getElementById("dv-power");
+    if (bar) bar.style.transform = `scaleY(${power})`;
+    renderer.render(scene, camera);
+    w.__frames = (w.__frames ?? 0) + 1;
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+
+  const w = window as unknown as { __dalveter?: Record<string, unknown>; __frames?: number };
+  w.__frames = 0;
+  w.__dalveter = {
+    get phase() {
+      return phase;
+    },
+    get moving() {
+      return moving(balls);
+    },
+    get shotTime() {
+      return shotTime;
+    },
+    speeds() {
+      return balls.map((b) => (b.potted ? -1 : Number(Math.hypot(b.vx, b.vz).toFixed(3))));
+    },
+  };
+
+  return () => {
+    dead = true;
+    life++;
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    unsub();
+    canvas.removeEventListener("pointerdown", onPointerDown);
+    canvas.removeEventListener("pointermove", onPointerMove);
+    canvas.removeEventListener("pointerup", onPointerUp);
+    canvas.removeEventListener("pointercancel", onPointerUp);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    document.removeEventListener("visibilitychange", onVis);
+    tableApi.current = null;
+    ballGeo.dispose();
+    guideGeo.dispose();
+    for (const geo of trailGeos) geo.dispose();
+    felt.geometry.dispose();
+    renderer.dispose();
+    pmrem.dispose();
+  };
+}

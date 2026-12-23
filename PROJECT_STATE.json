@@ -1,0 +1,43 @@
+{
+  "project": "DALVETER-Billiard",
+  "stage": "001",
+  "cycle": "001",
+  "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
+  "original_files": 260,
+  "baseline_game_tests": {
+    "pass": 67,
+    "fail": 0,
+    "skipped": 0
+  },
+  "remote_initial_state": "empty",
+  "context_mode": "isolated stdio PASS; no managed agent registration",
+  "concurrency_limit": 6,
+  "roles": 24,
+  "public_import": "allowlisted source candidate, not release",
+  "apk": "NOT RUN",
+  "real_device": "NOT RUN",
+  "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
+  "candidate_branch": "petro/stage-001-cycle-001",
+  "game_candidate_tests": {
+    "pass": 74,
+    "fail": 0,
+    "skipped": 0
+  },
+  "red_evidence": {
+    "spin": 1,
+    "spotting": 4,
+    "hint_currency": 1
+  },
+  "context_real_log": {
+    "raw_bytes": 4185,
+    "index_search_reply_bytes": 371
+  },
+  "integrated_tests": {
+    "pass": 75,
+    "fail": 0,
+    "skipped": 0
+  },
+  "typecheck": "PASS",
+  "build": "PASS",
+  "browser": "BLOCKED: browser executable unavailable; download HTTP 403; cloud browser loopback refused"
+}

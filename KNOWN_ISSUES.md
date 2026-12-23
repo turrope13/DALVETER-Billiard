@@ -1,0 +1,10 @@
+# Known issues — STAGE 001
+
+- Fixed in integrated standalone candidate, 75/75 game unit tests: first-hit lateral spin transfer depended on ball ordering and failed lateral momentum conservation; spotting 8/9 could overlap a live cue ball; hint label used `$`. TypeScript and production build passed. Browser verification pending.
+- P1: `view.ts` pointercancel treated as pointerup, PowerPull has no pointer ownership; old gesture after new game and keyboard focus can dispatch unintended shot. Browser reproduction pending.
+- P1: `view.ts` replay may interrupt AI phase and not resume opponent turn. Browser reproduction pending.
+- P1: called-pocket respot and scratch cue placement still contain unchecked fallback paths. Separate targeted regression required.
+- P1: initial WebGL initialization failures silently leave menu without a working game. Existing archive screenshot has an empty canvas background despite smoke `hasCanvas`. New screenshots and actual rendering needed.
+- P1: separate WPA rule profile required; do not silently change existing club rules. 8-ball break, first contact, called pocket, 9-ball rack/push-out/3 fouls differ from WPA 2026.
+- P2: no service worker/offline reload proof and no active match restart restoration. Local profile only; APK not tested.
+- No license assigned to exported project; owner authorizes source publication, not blanket open-source relicensing. Do not copy external assets or Grok exports; retain dependency notices before shipping bundles.

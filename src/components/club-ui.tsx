@@ -1,0 +1,583 @@
+import { useRef, useState } from "react";
+import { CUES, FELTS, STAKE, tableApi, useGame, type CueId, type FeltId } from "@/game/store";
+
+const SOLIDS = [1, 2, 3, 4, 5, 6, 7];
+const STRIPES = [9, 10, 11, 12, 13, 14, 15];
+
+const FOUL_WORDS = ["Биток", "Чужой", "борта", "лузе", "раньше", "не коснулся", "фол", "Нужен", "восьмёр", "Рано"];
+
+function mentionsFoul(text: string) {
+  return FOUL_WORDS.some((word) => text.includes(word));
+}
+
+function foulLine(hud: string, sub: string) {
+  const parts = [hud, sub].filter((text, index, all) => mentionsFoul(text) && all.indexOf(text) === index);
+  return parts.join(" ");
+}
+
+function Pip({ n, hot, down }: { n: number; hot: boolean; down: boolean }) {
+  return (
+    <span
+      className={
+        "grid size-5 place-items-center rounded-full border text-[9px] font-semibold sm:size-7 sm:text-[10px] " +
+        (down ? "border-brass-dim text-brass-dim line-through opacity-50 " : hot ? "border-brass bg-ivory text-ink " : "border-brass-dim text-ivory ")
+      }
+    >
+      {n}
+    </span>
+  );
+}
+
+export function ClubChrome() {
+  const screen = useGame((s) => s.screen);
+  const coins = useGame((s) => s.coins);
+  const wins = useGame((s) => s.wins);
+  const losses = useGame((s) => s.losses);
+  const streak = useGame((s) => s.streak);
+  const stakeOn = useGame((s) => s.stakeOn);
+  const hud = useGame((s) => s.hud);
+  const sub = useGame((s) => s.sub);
+  const yourGroup = useGame((s) => s.yourGroup);
+  const down = useGame((s) => s.down);
+  const result = useGame((s) => s.result);
+  const phase = useGame((s) => s.phase);
+  const mode = useGame((s) => s.mode);
+  const volume = useGame((s) => s.volume);
+  const shake = useGame((s) => s.shake);
+  const haptic = useGame((s) => s.haptic);
+  const camera = useGame((s) => s.camera);
+  const difficulty = useGame((s) => s.difficulty);
+  const callPocket = useGame((s) => s.callPocket);
+  const dailyBest = useGame((s) => s.dailyBest);
+  const comebackUsed = useGame((s) => s.comebackUsed);
+  const lastDaily = useGame((s) => s.lastDaily);
+  const cue = useGame((s) => s.cue);
+  const felt = useGame((s) => s.felt);
+  const ownedCues = useGame((s) => s.ownedCues);
+  const ownedFelts = useGame((s) => s.ownedFelts);
+  const [note, setNote] = useState("");
+  const [spin, setSpin] = useState({ x: 0, y: 0 });
+
+  const today = new Date().toISOString().slice(0, 10);
+  const dailyTaken = lastDaily === today;
+  const foul = foulLine(hud, sub);
+
+  function coinsLabel(n: number) {
+    return `${n} очков`;
+  }
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
+      <header className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6">
+        <div>
+          <p className="font-display text-3xl leading-none tracking-wide text-brass sm:text-4xl">DALVETER</p>
+          <p className="text-xs tracking-[0.22em] text-muted uppercase">DALVETER Billiard</p>
+        </div>
+        <div className="pointer-events-auto rounded-full border border-brass-dim bg-ink/80 px-3 py-1.5 text-sm text-brass backdrop-blur-sm">
+          {coinsLabel(coins)}
+        </div>
+      </header>
+
+      {screen === "menu" && (
+        <div className="mt-auto px-4 pb-6 sm:px-6">
+          <div className="rise pointer-events-auto mx-auto max-h-[70vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brass-dim bg-ink/88 p-5 shadow-2xl backdrop-blur-md">
+            <p className="font-display text-2xl text-ivory">Частный стол</p>
+            <p className="mt-1 text-sm text-muted">
+              Восьмёрка против клуба. Сукно, борта и кий — ваши. Победы {wins} · поражения {losses}
+              {streak > 1 ? ` · серия ${streak}` : ""}
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button className="h-12 rounded-xl bg-brass font-semibold text-ink" onClick={() => tableApi.current?.startEight()}>
+                Восьмёрка
+              </button>
+              <button className="h-12 rounded-xl bg-brass font-semibold text-ink" onClick={() => tableApi.current?.startNine()}>
+                Девятка
+              </button>
+              <button className="h-12 rounded-xl border border-brass text-ivory" onClick={() => tableApi.current?.startPractice()}>
+                Тренировка
+              </button>
+              <button className="h-12 rounded-xl border border-brass text-ivory" onClick={() => tableApi.current?.startDaily()}>
+                Стол дня{dailyBest > 0 ? ` · ${dailyBest}` : ""}
+              </button>
+              <button className="h-12 rounded-xl border border-brass-dim text-ivory" onClick={() => tableApi.current?.startHotseat()}>
+                Двое
+              </button>
+              <button className="h-12 rounded-xl border border-brass-dim text-ivory" onClick={() => useGame.getState().patch({ screen: "shop" })}>
+                Лавка
+              </button>
+            </div>
+            <button
+              className="mt-2 h-11 w-full rounded-xl border border-brass-dim text-sm text-ivory"
+              onClick={() => useGame.getState().patch({ screen: "howto" })}
+            >
+              Правила
+            </button>
+            <div className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-brass-dim p-0.5 text-sm">
+              {(
+                [
+                  ["soft", "Мягкий"],
+                  ["club", "Клуб"],
+                  ["sharp", "Острый"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  className={"h-10 rounded-full " + (difficulty === id ? "bg-brass font-semibold text-ink" : "text-ivory")}
+                  onClick={() => useGame.getState().setDifficulty(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              className="mt-2 flex h-11 w-full items-center justify-between rounded-xl border border-brass-dim px-3 text-sm text-ivory"
+              onClick={() => useGame.getState().setCallPocket(!callPocket)}
+            >
+              <span>Заказ лузы</span>
+              <span className={callPocket ? "text-brass" : "text-muted"}>{callPocket ? "да" : "нет"}</span>
+            </button>
+            <button
+              className="mt-3 flex h-11 w-full items-center justify-between rounded-xl border border-brass-dim px-3 text-sm text-ivory"
+              onClick={() => useGame.getState().toggleStake()}
+              disabled={!stakeOn && coins < STAKE}
+            >
+              <span>Игровой взнос {STAKE} очков</span>
+              <span className={stakeOn ? "text-brass" : "text-muted"}>{stakeOn ? "в игре" : "выкл"}</span>
+            </button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                className="h-11 rounded-xl border border-brass-dim text-sm text-ivory"
+                disabled={dailyTaken}
+                onClick={() => {
+                  const ok = useGame.getState().claimDaily();
+                  setNote(ok ? "Дневной сбор: 150 очков" : "Сегодня сбор уже взят");
+                }}
+              >
+                {dailyTaken ? "Сбор взят" : "Дневной сбор"}
+              </button>
+              <button
+                className="h-11 rounded-xl border border-brass-dim text-sm text-ivory"
+                onClick={() => {
+                  const ok = useGame.getState().claimChalk();
+                  setNote(ok ? "Мел клуба: 40 очков" : "Мел ещё на кии — минута");
+                }}
+              >
+                Мел · 40 очков
+              </button>
+            </div>
+            {note ? <p className="mt-2 text-sm text-brass">{note}</p> : null}
+            <label className="mt-3 flex items-center gap-3 text-sm text-muted">
+              <span className="w-16">Звук</span>
+              <input
+                suppressHydrationWarning
+                className="h-1 flex-1 accent-brass"
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={volume}
+                onChange={(e) => useGame.getState().setVolume(Number(e.target.value))}
+              />
+            </label>
+            <button
+              className="mt-2 text-left text-sm text-muted"
+              onClick={() => useGame.getState().setShake(!shake)}
+            >
+              Тряска камеры: {shake ? "да" : "нет"}
+            </button>
+            <button
+              className="mt-1 text-left text-sm text-muted"
+              onClick={() => useGame.getState().setHaptic(!haptic)}
+            >
+              Вибрация: {haptic ? "да" : "нет"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {screen === "shop" && (
+        <div className="pointer-events-auto mt-4 flex-1 overflow-y-auto px-4 pb-6 sm:px-6">
+          <div className="rise mx-auto w-full max-w-lg rounded-2xl border border-brass-dim bg-ink/92 p-5 backdrop-blur-md">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-3xl text-ivory">Лавка</h2>
+              <button className="text-sm text-brass" onClick={() => useGame.getState().patch({ screen: "menu" })}>
+                Назад
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-muted">Кии и сукно. Покупка списывает клубные очки, сразу надевает.</p>
+            <h3 className="mt-4 text-xs tracking-[0.18em] text-brass uppercase">Кии</h3>
+            <ul className="mt-2 flex flex-col gap-2">
+              {CUES.map((item) => (
+                <ShopRow
+                  key={item.id}
+                  title={item.name}
+                  note={item.note}
+                  owned={ownedCues.includes(item.id)}
+                  equipped={cue === item.id}
+                  price={item.price}
+                  onBuy={() => {
+                    const ok = useGame.getState().buyCue(item.id as CueId);
+                    setNote(ok ? `${item.name} на стойке` : "Не хватает очков");
+                  }}
+                />
+              ))}
+            </ul>
+            <h3 className="mt-4 text-xs tracking-[0.18em] text-brass uppercase">Сукно</h3>
+            <ul className="mt-2 flex flex-col gap-2">
+              {FELTS.map((item) => (
+                <ShopRow
+                  key={item.id}
+                  title={item.name}
+                  note="Цвет стола"
+                  swatch={item.color}
+                  owned={ownedFelts.includes(item.id)}
+                  equipped={felt === item.id}
+                  price={item.price}
+                  onBuy={() => {
+                    const ok = useGame.getState().buyFelt(item.id as FeltId);
+                    setNote(ok ? `${item.name} натянуто` : "Не хватает очков");
+                  }}
+                />
+              ))}
+            </ul>
+            {note ? <p className="mt-3 text-sm text-brass">{note}</p> : null}
+          </div>
+        </div>
+      )}
+
+      {screen === "howto" && (
+        <div className="pointer-events-auto mt-auto px-4 pb-6 sm:px-6">
+          <div className="rise mx-auto w-full max-w-md rounded-2xl border border-brass-dim bg-ink/92 p-5 backdrop-blur-md">
+            <h2 className="font-display text-3xl text-ivory">Как играют</h2>
+            <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-ivory">
+              <li>Сверху — стол как в пуле: кий смотрит вверх экрана. «От кия» — взгляд вдоль кия.</li>
+              <li>Касание и протяжка по сукну только крутят прицел. Короткое касание целится в точку.</li>
+              <li>Сила отдельно: полоска справа. Потяните вниз и отпустите — кий замахивается и бьёт.</li>
+              <li>Стрелки и кнопки уточняют прицел, пробел заряжает удар.</li>
+              <li>Свой шар в лузе — бьёте ещё. Чужой шар первым или биток в лузе — фол и биток сопернику.</li>
+              <li>Девятка: бейте младший шар на столе. Девятый в лузу заканчивает партию.</li>
+              <li>Стол дня — одни и те же шесть шаров. В тренировке «Назад» отменяет удар.</li>
+              <li>Заказ лузы: коснитесь лузы до удара. Шар в другую не считается.</li>
+              <li>Кий из лавки меняет мазь и винт. Подсказка стоит 20 очков.</li>
+              <li>Восьмёрка последней, без фола. Раньше времени — стол проигран.</li>
+              <li>Кружок «винт» сдвигает точку удара: бок и оттяжку.</li>
+            </ul>
+            <button
+              className="mt-4 h-11 w-full rounded-xl bg-brass font-semibold text-ink"
+              onClick={() => useGame.getState().patch({ screen: "menu" })}
+            >
+              К столу
+            </button>
+          </div>
+        </div>
+      )}
+
+      {screen === "table" && (
+        <>
+          {foul ? (
+            <div className="foul-banner pointer-events-none absolute left-4 right-4 top-28 z-20 rounded-2xl border border-brass bg-ink/92 px-4 py-3 text-center font-display text-2xl text-brass">
+              {foul}
+            </div>
+          ) : null}
+          <div className="pointer-events-none px-4 pt-2 sm:px-6">
+            <p className="font-display text-2xl text-ivory">{hud}</p>
+            <p className="max-w-sm text-sm text-muted">{sub}</p>
+            <p className="mt-1 text-xs tracking-wide text-brass uppercase">
+              {mode === "nine"
+                ? "Бейте младший шар"
+                : mode === "daily"
+                  ? "Шесть шаров"
+                  : mode === "hotseat"
+                    ? yourGroup === "solids"
+                      ? "Сплошные"
+                      : yourGroup === "stripes"
+                        ? "Полосатые"
+                        : "Стол открыт"
+                    : yourGroup === "solids"
+                      ? "Ваши — сплошные"
+                      : yourGroup === "stripes"
+                        ? "Ваши — полосатые"
+                        : "Стол открыт"}
+            </p>
+            <div className="pointer-events-auto mt-2 inline-flex rounded-full border border-brass-dim bg-ink/80 p-0.5">
+              <button
+                className={
+                  "h-11 rounded-full px-3 text-sm " + (camera === "over" ? "bg-brass font-semibold text-ink" : "text-ivory")
+                }
+                onClick={() => useGame.getState().setCamera("over")}
+              >
+                Сверху
+              </button>
+              <button
+                className={
+                  "h-11 rounded-full px-3 text-sm " + (camera === "eye" ? "bg-brass font-semibold text-ink" : "text-ivory")
+                }
+                onClick={() => useGame.getState().setCamera("eye")}
+              >
+                От кия
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 flex justify-between gap-2 px-3 pr-20 sm:px-6">
+            <div className="flex flex-wrap gap-0.5">
+              {SOLIDS.map((n) => (
+                <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
+              ))}
+            </div>
+            <div className="flex flex-wrap justify-end gap-0.5">
+              {STRIPES.map((n) => (
+                <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
+              ))}
+            </div>
+          </div>
+          <PowerPull disabled={phase !== "aim"} />
+          <div className="pointer-events-auto mt-auto flex items-end gap-2 px-4 pb-4 sm:px-6">
+            <div className="flex shrink-0 gap-2">
+              <HoldNudge dir={-1} label="Прицел левее" />
+              <HoldNudge dir={1} label="Прицел правее" />
+            </div>
+            <div className="flex h-12 min-w-0 flex-1 gap-2 overflow-x-auto">
+              {(mode === "practice" || mode === "daily") && (
+                <button
+                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                  onClick={() => tableApi.current?.undo()}
+                >
+                  Назад
+                </button>
+              )}
+              <button
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                onClick={() => tableApi.current?.replay()}
+              >
+                Повтор
+              </button>
+              <button
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                onClick={() => tableApi.current?.hint()}
+              >
+                20 очков
+              </button>
+              {(mode === "practice" || mode === "daily" || mode === "nine") && (
+                <button
+                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                  onClick={() => tableApi.current?.rerack()}
+                >
+                  Снова
+                </button>
+              )}
+              <button
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                onClick={() => tableApi.current?.backToMenu()}
+              >
+                Меню
+              </button>
+            </div>
+            <div className="shrink-0">
+              <SpinPad
+                x={spin.x}
+                y={spin.y}
+                disabled={phase !== "aim"}
+                onChange={(x, y) => {
+                  setSpin({ x, y });
+                  tableApi.current?.setSpin(x, y);
+                }}
+              />
+            </div>
+          </div>
+          {phase === "pass" && (
+            <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-6">
+              <button className="w-full max-w-sm rounded-2xl bg-brass px-6 py-8 text-ink" onClick={() => tableApi.current?.ready()}>
+                <span className="block font-display text-3xl">{hud}</span>
+                <span className="mt-2 block text-sm">Нажмите, когда телефон у соперника</span>
+              </button>
+            </div>
+          )}
+          {result && (
+            <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-4">
+              <div className="rise w-full max-w-sm rounded-2xl border border-brass bg-ink p-5">
+                <p className="font-display text-4xl text-brass">{result.title}</p>
+                <p className="mt-2 text-sm text-ivory">{result.detail}</p>
+                <p className="mt-2 text-sm text-muted">
+                  {result.delta > 0 ? `+${result.delta} очков` : result.delta < 0 ? `${result.delta} очков` : "Без игрового взноса"}
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    className="h-12 rounded-xl bg-brass font-semibold text-ink"
+                    onClick={() => {
+                      if (mode === "nine") tableApi.current?.startNine();
+                      else if (mode === "daily") tableApi.current?.startDaily();
+                      else if (mode === "hotseat") tableApi.current?.startHotseat();
+                      else if (mode === "practice") tableApi.current?.startPractice();
+                      else tableApi.current?.startEight();
+                    }}
+                  >
+                    Ещё стол
+                  </button>
+                  <button
+                    className="h-12 rounded-xl border border-brass text-ivory"
+                    onClick={() => tableApi.current?.backToMenu()}
+                  >
+                    В клуб
+                  </button>
+                </div>
+                {!result.win && stakeOn && !comebackUsed ? (
+                  <button
+                    className="mt-2 h-12 w-full rounded-xl border border-brass text-sm text-ivory"
+                    onClick={() => tableApi.current?.comeback()}
+                  >
+                    Отыграться — вернуть очки
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function PowerPull({ disabled }: { disabled: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const startY = useRef(0);
+  const pulling = useRef(false);
+
+  function pullTo(clientY: number) {
+    const h = ref.current?.getBoundingClientRect().height ?? 220;
+    const next = Math.max(0, Math.min(1, (clientY - startY.current) / (h * 0.82)));
+    tableApi.current?.setPower(next);
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={
+        "pointer-events-auto absolute top-36 right-2 bottom-28 flex w-16 touch-none flex-col items-center select-none " +
+        (disabled ? "opacity-40" : "")
+      }
+      onPointerDown={(e) => {
+        if (disabled) return;
+        pulling.current = true;
+        startY.current = e.clientY;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        tableApi.current?.setPower(0);
+      }}
+      onPointerMove={(e) => {
+        if (!pulling.current || disabled) return;
+        pullTo(e.clientY);
+      }}
+      onPointerUp={() => {
+        if (!pulling.current) return;
+        pulling.current = false;
+        tableApi.current?.releaseShot();
+      }}
+      onPointerCancel={() => {
+        pulling.current = false;
+        tableApi.current?.setPower(0);
+      }}
+      aria-label="Сила удара"
+    >
+      <div className="relative w-full flex-1">
+        <div className="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 overflow-hidden rounded-full border border-brass-dim bg-ink/80">
+          <div id="dv-power" className="absolute inset-x-0 bottom-0 h-full origin-bottom bg-brass" />
+        </div>
+      </div>
+      <span className="mt-1 text-xs tracking-widest text-brass uppercase">Сила</span>
+    </div>
+  );
+}
+
+function HoldNudge({ dir, label }: { dir: number; label: string }) {
+  const timer = useRef(0);
+  function stop() {
+    window.clearInterval(timer.current);
+    timer.current = 0;
+  }
+  return (
+    <button
+      className="h-12 min-w-12 rounded-xl border border-brass bg-ink/80 text-lg text-ivory"
+      aria-label={label}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        tableApi.current?.nudge(dir);
+        stop();
+        timer.current = window.setInterval(() => tableApi.current?.nudge(dir), 70);
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+    >
+      {dir < 0 ? "←" : "→"}
+    </button>
+  );
+}
+
+function ShopRow({
+  title,
+  note,
+  price,
+  owned,
+  equipped,
+  swatch,
+  onBuy,
+}: {
+  title: string;
+  note: string;
+  price: number;
+  owned: boolean;
+  equipped: boolean;
+  swatch?: string;
+  onBuy: () => void;
+}) {
+  return (
+    <li className="flex items-center gap-3 rounded-xl border border-brass-dim px-3 py-2">
+      {swatch ? <span className="size-8 shrink-0 rounded-full border border-brass-dim" style={{ background: swatch }} /> : null}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-ivory">{title}</p>
+        <p className="text-xs text-muted">{note}</p>
+      </div>
+      <button className="h-10 shrink-0 rounded-lg bg-brass px-3 text-sm font-semibold text-ink" onClick={onBuy}>
+        {equipped ? "На столе" : owned ? "Надеть" : `${price} очков`}
+      </button>
+    </li>
+  );
+}
+
+function SpinPad({
+  x,
+  y,
+  disabled,
+  onChange,
+}: {
+  x: number;
+  y: number;
+  disabled: boolean;
+  onChange: (x: number, y: number) => void;
+}) {
+  function setFrom(el: HTMLDivElement, clientX: number, clientY: number) {
+    const r = el.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, -(((clientY - r.top) / r.height) * 2 - 1)));
+    onChange(nx, ny);
+  }
+  return (
+    <div
+      className="relative size-20 rounded-full border border-brass bg-ivory/90"
+      onPointerDown={(e) => {
+        if (disabled) return;
+        (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+        setFrom(e.currentTarget, e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (disabled || e.buttons === 0) return;
+        setFrom(e.currentTarget, e.clientX, e.clientY);
+      }}
+      aria-label="Винт и оттяжка"
+    >
+      <span className="absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass-dim" />
+      <span
+        className="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink"
+        style={{ left: `${50 + x * 36}%`, top: `${50 - y * 36}%` }}
+      />
+    </div>
+  );
+}

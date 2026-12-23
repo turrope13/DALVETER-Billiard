@@ -1,0 +1,176 @@
+[
+  {
+    "role": 1,
+    "name": "Chief Architect",
+    "assigned_agent": "billiard_ci62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "Standalone source/build delivered; candidate integrated"
+  },
+  {
+    "role": 2,
+    "name": "Physics Mechanics Engineer",
+    "assigned_agent": "billiard_physics62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "Reproduced momentum defect; proposed fix, root retested"
+  },
+  {
+    "role": 3,
+    "name": "Spin Physics Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 4,
+    "name": "Cushion & Pocket Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 5,
+    "name": "Rules Engineer",
+    "assigned_agent": "billiard_rules62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "Reproduced 4 spotting defects; proposed tests/fix; rule matrix"
+  },
+  {
+    "role": 6,
+    "name": "AI Opponent Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 7,
+    "name": "Shot Prediction Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 8,
+    "name": "3D Rendering Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 9,
+    "name": "Material & Asset Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 10,
+    "name": "UI/UX Designer",
+    "assigned_agent": "billiard_design62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "UI/input/replay audit, browser tests planned"
+  },
+  {
+    "role": 11,
+    "name": "Mobile Input Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 12,
+    "name": "Audio & Haptics Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 13,
+    "name": "Game Modes Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 14,
+    "name": "Career & Progression Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 15,
+    "name": "Game Balance Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 16,
+    "name": "Multiplayer Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 17,
+    "name": "Persistence Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 18,
+    "name": "Performance Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 19,
+    "name": "Android & PWA Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 20,
+    "name": "Security Engineer",
+    "assigned_agent": "billiard_security62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "Independent source allowlist and code review; currency issue corrected"
+  },
+  {
+    "role": 21,
+    "name": "QA Automation Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 22,
+    "name": "CI/CD Engineer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  },
+  {
+    "role": 23,
+    "name": "Research Engineer",
+    "assigned_agent": "billiard_context62",
+    "status": "COMPLETED_CYCLE_001",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "result": "Context Mode 2.2.24 isolated MCP verified; PWA audit"
+  },
+  {
+    "role": 24,
+    "name": "Independent Code Reviewer",
+    "assigned_agent": null,
+    "status": "QUEUED",
+    "requested_model": null
+  }
+]

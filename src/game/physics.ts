@@ -1,0 +1,432 @@
+/** 2D billiard simulation on the felt plane (x, z). Y is visual only. */
+
+export const BALL_R = 0.028575;
+export const TABLE_L = 2.24;
+export const TABLE_W = 1.12;
+/** Kitchen is x <= HEAD_STRING (head rail is -X). */
+export const HEAD_STRING = -TABLE_L / 4;
+export const FOOT_X = TABLE_L / 4;
+
+const MIN_SPEED = 0.016;
+const BALL_E = 0.93;
+/** Below this normal speed a cushion absorbs instead of springing the ball back. */
+const CUSHION_DEAD = 0.11;
+
+export type Ball = {
+  id: number;
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  /** Side english −1..1, cue only. */
+  spin: number;
+  /** Follow / draw −1..1, cue only. */
+  follow: number;
+  potted: boolean;
+};
+
+export type ShotTrack = {
+  firstHit: number | null;
+  railAfter: boolean;
+  potted: number[];
+  cuePotted: boolean;
+  /** Peak impact speed, for juice. */
+  hit: number;
+  cushion: number;
+};
+
+export function makeTrack(): ShotTrack {
+  return { firstHit: null, railAfter: false, potted: [], cuePotted: false, hit: 0, cushion: 0 };
+}
+
+export function createBall(id: number, x: number, z: number): Ball {
+  return { id, x, z, vx: 0, vz: 0, spin: 0, follow: 0, potted: false };
+}
+
+export function rackBalls(): Ball[] {
+  const balls: Ball[] = [];
+  balls.push(createBall(0, HEAD_STRING, 0));
+
+  const slots: number[] = new Array(15).fill(0);
+  slots[4] = 8;
+  slots[10] = 1;
+  slots[14] = 9;
+  const rest = [2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15];
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = rest[i]!;
+    rest[i] = rest[j]!;
+    rest[j] = t;
+  }
+  let r = 0;
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i] === 0) slots[i] = rest[r++]!;
+  }
+
+  const gap = BALL_R * 2 + 0.00035;
+  const rowGap = gap * Math.sin(Math.PI / 3);
+  let k = 0;
+  for (let row = 0; row < 5; row++) {
+    for (let i = 0; i <= row; i++) {
+      const x = FOOT_X + row * rowGap;
+      const z = (i - row / 2) * gap;
+      balls.push(createBall(slots[k]!, x, z));
+      k++;
+    }
+  }
+  return balls;
+}
+
+export function solidsLeft(balls: Ball[]): number {
+  return balls.filter((b) => !b.potted && b.id >= 1 && b.id <= 7).length;
+}
+export function stripesLeft(balls: Ball[]): number {
+  return balls.filter((b) => !b.potted && b.id >= 9).length;
+}
+
+function pot(b: Ball, shot: ShotTrack) {
+  if (b.potted) return;
+  b.potted = true;
+  b.vx = 0;
+  b.vz = 0;
+  b.spin = 0;
+  shot.potted.push(b.id);
+  if (b.id === 0) shot.cuePotted = true;
+}
+
+/** True when the ball has fallen into a jaw. Rail balls must not be captured. */
+function tryPocket(b: Ball, shot: ShotTrack): boolean {
+  const ax = Math.abs(b.x);
+  const az = Math.abs(b.z);
+  const xRail = TABLE_L / 2 - BALL_R;
+  const zRail = TABLE_W / 2 - BALL_R;
+
+  const inCorner =
+    ax > TABLE_L / 2 - 0.1 &&
+    az > TABLE_W / 2 - 0.1 &&
+    (ax > xRail - 0.004 || az > zRail - 0.004);
+  if (inCorner) {
+    const cx = Math.sign(b.x) * (TABLE_L / 2 - 0.018);
+    const cz = Math.sign(b.z) * (TABLE_W / 2 - 0.018);
+    const dx = b.x - cx;
+    const dz = b.z - cz;
+    if (dx * dx + dz * dz < 0.066 * 0.066) {
+      pot(b, shot);
+      return true;
+    }
+  }
+
+  const inSide = ax < 0.064 && az > TABLE_W / 2 - BALL_R * 0.28;
+  if (inSide) {
+    pot(b, shot);
+    return true;
+  }
+  return false;
+}
+
+function inJaw(x: number, z: number): boolean {
+  const ax = Math.abs(x);
+  const az = Math.abs(z);
+  if (ax > TABLE_L / 2 - 0.1 && az > TABLE_W / 2 - 0.1) return true;
+  if (ax < 0.078 && az > TABLE_W / 2 - BALL_R - 0.004) return true;
+  return false;
+}
+
+function bounceCushion(b: Ball, shot: ShotTrack, axis: "x" | "z") {
+  const normalSign = axis === "x" ? Math.sign(b.vx || 1) : Math.sign(b.vz || 1);
+  const vn = axis === "x" ? Math.abs(b.vx) : Math.abs(b.vz);
+  let vt = axis === "x" ? b.vz : b.vx;
+  const incoming = Math.hypot(vn, vt);
+  const follow = b.id === 0 ? b.follow : 0;
+
+  let vnOut = 0;
+  let vtOut = vt;
+  if (vn >= CUSHION_DEAD) {
+    const pace = Math.min(1, vn / 3.2);
+    let e = Math.min(0.78, 0.58 + 0.16 * pace);
+    e = Math.min(0.9, Math.max(0.45, e * (1 + follow * 0.12)));
+    vnOut = vn * e;
+    vtOut = vt * e;
+    if (b.id === 0 && b.spin) {
+      const kick = b.spin * vnOut * 0.4;
+      vtOut += axis === "x" ? kick : -kick;
+    }
+    if (follow) vtOut *= Math.max(0.5, 1 + follow * 0.14);
+    const out = Math.hypot(vnOut, vtOut);
+    const limit = incoming * 1.06;
+    if (out > limit && out > 1e-8) {
+      const scale = limit / out;
+      vnOut *= scale;
+      vtOut *= scale;
+    }
+    b.spin *= 0.4;
+    b.follow *= 0.55;
+  } else {
+    vtOut = vt * 0.985;
+  }
+
+  if (axis === "x") {
+    b.vx = -normalSign * vnOut;
+    b.vz = vtOut;
+  } else {
+    b.vz = -normalSign * vnOut;
+    b.vx = vtOut;
+  }
+  shot.cushion = Math.max(shot.cushion, incoming);
+  if (shot.firstHit !== null) shot.railAfter = true;
+  if (shot.firstHit === null && b.id !== 0) shot.railAfter = true;
+}
+
+function resolveBounds(b: Ball, shot: ShotTrack) {
+  if (b.potted) return;
+  if (tryPocket(b, shot)) return;
+  if (inJaw(b.x, b.z)) {
+    const limit = 0.12;
+    if (Math.abs(b.x) > TABLE_L / 2 + limit || Math.abs(b.z) > TABLE_W / 2 + limit) {
+      pot(b, shot);
+    }
+    return;
+  }
+  const xLim = TABLE_L / 2 - BALL_R;
+  const zLim = TABLE_W / 2 - BALL_R;
+  if (b.x > xLim) {
+    b.x = xLim;
+    if (b.vx > 0) bounceCushion(b, shot, "x");
+  } else if (b.x < -xLim) {
+    b.x = -xLim;
+    if (b.vx < 0) bounceCushion(b, shot, "x");
+  }
+  if (b.potted) return;
+  if (b.z > zLim) {
+    b.z = zLim;
+    if (b.vz > 0) bounceCushion(b, shot, "z");
+  } else if (b.z < -zLim) {
+    b.z = -zLim;
+    if (b.vz < 0) bounceCushion(b, shot, "z");
+  }
+}
+
+function collide(a: Ball, b: Ball, shot: ShotTrack) {
+  if (a.potted || b.potted) return;
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const d2 = dx * dx + dz * dz;
+  const min = BALL_R * 2;
+  if (d2 >= min * min || d2 < 1e-12) return;
+  const d = Math.sqrt(d2);
+  const nx = dx / d;
+  const nz = dz / d;
+  const overlap = min - d;
+  a.x -= nx * overlap * 0.5;
+  a.z -= nz * overlap * 0.5;
+  b.x += nx * overlap * 0.5;
+  b.z += nz * overlap * 0.5;
+
+  const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
+  if (rel <= 0.0001) return;
+
+  const spA = Math.hypot(a.vx, a.vz);
+  const spB = Math.hypot(b.vx, b.vz);
+  const soft = rel < 0.08 || (spA < 0.12 && spB < 0.12);
+  const e = soft ? 0 : BALL_E;
+  const j = (rel * (1 + e)) / 2;
+  a.vx -= j * nx;
+  a.vz -= j * nz;
+  b.vx += j * nx;
+  b.vz += j * nz;
+  shot.hit = Math.max(shot.hit, rel);
+
+  const tx = -nz;
+  const tz = nx;
+  const relT = (a.vx - b.vx) * tx + (a.vz - b.vz) * tz;
+  const mu = soft ? 0.02 : 0.07;
+  const jt = Math.max(-mu * j, Math.min(mu * j, relT / 2));
+  a.vx -= jt * tx;
+  a.vz -= jt * tz;
+  b.vx += jt * tx;
+  b.vz += jt * tz;
+
+  const cue = a.id === 0 ? a : b.id === 0 ? b : null;
+  const other = a.id === 0 ? b : b.id === 0 ? a : null;
+  if (cue && other && shot.firstHit === null) {
+    shot.firstHit = other.id;
+    const sp = Math.hypot(cue.vx, cue.vz);
+    // Cue-relative tangent: equal-mass lateral impulse and recoil.
+    const throwSpeed = cue.spin * 0.16 * sp * (cue === a ? 1 : -1);
+    other.vx += tx * throwSpeed;
+    other.vz += tz * throwSpeed;
+    if (cue.follow) {
+      const dirx = cue.vx === 0 && cue.vz === 0 ? nx : cue.vx;
+      const dirz = cue.vx === 0 && cue.vz === 0 ? nz : cue.vz;
+      const dl = Math.hypot(dirx, dirz) || 1;
+      cue.vx += (dirx / dl) * cue.follow * 0.42;
+      cue.vz += (dirz / dl) * cue.follow * 0.42;
+      cue.follow *= 0.2;
+    }
+    cue.vx -= tx * throwSpeed;
+    cue.vz -= tz * throwSpeed;
+  }
+}
+
+/** Advance one fixed step. Returns true when the table has fallen asleep. */
+export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
+  let energy = 0;
+  for (const b of balls) {
+    if (b.potted) continue;
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+    const sp = Math.hypot(b.vx, b.vz);
+    energy += sp;
+    if (sp > 0) {
+      const followCut = b.id === 0 ? b.follow * 0.45 : 0;
+      const a = (0.82 + 0.18 * sp) * (1 - followCut);
+      const ns = Math.max(0, sp - a * dt);
+      const k = sp > 1e-8 ? ns / sp : 0;
+      b.vx *= k;
+      b.vz *= k;
+      if (ns < MIN_SPEED) {
+        b.vx = 0;
+        b.vz = 0;
+      }
+    }
+  }
+  for (let iter = 0; iter < 4; iter++) {
+    for (let i = 0; i < balls.length; i++) {
+      for (let j = i + 1; j < balls.length; j++) {
+        collide(balls[i]!, balls[j]!, shot);
+      }
+    }
+  }
+  for (const b of balls) resolveBounds(b, shot);
+  let awake = false;
+  for (const b of balls) {
+    if (b.potted) continue;
+    const sp = Math.hypot(b.vx, b.vz);
+    if (sp < 0.028) {
+      b.vx = 0;
+      b.vz = 0;
+    } else awake = true;
+  }
+  return !awake;
+}
+
+export function strike(cue: Ball, angle: number, power: number, spin: number, follow: number) {
+  const speed = 0.48 + Math.max(0, Math.min(1, power)) * 5.1;
+  cue.vx = Math.cos(angle) * speed;
+  cue.vz = Math.sin(angle) * speed;
+  cue.spin = Math.max(-1, Math.min(1, spin));
+  cue.follow = Math.max(-1, Math.min(1, follow));
+  cue.potted = false;
+}
+
+function canPlaceIgnoring(balls: Ball[], x: number, z: number, kitchenOnly: boolean, ignoreId: number): boolean {
+  if (kitchenOnly && x > HEAD_STRING) return false;
+  const inset = BALL_R + 0.006;
+  if (Math.abs(x) > TABLE_L / 2 - inset) return false;
+  if (Math.abs(z) > TABLE_W / 2 - inset) return false;
+  if (inJaw(x, z)) return false;
+  for (const b of balls) {
+    if (b.potted || b.id === ignoreId) continue;
+    const dx = b.x - x;
+    const dz = b.z - z;
+    if (dx * dx + dz * dz < (BALL_R * 2 + 0.002) ** 2) return false;
+  }
+  return true;
+}
+
+export function canPlace(balls: Ball[], x: number, z: number, kitchenOnly: boolean): boolean {
+  return canPlaceIgnoring(balls, x, z, kitchenOnly, 0);
+}
+
+/** Preserve the usual spotting preference while validating every position against live balls. */
+export function spotObjectBall(balls: Ball[], id: number, tries: number, gap: number): void {
+  const ball = balls.find((b) => b.id === id);
+  if (!ball) return;
+  const at = (x: number, z: number) => {
+    if (!canPlaceIgnoring(balls, x, z, false, id)) return false;
+    ball.x = x;
+    ball.z = z;
+    ball.potted = false;
+    ball.vx = 0;
+    ball.vz = 0;
+    ball.spin = 0;
+    ball.follow = 0;
+    return true;
+  };
+  for (let i = 0; i < tries; i++) if (at(FOOT_X - i * gap, 0)) return;
+  if (at(FOOT_X, 0.12)) return;
+  const spacing = BALL_R * 2.2;
+  for (let z = -TABLE_W / 2 + spacing; z < TABLE_W / 2; z += spacing) {
+    for (let x = -TABLE_L / 2 + spacing; x < TABLE_L / 2; x += spacing) {
+      if (at(x, z)) return;
+    }
+  }
+  throw new Error(`No valid spot for ball ${id}`);
+}
+
+export function spotEight(balls: Ball[]) {
+  spotObjectBall(balls, 8, 12, BALL_R * 2.1);
+}
+
+export type AimPoint = { x: number; z: number };
+export type AimHit =
+  | { kind: "ball"; x: number; z: number; id: number; t: number }
+  | { kind: "rail"; x: number; z: number; nx: number; nz: number; t: number }
+  | { kind: "none" };
+
+/** Ray from a ball center. Object balls are treated as radius 2R. */
+export function aimCast(balls: Ball[], ox: number, oz: number, angle: number, ignore: number): AimHit {
+  const dx = Math.cos(angle);
+  const dz = Math.sin(angle);
+  let best: AimHit = { kind: "none" };
+  let bestT = 3.2;
+  const rr = (BALL_R * 2) ** 2;
+  for (const b of balls) {
+    if (b.potted || b.id === ignore) continue;
+    const fx = b.x - ox;
+    const fz = b.z - oz;
+    const bq = fx * dx + fz * dz;
+    const c = fx * fx + fz * fz - rr;
+    const disc = bq * bq - c;
+    if (disc < 0 || bq < 0) continue;
+    const t = bq - Math.sqrt(disc);
+    if (t > 0.001 && t < bestT) {
+      bestT = t;
+      best = { kind: "ball", x: ox + dx * t, z: oz + dz * t, id: b.id, t };
+    }
+  }
+
+  const xL = -TABLE_L / 2 + BALL_R;
+  const xR = TABLE_L / 2 - BALL_R;
+  const zB = -TABLE_W / 2 + BALL_R;
+  const zT = TABLE_W / 2 - BALL_R;
+  const walls: { t: number; x: number; z: number; nx: number; nz: number }[] = [];
+  if (dx > 1e-6) {
+    const t = (xR - ox) / dx;
+    const z = oz + dz * t;
+    if (t > 0 && Math.abs(z) <= zT) walls.push({ t, x: xR, z, nx: -1, nz: 0 });
+  } else if (dx < -1e-6) {
+    const t = (xL - ox) / dx;
+    const z = oz + dz * t;
+    if (t > 0 && Math.abs(z) <= zT) walls.push({ t, x: xL, z, nx: 1, nz: 0 });
+  }
+  if (dz > 1e-6) {
+    const t = (zT - oz) / dz;
+    const x = ox + dx * t;
+    if (t > 0 && Math.abs(x) <= xR) walls.push({ t, x, z: zT, nx: 0, nz: -1 });
+  } else if (dz < -1e-6) {
+    const t = (zB - oz) / dz;
+    const x = ox + dx * t;
+    if (t > 0 && Math.abs(x) <= xR) walls.push({ t, x, z: zB, nx: 0, nz: 1 });
+  }
+  walls.sort((a, b) => a.t - b.t);
+  const wall = walls[0];
+  if (wall && wall.t < bestT) {
+    return { kind: "rail", x: wall.x, z: wall.z, nx: wall.nx, nz: wall.nz, t: wall.t };
+  }
+  return best;
+}
+
+export function moving(balls: Ball[]): boolean {
+  return balls.some((b) => !b.potted && (Math.abs(b.vx) > 0 || Math.abs(b.vz) > 0));
+}

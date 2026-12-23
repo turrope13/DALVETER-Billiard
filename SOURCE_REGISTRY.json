@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Context Mode",
+    "url": "https://github.com/mksglu/context-mode/releases/tag/v2.2.24",
+    "version": "2.2.24",
+    "license": "Elastic-2.0",
+    "status": "isolated local MCP verified; not embedded"
+  },
+  {
+    "name": "WPA rules 2026-10-21",
+    "url": "https://wpapool.com/wp-content/uploads/2026/10/WPA-Rules-2026-10-21-211.pdf",
+    "license": "reference only",
+    "status": "rules test matrix; no verbatim content import"
+  },
+  {
+    "name": "Pooltool",
+    "url": "https://github.com/ekiefl/pooltool/tree/3ebf456dc4fc6b3da064d75bca3e0718099ab07f",
+    "version": "v0.4.4",
+    "license": "Apache-2.0",
+    "status": "research only"
+  },
+  {
+    "name": "technical proof TP4.1",
+    "url": "https://drdavepoolinfo.com/technical_proofs/TP_4-1.pdf",
+    "license": "reference only, noncommercial notice",
+    "status": "independent analytical fixture; PDF not redistributed"
+  }
+]

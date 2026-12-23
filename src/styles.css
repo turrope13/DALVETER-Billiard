@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101412;
+  --color-ink-2: #1a1914;
+  --color-felt: #0c6a45;
+  --color-brass: #d4b36a;
+  --color-brass-dim: #8d7340;
+  --color-ivory: #f3e6c8;
+  --color-walnut: #3a2416;
+  --color-muted: #b7c0b4;
+  --color-danger: #c45a4a;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --radius: 1rem;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding:
+      env(safe-area-inset-top, 0px)
+      env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
+    font-family: var(--font-sans);
+  }
+  /* Safe-area padding stays inside 100dvh so the felt is inset, not clipped. */
+  body > main {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    max-width: 100%;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  button,
+  input:not([type="range"]) {
+    min-height: 44px;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise-in 420ms ease-out both;
+}
+
+#dv-power {
+  transform: scaleY(0);
+}
+
+.foul-banner {
+  pointer-events: none;
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translate(-50%, -50%);
+  padding: 0.85rem 1.25rem;
+  border: 1px solid var(--color-brass);
+  border-radius: var(--radius);
+  background: var(--color-ink);
+  color: var(--color-brass);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.foul-banner p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}

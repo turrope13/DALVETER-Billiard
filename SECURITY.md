@@ -1,0 +1,3 @@
+# Security before public import
+
+Only original game core, four game UI components, CSS, independently created SPA shell and official npm lock entries. Do not import .grok (90 files), generated platform metadata or logs, server/auth/DB/P2P and external assets without separate clearance. Previous default plugin injected externally mutable Grok script; standalone excludes this integration and external fonts. Local scan is not full supply-chain or runtime zero-egress certification. CI read-only contents, pinned Actions, no persisted checkout credentials, standard runner, limited runtime. Only virtual game points; no real money or payouts.
