@@ -42,3 +42,11 @@
 - Extreme logical viewport constrained guidance, sticky Menu, no new input through modal, no false claim of pausing existing shot/AI; resize recovers same match.
 - Explicit cancellation of held nudge, spin and power pointer captures, native dialog focus recovery after stale pointer, prior RED independently exercised.
 - Context, storage-concurrency, analytic free-ball and quality research remain separate development labs, not runtime changes.
+
+## CYCLE 008 candidate
+- Original cloth, lighting, pockets, shaft and aiming guide adjusted for greater visible separation. All four existing felt colors independently sampled in exact Chromium.
+- Correct solid/stripe color pairing for all seven numbered colors; larger number markings and unit rack-decal orientation. Ball dimensions, rules, engine and profile unchanged; test harness now uses actual Three quaternion API for visual rack reset.
+- New zero-win/zero-loss profile sees training first with an explicit no-entry-fee explanation. Existing profiles with completed matches retain competitive-first menu.
+- Local cycle 008 411/411 automated, compile/build pass, 28/28 deterministic callback matches and 656 real physics shots. Exact browser regression runs separately. No claimed physical performance, Android acceptance or production release.
+
+Independent exact C8 browser core18, font7, profile21+8, active graphics5, called pocket11, native PWA upgrade8 =78 checkpoints PASS, 0 unexpected errors or observed external requests. Additional worker/short-modal GL probes not counted until receipt.

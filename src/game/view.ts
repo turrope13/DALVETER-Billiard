@@ -6,6 +6,7 @@ import { chooseShot, type PlannedShot } from "./ai";
 import { prepareRivalShot } from "./rival-prepare";
 import { createBrowserSafetyClient } from "./ai-safety-client";
 import { createAudio } from "./audio";
+import { ballTint, RACK_MARK_QUATERNION } from "./ball-appearance";
 import { EYE_BACK, EYE_FOV, EYE_HEIGHT, eyeShift, overviewFrame, type Rect } from "./camera-frame";
 import { calledOk, pocketAt } from "./callshot";
 import { applyCue as playCue } from "./cue-stats";
@@ -44,16 +45,6 @@ import {
 import { judge, type Group } from "./rules";
 import { FELTS, STAKE, tableApi, useGame, type CueId, type FeltId, type TableApi, type TableMode } from "./store";
 
-const COLORS: Record<number, string> = {
-  1: "#e2b423",
-  2: "#2c62d6",
-  3: "#d04545",
-  4: "#7044b8",
-  5: "#e37a2e",
-  6: "#1f8f4c",
-  7: "#8a3a32",
-  8: "#141414",
-};
 
 const CUE_LOOK: Record<CueId, { shaft: string; butt: string; wrap: string }> = {
   ash: { shaft: "#e7d3a4", butt: "#6a3d22", wrap: "#2a2118" },
@@ -76,7 +67,7 @@ export function startTable(
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x12110f, 1);
@@ -84,6 +75,8 @@ export function startTable(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#12110f");
   scene.fog = new THREE.Fog("#12110f", 5.2, 10);
+  // RoomEnvironment is intentionally bright; scene-wide IBL controls inherited materials.
+  scene.environmentIntensity = 0.22;
 
   function makeEnvironment() {
     const generator = new THREE.PMREMGenerator(renderer);
@@ -103,9 +96,9 @@ export function startTable(
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   camera.position.set(0.2, 1.7, 2.15);
 
-  const hemi = new THREE.HemisphereLight(0xd7e2dc, 0x2a1c12, 0.55);
+  const hemi = new THREE.HemisphereLight(0xd7e2dc, 0x2a1c12, 0.35);
   scene.add(hemi);
-  const spot = new THREE.SpotLight(0xfff1dc, 46, 9, 0.82, 0.55, 1.2);
+  const spot = new THREE.SpotLight(0xfff1dc, 18, 9, 0.82, 0.55, 1.2);
   spot.position.set(0.05, 2.7, 0.15);
   spot.castShadow = true;
   {
@@ -119,10 +112,10 @@ export function startTable(
   spot.shadow.camera.far = 6.5;
   scene.add(spot);
   scene.add(spot.target);
-  const fill = new THREE.PointLight(0xffc99a, 6, 8, 2);
+  const fill = new THREE.PointLight(0xffc99a, 2.4, 8, 2);
   fill.position.set(-1.4, 1.15, 1.1);
   scene.add(fill);
-  const rim = new THREE.PointLight(0x9eb4c4, 3.2, 7, 2);
+  const rim = new THREE.PointLight(0x9eb4c4, 1.5, 7, 2);
   rim.position.set(1.5, 0.9, -1.3);
   scene.add(rim);
 
@@ -173,7 +166,7 @@ export function startTable(
   const wood = new THREE.MeshStandardMaterial({ color: "#4a2e1c", roughness: 0.55, metalness: 0.08 });
   const woodDark = new THREE.MeshStandardMaterial({ color: "#2a1a12", roughness: 0.7, metalness: 0.05 });
   const brass = new THREE.MeshStandardMaterial({ color: "#c6a15b", roughness: 0.32, metalness: 0.72 });
-  const pocketMat = new THREE.MeshStandardMaterial({ color: "#070706", roughness: 0.9, metalness: 0.05 });
+  const pocketMat = new THREE.MeshStandardMaterial({ color: "#020202", roughness: 0.9, metalness: 0 });
 
   function addBox(w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -200,7 +193,7 @@ export function startTable(
   }
   addBox(TABLE_L + 0.36, 0.08, TABLE_W + 0.36, 0, -0.07, 0, woodDark);
 
-  const mark = new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0.42 });
+  const mark = new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0.65, toneMapped: false });
   const kitchen = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0012, TABLE_W - 0.05), mark);
   kitchen.position.set(HEAD_STRING, 0.001, 0);
   scene.add(kitchen);
@@ -292,7 +285,7 @@ export function startTable(
     c.height = 256;
     const g = c.getContext("2d")!;
     const stripe = n > 8;
-    const color = n === 9 ? "#e2b423" : (COLORS[n === 8 ? 8 : ((n - 1) % 7) + 1] ?? "#ccc");
+    const color = ballTint(n);
     if (n === 8) {
       g.fillStyle = "#121212";
       g.fillRect(0, 0, 512, 256);
@@ -308,13 +301,13 @@ export function startTable(
     const drawCircle = (x: number) => {
       g.fillStyle = n === 8 ? "#f4f0e6" : "#f7f4ee";
       g.beginPath();
-      g.arc(x, 128, 46, 0, Math.PI * 2);
+      g.arc(x, 128, 52, 0, Math.PI * 2);
       g.fill();
       g.lineWidth = 3;
       g.strokeStyle = "rgba(0,0,0,0.25)";
       g.stroke();
       g.fillStyle = "#161616";
-      g.font = `700 52px ${fonts.ball}`;
+      g.font = `700 60px ${fonts.ball}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillText(String(n), x, 132);
@@ -330,6 +323,7 @@ export function startTable(
 
   const ballGeo = new THREE.SphereGeometry(BALL_R, 32, 20);
   const ballMeshes: THREE.Mesh[] = [];
+  const rackMarkRotation=new THREE.Quaternion(...RACK_MARK_QUATERNION);
   const ballMats: THREE.MeshStandardMaterial[] = [];
   for (let id = 0; id < 16; id++) {
     let mat: THREE.MeshStandardMaterial;
@@ -338,20 +332,19 @@ export function startTable(
         color: "#fbfaf6",
         roughness: 0.22,
         metalness: 0.08,
-        envMapIntensity: 0.85,
       });
     } else {
       mat = new THREE.MeshStandardMaterial({
         map: paintBall(id),
         roughness: 0.28,
         metalness: 0.06,
-        envMapIntensity: 0.7,
       });
     }
     const mesh = new THREE.Mesh(ballGeo, mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.position.y = BALL_R;
+    if(id!==0)mesh.quaternion.copy(rackMarkRotation);
     scene.add(mesh);
     ballMeshes.push(mesh);
     ballMats.push(mat);
@@ -416,17 +409,18 @@ export function startTable(
     c.height = 64;
     const g = c.getContext("2d")!;
     g.fillStyle = "#f3e6c8";
-    g.font = "700 48px sans-serif";
+    g.font = `700 48px ${fonts.ball}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(String(n), 64, 34);
     const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     popTex.set(n, tex);
     return tex;
   }
   for (let i = 0; i < 4; i++) {
     const sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ transparent: true, depthWrite: false, color: 0xffffff }),
+      new THREE.SpriteMaterial({ transparent: true, depthWrite: false, color: 0xffffff, toneMapped: false }),
     );
     sprite.visible = false;
     sprite.scale.set(0.16, 0.08, 1);
@@ -440,9 +434,9 @@ export function startTable(
   const guide = new THREE.Line(
     guideGeo,
     new THREE.LineDashedMaterial({
-      color: 0xf0ddb0,
+      color: 0xffefc9,
       transparent: true,
-      opacity: 0.85,
+      opacity: 1,
       dashSize: 0.035,
       gapSize: 0.02,
       toneMapped: false,
@@ -1346,7 +1340,7 @@ export function startTable(
     safetyClient.cancel();
     const today = new Date().toISOString().slice(0, 10);
     balls = next === "nine" ? rackNine() : next === "daily" ? dailyBalls(today) : rackBalls();
-    for (const mesh of ballMeshes) mesh.quaternion.identity();
+    for(const [id,mesh] of ballMeshes.entries()) { if(id===0)mesh.quaternion.identity();else mesh.quaternion.copy(rackMarkRotation); }
     for (const ghostBall of replayGhosts) ghostBall.visible = false;
     showRack();
     dropping.clear();
@@ -1425,9 +1419,9 @@ export function startTable(
       cueThrust = 0;
       balls = rackBalls();
       dropping.clear();
-      for (const mesh of ballMeshes) {
+      for (const [id,mesh] of ballMeshes.entries()) {
         mesh.visible = true;
-        mesh.quaternion.identity();
+        if(id===0)mesh.quaternion.identity();else mesh.quaternion.copy(rackMarkRotation);
       }
       useGame.getState().patch({
         screen: "menu",

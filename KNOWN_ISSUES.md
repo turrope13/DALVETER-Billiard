@@ -42,3 +42,9 @@
 - Browser software rendering only; native phone OS font zoom, orientation controls, hardware FPS, Android APK and release are still unverified.
 - IndexedDB atomic profile head prototype is separate; no schema migration here. Legacy old SW tabs can write localStorage even when modern Web Locks held, so new design must not dual-write or auto-reimport.
 - Analytic free-ball slide/roll/spin and quality-adaptive presets are research candidates, not shipped. No speculative pool coefficients.
+
+### CYCLE 008 follow-ups
+- Early-game transient pale pocket rings observed in some C7 and C8 Chromium frames. Exact callback extraction confirms a negative frame delta can resurrect zero-life pocket highlights; an instrumented observation-only Chromium build (not untouched production bytes) at 1280×720 traced a natural first-frame dt of about −0.61 s activating all six rings without a pot; fix is a separate C9 candidate, not included here. No claim that every screenshot is steady-state.
+- Four felt contrast samples are image-pixel estimates, not formal WCAG conformance, color-deficiency or two-digit small-ball readability proof.
+- Hidden-page callbacks can progress an uncommitted AI turn; proposed combined visibility/native-context lifecycle model 8/8 in isolation, not integrated.
+- Profile V2 design: no migration in C8, 38 future acceptance cases not run. Pinned old-worker compatibility, durable transactions, explicit downgrade/rollback and no dual writes all remain gates.
