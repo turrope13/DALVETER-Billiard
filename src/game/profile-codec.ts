@@ -121,6 +121,36 @@ export function encodeProfile(profile: ProfileV1, nowMs: number): Uint8Array {
   return bytes;
 }
 
+/** JSON.parse validates grammar and decodes values. It cannot detect discarded duplicate keys.
+ * Walk the original, already-valid text before use; each object keeps its own decoded key set.
+ * Bounded by MAX_PROFILE_BYTES, nonrecursive even for malformed-schema deep JSON.
+ * Values/escapes follow JSON.parse semantics; no normalization of legitimate whitespace or keys.
+ */
+function rejectDuplicateMembers(text: string): void {
+  const scopes: (Set<string> | null)[] = []; // null is an array, not an object member scope
+  const whitespace = (c: string | undefined) => c === " " || c === "\t" || c === "\r" || c === "\n";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "{") scopes.push(new Set<string>());
+    else if (ch === "[") scopes.push(null);
+    else if (ch === "}" || ch === "]") scopes.pop();
+    else if (ch === '"') {
+      const start = i;
+      // The grammar check guarantees closing quotes and valid escapes. Skip each escaped code unit.
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === "\\") i++;
+      let after = i + 1;
+      while (whitespace(text[after])) after++;
+      // In valid JSON only a member name is followed by a colon.
+      if (text[after] === ":") {
+        const scope = scopes[scopes.length - 1];
+        const key: string = JSON.parse(text.slice(start, i + 1));
+        if (!scope || scope.has(key)) fail("json");
+        scope.add(key);
+      }
+    }
+  }
+}
+
 export type DecodedProfile = { profile: ProfileV1; source: "envelope-v1" | "legacy-v1" };
 export function decodeProfile(bytes: Uint8Array, options: { nowMs: number; allowLegacyV1?: boolean }): DecodedProfile {
   referenceTime(options.nowMs);
@@ -130,7 +160,7 @@ export function decodeProfile(bytes: Uint8Array, options: { nowMs: number; allow
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
   catch { fail("encoding"); }
   let parsed: unknown;
-  try { parsed = JSON.parse(text); }
+  try { parsed = JSON.parse(text); rejectDuplicateMembers(text); }
   catch { fail("json"); }
   const data = object(parsed);
   if (["format", "version", "profile"].some(key => Object.hasOwn(data, key))) {

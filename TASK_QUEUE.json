@@ -406,16 +406,18 @@
     "role": "3D Rendering Engineer",
     "task": "Session-only selected render tier, actual lost-context target disposal and idle runtime remount reconciliation",
     "priority": "P1",
-    "status": "LOCAL_PASS_C12_CANDIDATE",
-    "acceptance": "Native combined earlier 5/5, explicit remount RED/GREEN; exact final manifest browser remains pending"
+    "status": "EXACT_SCOPED_PASS_C12",
+    "acceptance": "Native combined earlier 5/5, explicit remount RED/GREEN; exact final manifest browser remains pending",
+    "result": "Isolated native dev remount correction and earlier all-tier native5/5; final exact full reuse/perf candidate pending."
   },
   {
     "id": "BIL-051",
     "role": "UI/UX Designer",
     "task": "Clear hint price and accessible graphics quality choices",
     "priority": "P2",
-    "status": "LOCAL_PASS_C12_CANDIDATE",
-    "acceptance": "Hint charge once, previous actual quality label clipping preserved; final native labels and 200% gate pending"
+    "status": "EXACT_SCOPED_PASS_C12",
+    "acceptance": "Hint charge once, previous actual quality label clipping preserved; final native labels and 200% gate pending",
+    "result": "Exact 10 selection labels fit (5 choices x 2 scales), full helper 6/6 and17/17, final modal/core18; wider browser gate pending."
   },
   {
     "id": "BIL-052",
@@ -430,8 +432,9 @@
     "role": "Persistence Engineer",
     "task": "Reject duplicate decoded JSON keys in shared V1 profile codec",
     "priority": "P1",
-    "status": "ISOLATED_CANDIDATE",
-    "acceptance": "Native SAF R2 and prospective independent web candidate; not included in C12"
+    "status": "LOCAL_PASS_C13_CANDIDATE",
+    "acceptance": "Native SAF R2 and prospective independent web candidate; not included in C12",
+    "result": "Independent 2000 parser cases, exact combined 530 automated, profile transfer23, context pending; no schema or persistence mutation beyond existing confirmation."
   },
   {
     "id": "BIL-054",
@@ -440,5 +443,29 @@
     "priority": "P2",
     "status": "READY",
     "acceptance": "Separate final visual proof; do not aggregate with quality label fix"
+  },
+  {
+    "id": "BIL-055",
+    "role": "AI Opponent Engineer",
+    "task": "Guard measured Sharp Nine direct wrong-first risk using exact shaped plan validation",
+    "priority": "P1",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "Independent review; exact old RNG and fallback parity; actual game-owned native proof and bounded budgets."
+  },
+  {
+    "id": "BIL-056",
+    "role": "Performance Engineer",
+    "task": "Reuse unchanged guide buffers and avoid redundant WebGL upload",
+    "priority": "P2",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "Byte-identical 4098 line cases; native measured reduction and visual/context lifecycle regression; no hardware FPS claim."
+  },
+  {
+    "id": "BIL-057",
+    "role": "Persistence Engineer",
+    "task": "Detect cross-tab writes after compare/set race and expose separate conflict exports",
+    "priority": "P1",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "No auto merge or revert; actual browser race and both copies export; does not promise atomic CAS."
   }
 ]

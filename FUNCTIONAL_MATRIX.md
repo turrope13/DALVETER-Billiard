@@ -70,3 +70,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Graphics quality between matches: initial actual native five tiers, same-canvas resize/recovery PASS; explicit developer idle remount RED then scoped GREEN. Final combined artifact exact fresh browser pending; no device FPS.
 - Hint price/keyboard: explicit 20 virtual points and trusted Enter once; exact earlier combined no stroke/duplicate charge. Compact final quality visibility pending.
 - Local exact 516/516 automatic checks, 28/28 complete deterministic callback matches and 656 real physics shots. No real money, no release.
+
+## CYCLE 013 candidate
+- Shared V1 profile import stricter duplicate decoded key validation before existing preview/confirm, 23/23 actual browser including new envelope/legacy duplicate and valid escaped/whitespace controls. No schema or auto-write changes; Android native SAF unverified.
+- 530/530 local automatic tests, TypeScript/Vite. Exact context recovery8 PASS; wider browser and CI acceptance pending.

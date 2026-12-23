@@ -213,3 +213,19 @@ test("graphics pause forbids preparing or committing a menu import, without writ
   game.getState().patch({ graphicsPaused: false });
   assert.ok(mod.prepareProfileImport(file()).ok);assert.equal(f.attempts(),0);
 });
+
+test("ambiguous V1 JSON never starts a preview, invalidates the previous valid preview, and cannot write storage", async t => {
+  const f=fixture(t), mod=await f.load();
+  const before=mod.useGame.getState(), raw=f.raw();
+  const validText=new TextDecoder().decode(file());
+  const duplicate=validText.replace('"coins": 42','"coins": 42, "\\u0063oins": 999');
+  assert.equal(JSON.parse(duplicate).profile.coins,999); // real grammar-valid last-wins baseline witness
+  const p=mod.prepareProfileImport(file());assert.ok(p.ok);
+  assert.deepEqual(mod.prepareProfileImport(new TextEncoder().encode(duplicate)),{ok:false,reason:"invalid-profile",code:"json"});
+  assert.deepEqual(mod.commitProfileImport(p.preview.token),{ok:false,reason:"no-preview"});
+  const legacy=JSON.stringify(incoming).replace('"coins":42','"coins":42,"coins":999');
+  const bytes=new TextEncoder().encode(legacy);
+  for(const approval of [false,true]) assert.deepEqual(mod.prepareProfileImport(bytes,approval),{ok:false,reason:"invalid-profile",code:"json"});
+  assert.equal(mod.useGame.getState(),before);assert.equal(f.raw(),raw);assert.equal(f.attempts(),0);
+  assert.deepEqual(decodeProfile(mod.exportProfileBytes(),{nowMs:Date.now()}).profile,old);
+});

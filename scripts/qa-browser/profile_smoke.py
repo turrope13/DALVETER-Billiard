@@ -82,6 +82,26 @@ def main():
             reads=page.evaluate("qaReads");file(b" "*(16*1024+1));txt("16 КиБ")
             assert reads==page.evaluate("qaReads") and writes()==0;mark("oversized file rejected without reading bytes")
             file(b"not-json");txt("Некорректный JSON");assert writes()==0;mark("malformed file shows localized error without writing")
+            # Source-level duplicate hardening regression; every test enters through real profile input.
+            for ambiguous in (
+                payload().replace(b'"version": 1',b'"version": 1, "version": 1'),
+                payload().replace(b'"coins": 84',b'"coins": 84, "\\u0063oins": 999'),
+                payload(raw=True).replace(b'"coins": 84',b'"coins": 84, "coins": 999'),
+            ):
+                json.loads(ambiguous)  # real syntactically valid control, not malformed JSON
+                assert ambiguous not in (payload(),payload(raw=True))
+                file(ambiguous);txt("Некорректный JSON")
+                expect(btn(CONFIRM)).to_have_count(0)
+                expect(btn("Проверить старый формат")).to_have_count(0)
+                assert writes()==0 and value()==BASE
+            mark("duplicates across V1 envelope, escaped nested keys and legacy rejected without preview/write")
+            good=payload().replace(b'"coins"',b'"\\u0063oins"')
+            file(b"\r\n\t "+good+b"\n");expect(btn(CONFIRM)).to_be_visible();txt("84")
+            assert writes()==0 and value()==BASE
+            file(payload().replace(b'"coins": 84',b'"coins": 84, "coins": 999'))
+            txt("Некорректный JSON");expect(btn(CONFIRM)).to_have_count(0)
+            assert writes()==0 and value()==BASE
+            mark("unchanged escaped/whitespace V1 preview works; duplicate replaces pending preview with localized error")
             file(payload());expect(btn(CONFIRM)).to_be_visible();txt("без объединения")
             txt("42");txt("84");txt("Латунь");assert writes()==0 and value()==BASE
             btn(CANCEL).click();expect(btn(CONFIRM)).to_have_count(0);assert writes()==0 and value()==BASE
