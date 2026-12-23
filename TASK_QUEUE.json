@@ -177,9 +177,9 @@
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "LOCAL_PASS_C9",
+    "status": "LOCAL_PASS_C10",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "416 automatic, 28 complete deterministic matches; browser combined pending"
+    "result": "473 automated plus 28 complete callback matches; native/browser ongoing"
   },
   {
     "id": "BIL-22",
@@ -320,9 +320,9 @@
     "role": "UI/UX Designer",
     "task": "Audit touch-only help/tutorial and exit visibility, 320px and short landscape",
     "priority": "P1",
-    "status": "LOCAL_PASS_CANDIDATE_C9",
+    "status": "LOCAL_PASS_C10",
     "acceptance": "Trusted touch and keyboard tests; all original instructions and persistent return, preserve prior layout",
-    "result": "C8 three trapped touch viewports, R2 actual scroll/return; final exact combined matrix pending"
+    "result": "C9 reachability regression retained, C10 isolated 9 visual predicates and 78 text fragments at 200%"
   },
   {
     "id": "BIL-041",
@@ -353,16 +353,18 @@
     "role": "Rules Engineer",
     "task": "Open table and both groups exhausted: sole final eight should not be automatically lost",
     "priority": "P1",
-    "status": "RESEARCH_CANDIDATE",
-    "acceptance": "Exact reducer RED/GREEN, preserve scratch/wrong call and existing club rules; independent review and actual runtime"
+    "status": "LOCAL_PASS_C10",
+    "acceptance": "Exact reducer RED/GREEN, preserve scratch/wrong call and existing club rules; independent review and actual runtime",
+    "result": "Narrow Club both groups empty sole-eight, independent 123136 states, 32 actual handlers, combined 402 core suite"
   },
   {
     "id": "BIL-045",
     "role": "Career & Progression Engineer",
     "task": "Read-only derived cosmetic milestones and honest lifetime profile view",
     "priority": "P2",
-    "status": "RESEARCH_CANDIDATE",
-    "acceptance": "No dummy data, no currency, no storage schema, old profile workflows/a11y/browser test"
+    "status": "LOCAL_PASS_C10",
+    "acceptance": "No dummy data, no currency, no storage schema, old profile workflows/a11y/browser test",
+    "result": "13 derived milestones, independent 22425 streak states, isolated10 browser and pre-masthead extreme2; final browser in progress"
   },
   {
     "id": "BIL-046",
@@ -370,6 +372,23 @@
     "task": "Reproducible offline Android wrapper and secure export/import with exact verified web assets",
     "priority": "P1",
     "status": "RESEARCH_PARTIAL",
-    "acceptance": "Pinned free SDK/runner and licenses, APK compile and real Android install/update synthetic profiles and no egress"
+    "acceptance": "Pinned free SDK/runner and licenses, APK compile and real Android install/update synthetic profiles and no egress",
+    "result": "Official dependency/security pin research, host asset verifier12, bounded SAF mechanics20/protocol14; shell candidate isolated"
+  },
+  {
+    "id": "BIL-047",
+    "role": "AI Opponent Engineer",
+    "task": "Integrate strict eight guard worker only with actual view, shared called-pot adapter and generation fences",
+    "priority": "P1",
+    "status": "RESEARCH_CANDIDATE",
+    "acceptance": "Independent worker/client race, 103 known rows, all existing tests, actual accept/reject, fallback, context recovery and no adverse terminal loss; no phone timing claim"
+  },
+  {
+    "id": "BIL-048",
+    "role": "Performance Engineer",
+    "task": "Opt-in diagnostic fixed startup render quality tiers, preserve default and context restore",
+    "priority": "P2",
+    "status": "RESEARCH_CANDIDATE",
+    "acceptance": "Real drawing buffer/shadow budgets, legacy identical, no durable preference; physical FPS separately"
   }
 ]

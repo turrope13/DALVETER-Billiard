@@ -88,9 +88,13 @@ export function judge(input: {
       };
     }
     const left = input.group === "solids" ? solidsBefore : input.group === "stripes" ? stripesBefore : 1;
+    // A series of scratches can clear every colored ball while the table
+    // remains open. The sole remaining eight must still be a legal last ball.
+    // Do not implicitly claim a group when any colored ball remains.
+    const emptyOpen = input.open && input.group === null &&
+      solidsBefore === 0 && stripesBefore === 0;
     const legalEight =
-      !!input.group &&
-      left <= 0 &&
+      ((!!input.group && left <= 0) || emptyOpen) &&
       !foul &&
       !input.cuePotted &&
       input.firstHit === 8;

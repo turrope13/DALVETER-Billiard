@@ -55,3 +55,10 @@
 - Sharp AI retarget candidate improves many previously wrong first contacts but independent new 5k seeded positions found two new terminal early-black losses (call disabled) and additional scratches. HOLD, not integrated. Bounded worker-only paired validation before consideration; origin-plan on uncertain/timeout. No CPU/phone claim.
 - Open table after all colored balls cleared by fouls has an advertised rule inconsistency, separate C10 narrow correction candidate. No strict WPA mode claimed.
 - Native Android local WebView packaging requires verified origin isolation, module worker, profile export/import, upgrade and no permission/network leaks; research only.
+
+### CYCLE 010
+- Sole-eight both-groups-empty correction is a narrow existing Club edge, not WPA competition implementation; separate explicit sport profile remains unimplemented.
+- Profile progress derives from recorded local V1 fields; impossible streaks unavailable, no durable achievement timestamps or awards. Imported historical state not independently verified as real play.
+- Rules masthead/heading visual large text targeted fix; actual OS font, cutout/accessibility and full app at 200% remain unverified.
+- Sharp AI alternate worker strict validator now separately isolated; shared actual view adapter and browser cancellation/timeout need independent acceptance. Do not integrate raw geometric alternative, known two premature-eight losses.
+- Android wrapper build/SAF restricted channel in isolated research; current host has no complete SDK or KVM, no APK/device evidence.

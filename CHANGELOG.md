@@ -56,3 +56,10 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Rules screen previously trapped touch users on three tested short logical sizes. Group all eleven existing instructions without changing rule text; panel uses remaining viewport height and scroll region, persistent 44px return, named sections, keyboard focus/Escape and return focus. Native text pan/pinch remains enabled (no custom gesture).
 - 345 game +71 other automatic checks =416 PASS, typecheck/build PASS, 28 completed deterministic callback matches, 656 physical shots. Exact combined browser validation in progress.
 - Sharp AI retargeting NOT integrated: independent adverse early loss in two call-disabled fixtures. Rule reducer and cosmetic progress candidates remain separate; no storage or rules change here.
+
+## CYCLE 010 candidate
+- Club Eight: after all colored balls have been cleared through fouls while the table remains open, allow a legal non-break pot of the sole remaining eight to win. Preserve bad-call/scratch/early-eight and assigned-group outcomes. Independent 123,136 reducer states changed only two intended cases; 32 actual-handler tests and chained last-color scratch then seat handoff proof.
+- Read-only local profile progress: 13 derived cosmetic milestones, honest recorded matches/wins/streak/daily/cue/felt, exact BigInt totals, impossible streaks unavailable, no award/coin/storage mutation. Modal closes on graphics pause, explicit close and focus return.
+- Rules 200% root text masthead: intrinsic brand and points wrap without collision, heading words not split, persistent 44px return; five isolated ordinary sizes geometry unchanged and native font200 visual predicates 9/9/line fragments78/78.
+- Exact combined local 473/473 automation, typecheck/build pass, 28 callback matches/656 physics shots. Combined native browser acceptance underway. No strict WPA rule profile, hardware FPS, native Android or signed release.
+- Separate Android SAF/WebView packaging and guarded AI worker labs not part of C10 runtime.

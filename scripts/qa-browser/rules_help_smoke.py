@@ -16,6 +16,7 @@ def main():
  a.add_argument('--font-scale',type=float,default=1,help='Synthetic root font factor after opening Rules; not OS/browser zoom')
  a.add_argument('--reference-rules-json',type=Path)
  a.add_argument('--only',choices=['320x568','390x844','568x320','1280x720','422x195'])
+ a.add_argument('--skip-viewport',action='append',default=[],choices=['320x568','390x844','568x320','1280x720','422x195'],help='Resume matrix omitting explicitly completed viewports; receipts stay separate')
  arg=a.parse_args();reference=None
  if arg.reference_rules_json:
   ref=json.loads(arg.reference_rules_json.read_text());reference=sorted(x['text'] for x in ref['cases'][0]['initial']['list'])
@@ -32,7 +33,7 @@ def main():
  origin=arg.origin.rstrip('/')
  report['origin']=origin
  def measure(p):
-  return p.evaluate("""() => {
+  return p.evaluate(r"""() => {
     const heading=[...document.querySelectorAll('h2')].find(e=>e.textContent.trim()==='Как играют');
     const panel=heading?.closest('.club-rules-panel')||heading?.parentElement;
     const back=panel&&[...panel.querySelectorAll('button')].find(e=>e.textContent.trim()==='К столу');
@@ -51,6 +52,34 @@ def main():
       last_rule_visible:list.length>0&&inside(list.at(-1))&&list.at(-1).y>=scrollBox.y-.1&&list.at(-1).bottom<=scrollBox.bottom+.1,
       document_scroll:[window.scrollY,document.documentElement.scrollTop,document.body.scrollTop]};
   }""")
+ def measure_visual(p):
+  return p.evaluate(r"""() => {
+    const brand=document.querySelector('.club-brand'),masthead=brand?.parentElement,coins=brand?.nextElementSibling;
+    const heading=document.getElementById('club-rules-title'),rulesHeader=heading?.parentElement,back=rulesHeader?.querySelector('button');
+    if(!brand||!masthead||!coins||!heading||!rulesHeader||!back)throw Error('Missing Rules visual elements');
+    const box=r=>({x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height});
+    const bounds=e=>box(e.getBoundingClientRect());
+    const rangeRects=(node,start=0,end=node.length)=>{const r=document.createRange();r.setStart(node,start);r.setEnd(node,end);return [...r.getClientRects()].filter(r=>r.width>0&&r.height>0).map(box)};
+    const textRects=e=>{const walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let node,out=[];while(node=walk.nextNode())if(node.textContent.trim())out.push(...rangeRects(node));return out};
+    const inside=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
+    const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))>1&&Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y))>1;
+    const br=bounds(brand),cr=bounds(coins),mr=bounds(masthead),hr=bounds(rulesHeader),tr=bounds(heading),rr=bounds(back),viewport={x:0,y:0,right:innerWidth,bottom:innerHeight};
+    const brandText=textRects(brand),coinText=textRects(coins),headingText=textRects(heading),buttonText=textRects(back);
+    const words=[];const walk=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);let node;
+    while(node=walk.nextNode())for(const w of node.textContent.matchAll(/\S+/gu))words.push({word:w[0],fragments:rangeRects(node,w.index,w.index+w[0].length)});
+    const flags={
+      masthead_children_inside:inside(br,mr)&&inside(cr,mr)&&inside(br,viewport)&&inside(cr,viewport),
+      masthead_boxes_disjoint:!overlap(br,cr),
+      brand_glyphs_inside_background:brandText.length>0&&brandText.every(z=>inside(z,br)),
+      points_glyphs_inside_badge:coinText.length>0&&coinText.every(z=>inside(z,cr)),
+      glyphs_do_not_overlap_badges:brandText.every(z=>!overlap(z,cr))&&coinText.every(z=>!overlap(z,br)),
+      title_words_not_split:words.length===2&&words.every(w=>w.fragments.length===1),
+      heading_and_return_disjoint:!overlap(tr,rr)&&headingText.every(z=>!overlap(z,rr))&&buttonText.every(z=>!overlap(z,tr)),
+      title_and_return_glyphs_in_header:headingText.every(z=>inside(z,hr))&&buttonText.every(z=>inside(z,hr)),
+      return_min44:rr.width>=44&&rr.height>=44,
+    };
+    return {brand:br,coins:cr,masthead:mr,rulesHeader:hr,heading:tr,back:rr,brandText,coinText,headingText,buttonText,words,flags,visual_pass:Object.values(flags).every(Boolean)};
+  }""")
  def screenshot(p,row,label):
   blob=p.screenshot(timeout=60000);(arg.output/(label+'.png')).write_bytes(blob);row[label+'_sha256']=digest(blob)
  def rendered(p):
@@ -66,6 +95,9 @@ def main():
    assert b.version==pin['browser_version']
    cases=[(320,568),(390,844),(568,320),(1280,720),(422,195)] if not arg.pinch_only else [(390,844)]
    if arg.only:cases=[c for c in cases if f'{c[0]}x{c[1]}'==arg.only]
+   cases=[c for c in cases if f'{c[0]}x{c[1]}' not in arg.skip_viewport]
+   assert cases,'No test viewports selected'
+   report['selected_viewports']=cases;save()
    for w,h in cases:
     with b.new_context(viewport=dict(width=w,height=h),device_scale_factor=1,service_workers='block',has_touch=True,is_mobile=arg.pinch_only,reduced_motion='reduce') as ctx:
      def route(r):
@@ -88,7 +120,8 @@ def main():
       row['synthetic_root_font_px']=[old_root,new_root]
       row['synthetic_rule_font_px']=[old_rule,new_rule]
       assert new_root>=old_root*arg.font_scale and new_rule>=old_rule*arg.font_scale
-     row['initial']=measure(p);screenshot(p,row,f'initial-{w}x{h}');save()
+     row['initial']=measure(p);row['visual']=measure_visual(p);screenshot(p,row,f'initial-{w}x{h}');save()
+     assert row['visual']['visual_pass'],{'visual_failed':[k for k,v in row['visual']['flags'].items() if not v]}
      if reference is not None:
       assert sorted(x['text'] for x in row['initial']['list'])==reference,'original rule text changed'
       row['all_11_rule_texts_match_reference']=True
@@ -129,30 +162,51 @@ def main():
       row['status']='PASS';row['native_pinch_and_return']=True;save();print('PASS native pinch',before,after,flush=True);continue
 
      if arg.font_scale!=1:
-      # Cover every instruction via native scrolling, collecting only fully visible items.
+      # At 200% some instructions legitimately span more lines than the
+      # reading viewport. Track every text range fragment (not entire <li> at once).
       q=i['scroll'];assert i['back_inside'] and i['back_hit'] and i['back_min44']
-      visible=set()
-      trail=[]
+      visible=set();trail=[]
+      def fragments():
+       return p.evaluate("""() => [...document.querySelectorAll('.club-rules-scroll li')].map(e=>{
+        const range=document.createRange();range.selectNodeContents(e);
+        return [...range.getClientRects()].filter(r=>r.width>0&&r.height>0).map(r=>({x:r.x,y:r.y,right:r.right,bottom:r.bottom}))
+       })""")
+      original_fragments=fragments()
+      counts=[len(z) for z in original_fragments]
+      assert len(counts)==11 and all(counts)
+      expected={(a,b) for a,n in enumerate(counts) for b in range(n)}
       def collect(z):
        box=z['scroll'];assert z['back_inside'] and z['back_hit'] and z['back_min44']
-       for li in z['list']:
-        if li['x']>=0 and li['right']<=w+.1 and li['y']>=max(0,box['y'])-.1 and li['bottom']<=min(h,box['bottom'])+.1:visible.add(li['text'])
-       trail.append({'scrollTop':box['scrollTop'],'fully_visible_rules_cumulative':len(visible)})
+       f=fragments();assert [len(z) for z in f]==counts
+       for a,items in enumerate(f):
+        for b,rect in enumerate(items):
+         if rect['x']>=max(0,box['x'])-.1 and rect['right']<=min(w,box['right'])+.1 and rect['y']>=max(0,box['y'])-.1 and rect['bottom']<=min(h,box['bottom'])+.1:visible.add((a,b))
+       trail.append({'scrollTop':box['scrollTop'],'text_fragments_cumulative':len(visible),'rules_all_fragments_read':sum(all((a,b) in visible for b in range(n)) for a,n in enumerate(counts))})
       collect(i)
+      row['font_scale_reading_trail']=trail
+      row['font_scale_text_fragment_counts']=counts
+      row['font_scale_text_fragments_total']=len(expected)
+      row['font_scale_text_fragments_visible']=len(visible)
+      save()
       p.mouse.move(q['x']+q['width']/2,q['y']+q['height']/2)
-      while len(visible)<11:
+      while visible!=expected:
        before=trail[-1]['scrollTop']
-       p.mouse.wheel(0,max(20,int(q['clientHeight']*.48)))
-       p.wait_for_timeout(300);rendered(p);j=measure(p);collect(j)
+       if before+q['clientHeight']>=q['scrollHeight']-2:break
+       p.mouse.wheel(0,max(20,int(q['clientHeight']*.63)))
+       p.wait_for_function("before=>document.querySelector('.club-rules-scroll').scrollTop>before",arg=before,timeout=15000)
+       p.wait_for_timeout(120)
+       j=measure(p);collect(j)
+       row['font_scale_text_fragments_visible']=len(visible);save()
        if before==j['scroll']['scrollTop']:break
-       assert len(trail)<=30
-      row['font_scale_reading_trail']=trail;row['all_11_rules_fully_reachable']=len(visible)==11
+       assert len(trail)<=45
+      row['all_11_rules_fully_reachable']=visible==expected
+      row['font_scale_text_fragments_missing']=sorted(expected-visible)
       j=measure(p);screenshot(p,row,'font-scale-reading-end');save()
-      assert len(visible)==11,trail
+      assert visible==expected,{'missing':sorted(expected-visible),'trail':trail}
       back=j['back'];p.touchscreen.tap(back['x']+back['width']/2,back['y']+back['height']/2)
       p.get_by_role('button',name='Правила',exact=True).wait_for()
       row['trusted_return_worked']=True;row['status']='PASS';save()
-      print('PASS synthetic font',row['synthetic_root_font_px'],row['synthetic_rule_font_px'],'all visible',len(visible),'steps',len(trail),flush=True);continue
+      print('PASS synthetic font',row['synthetic_root_font_px'],row['synthetic_rule_font_px'],'visible text fragments',len(visible),'of',len(expected),'steps',len(trail),flush=True);continue
      q=i['scroll'] if arg.expect_fixed else i['panel'];x=max(8,min(w-8,q['x']+q['width']/2));y1=min(h-8,q['bottom']-6);y2=max(6,q['y']+6)
      if y2<y1-10:
       swipe(cdp,x,y1,y2);p.wait_for_timeout(300);rendered(p)
@@ -196,7 +250,11 @@ def main():
       row['keyboard_focus_and_escape_return']=True
       row['all_original_rules_count']=len(i['list'])
       row['status']='PASS' if i['back_inside'] and i['back_hit'] and i['back_min44'] and i['heading_focused'] and row['trusted_return_worked'] and len(i['list'])==11 and j['last_rule_visible'] and (i['scroll']['scrollHeight']<=i['scroll']['clientHeight']+1 or row['actual_scroll_changed']) else 'FAIL'
-     else:row['status']='BASELINE_REACHABLE' if row['trusted_return_worked'] else 'BASELINE_CLIPPED'
+     else:
+      row['status']='BASELINE_REACHABLE' if row['trusted_return_worked'] else 'BASELINE_CLIPPED'
+      expected_baseline_reachable=(w,h) in ((390,844),(1280,720))
+      assert row['trusted_return_worked']==expected_baseline_reachable, 'C8 reachability baseline changed'
+      assert expected_baseline_reachable or not row['actual_scroll_changed'], 'C8 clipped baseline unexpectedly scrolls'
      print(w,h,row['status'],'panel',i['panel'],'return',i['back'],'after',j['back'],'scroll',row['actual_scroll_changed'],flush=True);save()
   report['status']='PASS' if not report['errors'] and len(report['cases'])==len(cases) and (not (arg.expect_fixed or arg.pinch_only) or all(r['status']=='PASS' for r in report['cases'])) else 'FAIL';save()
  except Exception as e:
