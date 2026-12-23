@@ -35,5 +35,45 @@
     "name": "Original PWA icon",
     "license": "original project artwork; no external asset",
     "status": "SVG source and generated opaque PNG files; SHA and mask tests passed"
+  },
+  {
+    "name": "Manrope and Cormorant Garamond variable fonts",
+    "url": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+    "version": "Manrope 4.505; Cormorant Garamond 4.001",
+    "license": "SIL OFL 1.1",
+    "status": "bundled local WOFF2 subsets, original license notices and exact hashes in docs/fonts/FONT_PROVENANCE.json; real offline glyph checks"
+  },
+  {
+    "name": "Mathavan et al. high-speed billiards measurements",
+    "url": "https://doi.org/10.1119/1.3157159",
+    "version": "2009 paper",
+    "license": "reference only",
+    "status": "measured snooker sliding and rolling, independent mathematical prototype; not pooled calibrated gameplay"
+  },
+  {
+    "name": "Mathavan et al. cushion dynamics",
+    "url": "https://doi.org/10.1243/09544062JMES1964",
+    "version": "2010 paper",
+    "license": "reference only",
+    "status": "effective rebound vs material restitution distinguished; no direct copied code or coefficient change"
+  },
+  {
+    "name": "WPA recommended equipment specifications",
+    "url": "https://wpapool.com/wp-content/uploads/2024/01/RECOMMENDED-EQUIPMENT-SPECIFICATIONS.pdf",
+    "license": "reference only",
+    "status": "physical travel benchmark reference, initial speed not standardized in this comparison"
+  },
+  {
+    "name": "WHATWG Web Storage / W3C Web Locks / IndexedDB",
+    "url": "https://html.spec.whatwg.org/multipage/webstorage.html",
+    "license": "standards reference only",
+    "status": "separate C7 transactional profile research; no storage migration shipped"
+  },
+  {
+    "name": "Three.js",
+    "url": "https://github.com/mrdoob/three.js/tree/r188",
+    "version": "0.188.0",
+    "license": "MIT",
+    "status": "pinned renderer dependency; quality policy research separate and no new dependency"
   }
 ]

@@ -36,3 +36,9 @@
 - Physical phone FPS, Android/PWA install, full native device acceptance remain unverified. Context restore on software WebGL is not device GPU proof.
 - Full official WPA discipline implementation remains separate; optional club called-pocket policy differs from WPA.
 - Concurrent ball/rail/pocket events intentionally fall back to existing R3; no full exact time-of-impact solver. Host CPU cost of swept check was ~9% on one lab benchmark, not phone FPS.
+
+### CYCLE007
+- 422×195 and similarly too-small logical viewports deliberately show a constraint modal, rather than misleading cropped/hidden play. Current fired shot/AI continues; resize returns same match. This is not a game pause or universal 200%-zoom acceptance.
+- Browser software rendering only; native phone OS font zoom, orientation controls, hardware FPS, Android APK and release are still unverified.
+- IndexedDB atomic profile head prototype is separate; no schema migration here. Legacy old SW tabs can write localStorage even when modern Web Locks held, so new design must not dual-write or auto-reimport.
+- Analytic free-ball slide/roll/spin and quality-adaptive presets are research candidates, not shipped. No speculative pool coefficients.

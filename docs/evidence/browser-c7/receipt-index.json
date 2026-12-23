@@ -1,0 +1,56 @@
+{
+  "scope": "exact local Chromium C7; software rendering, not real Android/hardware FPS",
+  "manifest": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66",
+  "receipts": {
+    "core": {
+      "sha256": "4d837f4f6834058d24fc44ffb88050cfc8fc16978e39c4bc2d09262d29b5afac",
+      "status": "PASS",
+      "steps": 18,
+      "version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66"
+    },
+    "font": {
+      "sha256": "d2762a59962e3f7fdea23a28db61ee75e8227d9fadfa8184dd34a936fee3f2fe",
+      "status": "PASS",
+      "steps": 7,
+      "version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66"
+    },
+    "profile_transfer": {
+      "sha256": "9008f9c903cc44c39770331ad19991d7b9809ac0e1ac4ec9391388c3aa046745",
+      "status": "PASS",
+      "steps": 21,
+      "version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66"
+    },
+    "profile_context": {
+      "sha256": "76551a2ed7c38cba4894b43a019e5f62c371789a9cfec40d724e19568053017e",
+      "status": "PASS",
+      "steps": 8,
+      "version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66"
+    },
+    "called_pocket": {
+      "sha256": "c35335e326938cf7bbaaf46155729da0141183a79f036fb764e1b80462b8d4f4",
+      "status": "PASS",
+      "steps": 11,
+      "version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66"
+    },
+    "native_upgrade": {
+      "sha256": "427717aba4159f44e7c1c738d236e07e2393233b202f3408636d21a5855cf29e",
+      "status": "PASS",
+      "steps": 8,
+      "version": "see summary"
+    },
+    "gl_summary": {
+      "sha256": "15d813a1aeae0293c0be4819a450978104ebfb3197373e74860eaaa2ac5be752",
+      "status": "PASS_EXACT_NATIVE_WEBGL_ACTIVE_RECOVERY_AND_SHORT_HUD_CAPTURES",
+      "steps": 0,
+      "version": "see summary"
+    }
+  },
+  "native_gl_cases": 8,
+  "browser_total": 81,
+  "targeted_short_hud_cases": "4 playable +1 explicit constraint; separate overlapping acceptance set",
+  "known_limitations": [
+    "422\u00d7195 guidance only; not playable while constrained",
+    "native Android and hardware FPS unverified",
+    "full real browser match outcome not tested"
+  ]
+}

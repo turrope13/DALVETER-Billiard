@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "006",
-  "cycle": "006",
+  "stage": "007",
+  "cycle": "007",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "verified exact pre-tiny source candidate; hosted CI pending",
+  "public_import": "verified exact C7 local candidate; hosted CI pending",
   "apk": "NOT RUN",
   "real_device": "NOT RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-006-cycle-006",
+  "candidate_branch": "petro/stage-007-cycle-007",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -39,14 +39,14 @@
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "PASS 76 exact C6/upgrade (16 core+7 font+21 profile transfer+8 profile context+5 native active recovery+11 called-pocket+8 native PWA upgrade)",
-  "base_commit": "c61f8610c1d41b0bd2333a456aa38030b03f900b",
+  "browser": "PASS 81 exact combined C7 checkpoints (18 core+7 font+29 profile+8 GL+11 called-pocket+8 upgrade); targeted 4 playable+1 constrained separate",
+  "base_commit": "915a7dae8755509e348d22db5c581715726ed136",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454",
+  "offline_asset_version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66",
   "ui_ssr_handler_tests": {
     "pass": 26,
     "fail": 0
@@ -82,7 +82,7 @@
     "completed": 28,
     "shots": 656
   },
-  "browser_tiny_layout": "HOLD documented; separate C7 redesign being tested",
+  "browser_tiny_layout": "PASS for 4 targeted playable sizes, 422x195 explicit constraint not playable; OS native zoom/Android unverified",
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
   "pwa_upgrade": "PASS actual C5→C6 waiting/activation, profile retained, same-scope cache cleanup verified"
 }

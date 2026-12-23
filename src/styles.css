@@ -180,3 +180,88 @@
   .club-footer { padding-bottom: .5rem; }
   .club-power-pull { bottom: 4.5rem; }
 }
+
+/* Short logical portrait: a full-width status/card and one row of primary controls.
+   Secondary actions and ball details are available in the explicit Info drawer. */
+@media (orientation: portrait) and (max-width: 430px) and (max-height: 500px) {
+  .club-hud-panel {
+    flex-direction: row;
+    align-items: center;
+    gap: .375rem;
+    padding: 3px .5rem;
+  }
+  .club-hud-copy { flex: 1 1 0; min-width: 0; }
+  .club-hud-title-row { gap: .25rem; }
+  .club-hud-title { font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .club-hud-group { display: none; }
+  /* Once a target group is assigned (or nine-ball requires the lowest ball),
+     prioritize its rule over generic aiming help; complete help is in Info. */
+  [data-club-phase="aim"][data-club-group-critical="true"] .club-hud-group {
+    display: block; white-space: normal; font-size: .6875rem; line-height: 1.15;
+  }
+  [data-club-phase="aim"][data-club-group-critical="true"] .club-hud-sub {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .club-hud-control-row { flex-shrink: 0; }
+  .club-camera-controls button { padding-inline: .5rem; }
+  .club-footer { display: flex; padding: 3px 8px; align-items: center; gap: 4px; justify-content: space-between; }
+  .club-footer-actions { display: none; }
+  .club-footer-spin { align-self: center; }
+  .club-spin-pad { width: 48px; height: 48px; }
+  .club-power-pull { top: 4rem; bottom: 3.75rem; }
+  /* Hand mode is intentionally overhead. Give the essential instruction and
+     any foul reason the full line, rather than truncating legal-placement text. */
+  [data-club-phase="hand"] .club-camera-controls,
+  [data-club-phase="hand"] .club-power-pull { display: none; }
+  .club-hud-copy .foul-banner {
+    position: static; transform: none; max-width: 100%; width: auto;
+    font: inherit; font-size: .75rem; letter-spacing: 0; text-align: left;
+    padding: 2px 6px; margin-top: 2px;
+  }
+  .club-hud-copy > [role="status"]:not(.sr-only) { font-size: .75rem; line-height: 1.2; margin-top: 2px; padding: 2px 6px; }
+}
+@media (orientation: landscape) and (max-height: 430px), (max-width: 430px) and (max-height: 500px) {
+  /* No blank secondary scroll rail when tools live in the details dialog. */
+  .club-footer-actions:empty { display: none; }
+  .club-footer-spin { margin-left: auto; }
+}
+.club-details-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.club-details-dialog::backdrop { background: var(--color-ink); }
+.club-details-top {
+  background: var(--color-ink);
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(6px, env(safe-area-inset-top)) 0 6px;
+  border-bottom: 1px solid var(--color-brass-dim);
+  margin-bottom: 8px;
+}
+.club-details-top h2 { font-size: 1rem; line-height: 1.2; font-weight: 600; color: var(--color-brass); }
+.club-dialog-action { min-height: 44px; min-width: 44px; flex-shrink: 0; padding: 0 12px; border: 1px solid var(--color-brass); border-radius: 12px; }
+.club-details-hud { color: var(--color-brass); font-weight: 600; margin-top: 8px; }
+.club-details-foul { color: var(--color-brass); margin-top: 4px; }
+.club-details-pips { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 8px; }
+.club-details-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.club-details-tools > button { min-width: 44px; min-height: 44px; }

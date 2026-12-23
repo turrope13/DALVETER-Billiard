@@ -36,3 +36,9 @@
 - Native graphics-context pause and explicit resume of the same match; cancels uncommitted actions, retains committed shots and scores, guards worker and profile lifecycle.
 - Swept short grazing corner entry recovery with conservative concurrent-event guards; no universal TOI claim.
 - Equal club called-pocket rules for AI/player, deliberate short order tap versus long aim gesture, exact plan applied; full deterministic callback match fixtures.
+
+## CYCLE 007 (candidate)
+- Short portrait/landscape HUD: one compact footer row, accessible native Info/tools drawer, preserves readable full-table view and 44px primary controls.
+- Extreme logical viewport constrained guidance, sticky Menu, no new input through modal, no false claim of pausing existing shot/AI; resize recovers same match.
+- Explicit cancellation of held nudge, spin and power pointer captures, native dialog focus recovery after stale pointer, prior RED independently exercised.
+- Context, storage-concurrency, analytic free-ball and quality research remain separate development labs, not runtime changes.

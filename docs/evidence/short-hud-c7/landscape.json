@@ -1,0 +1,1212 @@
+{
+  "status": "PASS",
+  "manifest_version": "338be210710917a4c3571a9153eca798adee33c16c08266172ef21f36a2b8f66",
+  "manifest_sha256": "cc1f50e3d6eb07ef88fa14a1cf0a579e7733bf93d57cf38245c3827f35963dc2",
+  "worker_sha256": "ab874e4e8185b108659942e46432769ca0aa417b06c4a07bf3d11e36b0dd0963",
+  "browser": "156.0.8078.79",
+  "binary_sha256": "b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933",
+  "cases": [
+    {
+      "viewport": [
+        568,
+        320
+      ],
+      "dpr": 1,
+      "status": "PASS",
+      "closed": {
+        "viewport": [
+          568,
+          320
+        ],
+        "dpr": 1,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            560,
+            56
+          ],
+          [
+            496,
+            80,
+            560,
+            248
+          ],
+          [
+            0,
+            256,
+            568,
+            320
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              359,
+              8,
+              430,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              430,
+              8,
+              493,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              498,
+              8,
+              552,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              496,
+              80,
+              560,
+              248
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              128,
+              264,
+              187,
+              312
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          568,
+          320
+        ],
+        "envelope": [
+          65.1936218772228,
+          66.19192174121487,
+          430.8063815798466,
+          251.9999982491184
+        ],
+        "minimum_ball_css_px": 7.299813443867571,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 168,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      },
+      "closed-568x320_sha256": "617a795b79e7a70c240df04905d8da2f376d836b19f8a68b9a5951a4aab00976",
+      "drawer_targets": [
+        {
+          "name": "К столу",
+          "width": 75,
+          "height": 44,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Назад",
+          "width": 67,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Повтор",
+          "width": 75,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "20 очков",
+          "width": 85,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Снова",
+          "width": 68,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        }
+      ],
+      "drawer-568x320_sha256": "56b2622c2b3a3c75b6fc073ace3826778b8cc7b0cf0d5ce91d9e095641659d36",
+      "escape_closes_and_restores_focus": true,
+      "closed_again": {
+        "viewport": [
+          568,
+          320
+        ],
+        "dpr": 1,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            560,
+            56
+          ],
+          [
+            496,
+            80,
+            560,
+            248
+          ],
+          [
+            0,
+            256,
+            568,
+            320
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              359,
+              8,
+              430,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              430,
+              8,
+              493,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              498,
+              8,
+              552,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              496,
+              80,
+              560,
+              248
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              128,
+              264,
+              187,
+              312
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          568,
+          320
+        ],
+        "envelope": [
+          65.1936218772228,
+          66.19192174121487,
+          430.8063815798466,
+          251.9999982491184
+        ],
+        "minimum_ball_css_px": 7.299813443867571,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 168,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      },
+      "native_gl_pause_dismisses_info_and_resumes": true
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "dpr": 1,
+      "status": "PASS",
+      "closed": {
+        "viewport": [
+          844,
+          390
+        ],
+        "dpr": 1,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            836,
+            56
+          ],
+          [
+            772,
+            80,
+            836,
+            318
+          ],
+          [
+            0,
+            326,
+            844,
+            390
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              635,
+              8,
+              706,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              706,
+              8,
+              769,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              774,
+              8,
+              828,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              772,
+              80,
+              836,
+              318
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              136,
+              334,
+              195,
+              382
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          844,
+          390
+        ],
+        "envelope": [
+          136.54548678743836,
+          69.94254994977538,
+          635.4545105303525,
+          321.9999898998256
+        ],
+        "minimum_ball_css_px": 9.79642131424633,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 238,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      },
+      "closed-844x390_sha256": "f77e5fce997ef1888b0ffe656012981d8699a2beb250531aa6f8376859fac4ff",
+      "drawer_targets": [
+        {
+          "name": "К столу",
+          "width": 75,
+          "height": 44,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Назад",
+          "width": 67,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Повтор",
+          "width": 75,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "20 очков",
+          "width": 85,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Снова",
+          "width": 68,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        }
+      ],
+      "drawer-844x390_sha256": "91d22bffd3dceb5d3902ef163eccc739c4e3d9ce66e697c868c65f0a8ebab71a",
+      "escape_closes_and_restores_focus": true,
+      "closed_again": {
+        "viewport": [
+          844,
+          390
+        ],
+        "dpr": 1,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            836,
+            56
+          ],
+          [
+            772,
+            80,
+            836,
+            318
+          ],
+          [
+            0,
+            326,
+            844,
+            390
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              635,
+              8,
+              706,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              706,
+              8,
+              769,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              774,
+              8,
+              828,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              772,
+              80,
+              836,
+              318
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              136,
+              334,
+              195,
+              382
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          844,
+          390
+        ],
+        "envelope": [
+          136.54548678743836,
+          69.94254994977538,
+          635.4545105303525,
+          321.9999898998256
+        ],
+        "minimum_ball_css_px": 9.79642131424633,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 238,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "viewport": [
+        640,
+        360
+      ],
+      "dpr": 2,
+      "status": "PASS",
+      "closed": {
+        "viewport": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            632,
+            56
+          ],
+          [
+            568,
+            80,
+            632,
+            288
+          ],
+          [
+            0,
+            296,
+            640,
+            360
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              431,
+              8,
+              502,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              502,
+              8,
+              565,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              570,
+              8,
+              624,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              568,
+              80,
+              632,
+              288
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              136,
+              304,
+              195,
+              352
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          640,
+          360
+        ],
+        "envelope": [
+          63.108953068792495,
+          68.3042106937376,
+          504.8910488385562,
+          292.0000018233365
+        ],
+        "minimum_ball_css_px": 8.729707733473738,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 208,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      },
+      "closed-640x360_sha256": "b2cd9c721770af3346783231db32c744a4fb34a2fe98d94b647a5f0bf67bec70",
+      "drawer_targets": [
+        {
+          "name": "К столу",
+          "width": 75,
+          "height": 44,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Назад",
+          "width": 67,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Повтор",
+          "width": 75,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "20 очков",
+          "width": 85,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "name": "Снова",
+          "width": 68,
+          "height": 48,
+          "hit": true,
+          "inside": true
+        }
+      ],
+      "drawer-640x360_sha256": "4d77dba9e9874f002050e9a7192f314975134f9ceff722f72d0681daa48c1b0c",
+      "escape_closes_and_restores_focus": true,
+      "closed_again": {
+        "viewport": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "visualViewportScale": 1,
+        "occluders": [
+          [
+            8,
+            4,
+            632,
+            56
+          ],
+          [
+            568,
+            80,
+            632,
+            288
+          ],
+          [
+            0,
+            296,
+            640,
+            360
+          ]
+        ],
+        "controls": [
+          {
+            "name": "Сверху",
+            "rect": [
+              431,
+              8,
+              502,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "От кия",
+            "rect": [
+              502,
+              8,
+              565,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Инфо",
+            "rect": [
+              570,
+              8,
+              624,
+              52
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "СИЛА",
+            "rect": [
+              568,
+              80,
+              632,
+              288
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          },
+          {
+            "name": "Меню",
+            "rect": [
+              136,
+              304,
+              195,
+              352
+            ],
+            "inside": true,
+            "min_44": true,
+            "hit": true
+          }
+        ],
+        "camera_info_open": "false",
+        "scroll": [
+          640,
+          360
+        ],
+        "envelope": [
+          63.108953068792495,
+          68.3042106937376,
+          504.8910488385562,
+          292.0000018233365
+        ],
+        "minimum_ball_css_px": 8.729707733473738,
+        "checks": {
+          "table_visible": true,
+          "ball_at_least_6_css_px": true,
+          "controls_inside_hit_and_44_css_px": true,
+          "no_horizontal_overflow": true,
+          "minimum_positive_projection_depth": true,
+          "all_visible_primary_targets_44_hit": true
+        },
+        "all_primary_controls": [
+          {
+            "name": "Сверху",
+            "width": 71,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "От кия",
+            "width": 63,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Информация о ходе и шарах",
+            "width": 54,
+            "height": 44,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Сила удара",
+            "width": 64,
+            "height": 208,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел левее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Прицел правее",
+            "width": 48,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Меню",
+            "width": 59,
+            "height": 48,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          },
+          {
+            "name": "Винт и оттяжка",
+            "width": 56,
+            "height": 56,
+            "view": true,
+            "hit": true,
+            "disabled": false
+          }
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

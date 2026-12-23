@@ -36,3 +36,8 @@ Tests are scoped to exact source or asset manifest; no sum across independent pr
 Final pre-tiny C6: 338 game and 71 other automation checks =409; deterministic full production-callback matches 28/28 separately. Exact Chromium 68 checkpoints PASS (core16,font7,profile transfer21,profile context8,native active recovery5,called-pocket11). Normal viewports passed; extreme 200%-reflow table layout remains HOLD, distinct C7 patch now being validated. Physical Android/FPS and real full browser match outcomes remain unverified.
 
 Native C5→C6 update: 8/8 PASS including waiting until old tabs all close, profile/410 coins retained, scope-only cache cleanup, new version offline reload. Exact browser total 76. Tiny HUD remains separate C7.
+
+## CYCLE007 candidate
+Short landscape/portrait Info is a native modal; standard viewport play remains full fit. At very short logical width/height, explicit constrained guidance prevents new shots and preserves match on resize. Exact R6 targeted 4 playable +1 constrained cases PASS; final combined core/profile/context/GL/called-pocket runs underway. Do not equate 422×195 constraint with playable layout or synthetic DPR2 with physical Android accessibility.
+
+Final exact C7 81 Chromium checkpoints PASS, 4 targeted playable +1 constraint case separately. Native PWA C6→C7 upgrade8/8, profile and context29/29, GL8/8. Core18/18 includes six playable matrix sizes and explicit constrained layout. No physical phone/APK/system accessibility or hardware FPS claim.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject, type ReactNode } from "react";
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
 import { ProfileTransfer } from "./profile-transfer";
@@ -21,6 +21,71 @@ function Pip({ n, hot, down }: { n: number; hot: boolean; down: boolean }) {
       {n}
     </span>
   );
+}
+
+// Short logical viewports need an explicit details view instead of shrinking the
+// playing field to fit every secondary control. Very short ones cannot provide
+// both a readable table and 44px controls: preserve the session and explain why.
+const SHORT_TABLE = "(orientation: landscape) and (max-height: 430px), (max-width: 430px) and (max-height: 500px)";
+const CONSTRAINED_TABLE = "(max-height: 279px), (max-width: 280px), (orientation: portrait) and (max-height: 410px)";
+function useMediaQuery(query: string) {
+  const match=()=>typeof window!=="undefined" && typeof window.matchMedia==="function" && window.matchMedia(query).matches;
+  const [yes,setYes]=useState(match);
+  useEffect(()=>{
+    if(typeof window.matchMedia!=="function")return;
+    const mq=window.matchMedia(query),update=()=>setYes(mq.matches);
+    update();mq.addEventListener("change",update);
+    return ()=>mq.removeEventListener("change",update);
+  },[query]);
+  return yes;
+}
+
+function tableModalOpen() { return typeof document!=="undefined" && !!document.querySelector(".club-details-dialog:modal"); }
+
+function TableDetailsDialog({ limited, close, children, returnFocus }: { limited:boolean; close:()=>void; children:ReactNode; returnFocus?:RefObject<HTMLButtonElement|null> }) {
+  const ref=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const dialog=ref.current;
+    if(!dialog)return;
+    dialog.showModal();
+    // Native modal focus/pointer isolation; the engine's window keyboard shortcuts
+    // must not accidentally fire while a drawer button or blank area is focused.
+    const ensureFocus=()=>{
+      if(dialog.open && !dialog.contains(document.activeElement))dialog.focus({preventScroll:true});
+    };
+    let focusFrame=0;
+    const afterPointer=()=>{
+      cancelAnimationFrame(focusFrame);
+      focusFrame=requestAnimationFrame(ensureFocus);
+    };
+    const stopGameKeys=(e:KeyboardEvent)=>{
+      if(dialog.open && ["Space","ArrowLeft","ArrowRight"].includes(e.code)) {
+        ensureFocus();
+        e.stopPropagation();
+      }
+    };
+    document.addEventListener("keydown",stopGameKeys);
+    document.addEventListener("keyup",stopGameKeys);
+    document.addEventListener("focusin",ensureFocus,true);
+    for(const name of ["pointerup","pointercancel","lostpointercapture"])window.addEventListener(name,afterPointer,true);
+    return ()=>{
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown",stopGameKeys);
+      document.removeEventListener("keyup",stopGameKeys);
+      document.removeEventListener("focusin",ensureFocus,true);
+      for(const name of ["pointerup","pointercancel","lostpointercapture"])window.removeEventListener(name,afterPointer,true);
+      if(dialog.open)dialog.close();
+      const opener=returnFocus?.current;
+      if(opener?.isConnected && !opener.closest("[inert]") && opener.getClientRects().length && !document.querySelector("dialog:modal")) {
+        opener.focus({preventScroll:true});
+      }
+    };
+  },[returnFocus]);
+  return <dialog ref={ref} tabIndex={-1} id={limited?"club-constrained-layout":"club-score-details"}
+    className="club-details-dialog pointer-events-auto" aria-labelledby="club-details-heading" data-camera-occluder
+    onCancel={e=>{e.preventDefault();if(!limited)close();}}>
+    {children}
+  </dialog>;
 }
 
 export function ClubChrome() {
@@ -57,7 +122,11 @@ export function ClubChrome() {
   const [note, setNote] = useState("");
   const [spin, setSpin] = useState({ x: 0, y: 0 });
   const [infoOpen, setInfoOpen] = useState(false);
-  useEffect(() => { setInfoOpen(false); }, [screen, mode]);
+  const infoButton=useRef<HTMLButtonElement>(null);
+  const shortLayout=useMediaQuery(SHORT_TABLE), constrainedLayout=useMediaQuery(CONSTRAINED_TABLE);
+  const modalBlocking=constrainedLayout || (shortLayout && infoOpen);
+  useEffect(() => { setInfoOpen(false); }, [screen, mode, shortLayout, constrainedLayout, graphicsPaused]);
+  useEffect(() => { if(phase==="pass" || phase==="over")setInfoOpen(false); }, [phase]);
   const cancelPowerPull = useRef<(() => void) | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -76,8 +145,64 @@ export function ClubChrome() {
     return `${n} очков`;
   }
 
+  const scoreGroups=<>{singleRack !== null ? (
+              <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Шары партии">
+                {Array.from({ length: singleRack }, (_, i) => i + 1).map(n => (
+                  <Pip key={n} n={n} down={down.includes(n)} hot={false} />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Сплошные шары">
+                  {SOLIDS.map((n) => (
+                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
+                  ))}
+                </div>
+                <div data-camera-occluder className="flex min-w-0 flex-wrap justify-end gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Полосатые шары">
+                  {STRIPES.map((n) => (
+                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
+                  ))}
+                </div>
+              </>
+            )}</>;
+  const toolAction=(fn:()=>void)=>{
+    cancelPowerPull.current?.();
+    if(shortLayout)setInfoOpen(false);
+    fn();
+  };
+  const tableToolButtons=<>{(mode === "practice" || mode === "daily") && (
+                <button
+                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                  onClick={() => toolAction(()=>tableApi.current?.undo())}
+                >
+                  Назад
+                </button>
+              )}
+              <button
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                disabled={!canReplayFrom(phase, turn)}
+                onClick={() => toolAction(()=>tableApi.current?.replay())}
+              >
+                Повтор
+              </button>
+              <button
+                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                onClick={() => toolAction(()=>tableApi.current?.hint())}
+              >
+                20 очков
+              </button>
+              {(mode === "practice" || mode === "daily" || mode === "nine") && (
+                <button
+                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
+                  onClick={() => toolAction(()=>tableApi.current?.rerack())}
+                >
+                  Снова
+                </button>
+              )}</>;
+  const menuAction=()=>toolAction(()=>tableApi.current?.backToMenu());
+
   return (
-    <div inert={graphicsPaused} className="pointer-events-none absolute inset-0 z-10 flex flex-col">
+    <div inert={graphicsPaused} data-club-phase={phase} data-club-group-critical={mode==="nine" || !!yourGroup} className="pointer-events-none absolute inset-0 z-10 flex flex-col">
       <header className={"flex items-start justify-between gap-2 px-3 pt-2 sm:px-6" + (screen === "table" ? " club-table-header" : "")}>
         <div data-camera-occluder className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
           <p className="font-display text-2xl leading-none tracking-wide text-brass sm:text-3xl">DALVETER</p>
@@ -330,43 +455,26 @@ export function ClubChrome() {
                 </div>
                 <button
                   className="club-info-toggle pointer-events-auto hidden h-11 min-w-11 rounded-xl border border-brass-dim bg-ink px-2 text-sm text-ivory"
+                  ref={infoButton}
                   aria-expanded={infoOpen}
                   aria-controls="club-score-details"
                   aria-label="Информация о ходе и шарах"
-                  onClick={() => setInfoOpen(open => !open)}
+                  onClick={() => { cancelPowerPull.current?.(); setInfoOpen(open => !open); }}
                 >
                   {infoOpen ? "Скрыть" : "Инфо"}
                 </button>
               </div>
             </div>
           </div>
-          <div id="club-score-details" className={"club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24" + (infoOpen ? " club-info-open" : "")}>
-            {singleRack !== null ? (
-              <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Шары партии">
-                {Array.from({ length: singleRack }, (_, i) => i + 1).map(n => (
-                  <Pip key={n} n={n} down={down.includes(n)} hot={false} />
-                ))}
-              </div>
-            ) : (
-              <>
-                <div data-camera-occluder className="flex min-w-0 flex-wrap gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Сплошные шары">
-                  {SOLIDS.map((n) => (
-                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "solids"} />
-                  ))}
-                </div>
-                <div data-camera-occluder className="flex min-w-0 flex-wrap justify-end gap-0.5 rounded-lg bg-ink px-2 py-1" role="group" aria-label="Полосатые шары">
-                  {STRIPES.map((n) => (
-                    <Pip key={n} n={n} down={down.includes(n)} hot={yourGroup === "stripes"} />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-          <PowerPull disabled={graphicsPaused || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
+          {shortLayout && (!infoOpen || graphicsPaused || constrainedLayout || phase==="pass" || phase==="over" || !!result) && <div id="club-score-details" hidden />}
+          {!shortLayout && <div id="club-score-details" className={"club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24" + (infoOpen ? " club-info-open" : "")}>
+            {scoreGroups}
+          </div>}
+          <PowerPull disabled={graphicsPaused || modalBlocking || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
           <div data-camera-occluder className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
             <div className="flex shrink-0 gap-2">
-              <HoldNudge dir={-1} label="Прицел левее" />
-              <HoldNudge dir={1} label="Прицел правее" />
+              <HoldNudge dir={-1} label="Прицел левее" disabled={modalBlocking} />
+              <HoldNudge dir={1} label="Прицел правее" disabled={modalBlocking} />
             </div>
             <button
               className="club-menu h-12 min-w-[44px] shrink-0 rounded-xl border border-brass bg-ink px-2 text-sm font-semibold text-ivory"
@@ -375,41 +483,13 @@ export function ClubChrome() {
               Меню
             </button>
             <div className="club-footer-actions flex h-12 min-w-0 gap-2 overflow-x-auto" role="group" aria-label="Дополнительные инструменты стола">
-              {(mode === "practice" || mode === "daily") && (
-                <button
-                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                  onClick={() => { cancelPowerPull.current?.(); tableApi.current?.undo(); }}
-                >
-                  Назад
-                </button>
-              )}
-              <button
-                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                disabled={!canReplayFrom(phase, turn)}
-                onClick={() => { cancelPowerPull.current?.(); tableApi.current?.replay(); }}
-              >
-                Повтор
-              </button>
-              <button
-                className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                onClick={() => tableApi.current?.hint()}
-              >
-                20 очков
-              </button>
-              {(mode === "practice" || mode === "daily" || mode === "nine") && (
-                <button
-                  className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-3 text-sm text-ivory"
-                  onClick={() => { cancelPowerPull.current?.(); tableApi.current?.rerack(); }}
-                >
-                  Снова
-                </button>
-              )}
+              {!shortLayout && tableToolButtons}
             </div>
             <div className="club-footer-spin shrink-0">
               <SpinPad
                 x={spin.x}
                 y={spin.y}
-                disabled={phase !== "aim"}
+                disabled={graphicsPaused || modalBlocking || phase !== "aim"}
                 onChange={(x, y) => {
                   setSpin({ x, y });
                   tableApi.current?.setSpin(x, y);
@@ -417,6 +497,33 @@ export function ClubChrome() {
               />
             </div>
           </div>
+          {!graphicsPaused && constrainedLayout && (
+            <TableDetailsDialog limited close={()=>{}}>
+              <div className="club-details-top">
+                <h2 id="club-details-heading">Недостаточно места для стола</h2>
+                <button className="club-dialog-action" onClick={menuAction}>Меню</button>
+              </div>
+              <p>Увеличьте доступную область: поверните устройство, если это помогает, или уменьшите масштаб страницы. Партия не сбрасывается. Уже начатый удар или ход клуба продолжится.</p>
+              <p className="club-details-hud">{hud}</p>
+              <p>{sub}</p>
+              {foulNotice && <p className="club-details-foul">Фол: {foulNotice}</p>}
+              {result && <p>{result.detail}</p>}
+            </TableDetailsDialog>
+          )}
+          {!graphicsPaused && !constrainedLayout && shortLayout && infoOpen && phase!=="pass" && phase!=="over" && !result && (
+            <TableDetailsDialog limited={false} close={()=>setInfoOpen(false)} returnFocus={infoButton}>
+              <div className="club-details-top">
+                <h2 id="club-details-heading">Информация и инструменты</h2>
+                <button className="club-dialog-action" onClick={()=>setInfoOpen(false)}>К столу</button>
+              </div>
+              <p className="club-details-hud">{hud} · {coinsLabel(coins)}</p>
+              <p>{sub}</p>
+              {foulNotice && <p className="club-details-foul">Фол: {foulNotice}</p>}
+              <p>{groupLabel} · Забито {pottedCount}/{rackSize}</p>
+              <div className="club-details-pips">{scoreGroups}</div>
+              <div className="club-details-tools" role="group" aria-label="Дополнительные инструменты стола">{tableToolButtons}</div>
+            </TableDetailsDialog>
+          )}
           {phase === "pass" && (
             <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-6">
               <button className="w-full max-w-sm rounded-2xl bg-brass px-6 py-8 text-ink" onClick={() => tableApi.current?.ready()}>
@@ -508,7 +615,7 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
   useEffect(() => { if (disabled) cancel(); }, [disabled, cancel]);
   function enabledNow() {
     const s = useGame.getState();
-    return !disabled && !s.graphicsPaused && s.screen === "table" && s.phase === "aim" && s.turn === "you";
+    return !disabled && !tableModalOpen() && !s.graphicsPaused && s.screen === "table" && s.phase === "aim" && s.turn === "you";
   }
 
   return (
@@ -552,26 +659,36 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
   );
 }
 
-function HoldNudge({ dir, label }: { dir: number; label: string }) {
+function HoldNudge({ dir, label, disabled }: { dir: number; label: string; disabled: boolean }) {
   const timer = useRef(0);
+  const capture=useRef<{el:HTMLButtonElement;id:number}|null>(null);
   function stop() {
     window.clearInterval(timer.current);
     timer.current = 0;
+    const owned=capture.current;capture.current=null;
+    try { if(owned?.el.hasPointerCapture(owned.id))owned.el.releasePointerCapture(owned.id); } catch { /* native pointer ended */ }
   }
   useEffect(() => {
     const unsub = useGame.subscribe((s) => { if (s.graphicsPaused) stop(); });
     window.addEventListener("blur", stop);
-    return () => { unsub(); stop(); window.removeEventListener("blur", stop); };
+    window.addEventListener("resize", stop);
+    window.addEventListener("dv-camera-layout", stop);
+    return () => { unsub(); stop(); window.removeEventListener("blur", stop); window.removeEventListener("resize", stop); window.removeEventListener("dv-camera-layout", stop); };
+
   }, []);
+  useEffect(()=>{ if(disabled)stop(); },[disabled]);
   return (
     <button
+      disabled={disabled}
       className="h-12 min-w-12 rounded-xl border border-brass bg-ink/80 text-lg text-ivory"
       aria-label={label}
       onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        tableApi.current?.nudge(dir);
+        if(disabled || tableModalOpen()) return;
         stop();
-        timer.current = window.setInterval(() => tableApi.current?.nudge(dir), 70);
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { return; }
+        capture.current={el:e.currentTarget,id:e.pointerId};
+        tableApi.current?.nudge(dir);
+        timer.current = window.setInterval(() => { if(tableModalOpen())stop(); else tableApi.current?.nudge(dir); }, 70);
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
@@ -624,6 +741,17 @@ function SpinPad({
   disabled: boolean;
   onChange: (x: number, y: number) => void;
 }) {
+  const capture=useRef<{el:HTMLDivElement;id:number}|null>(null);
+  const release=useCallback(()=>{
+    const owned=capture.current;capture.current=null;
+    try { if(owned?.el.hasPointerCapture(owned.id))owned.el.releasePointerCapture(owned.id); } catch { /* native pointer ended */ }
+  },[]);
+  useEffect(()=>{
+    window.addEventListener("resize",release);
+    window.addEventListener("dv-camera-layout",release);
+    return ()=>{window.removeEventListener("resize",release);window.removeEventListener("dv-camera-layout",release);release();};
+  },[release]);
+  useEffect(()=>{if(disabled)release();},[disabled,release]);
   function setFrom(el: HTMLDivElement, clientX: number, clientY: number) {
     const r = el.getBoundingClientRect();
     const nx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width) * 2 - 1));
@@ -634,14 +762,19 @@ function SpinPad({
     <div
       className="club-spin-pad relative size-20 rounded-full border border-brass bg-ivory/90"
       onPointerDown={(e) => {
-        if (disabled) return;
-        (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+        if (disabled || tableModalOpen()) return;
+        release();
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { return; }
+        capture.current={el:e.currentTarget,id:e.pointerId};
         setFrom(e.currentTarget, e.clientX, e.clientY);
       }}
       onPointerMove={(e) => {
-        if (disabled || e.buttons === 0) return;
+        if (disabled || tableModalOpen() || e.buttons === 0 || capture.current?.id!==e.pointerId) return;
         setFrom(e.currentTarget, e.clientX, e.clientY);
       }}
+      onPointerUp={e=>{if(capture.current?.id===e.pointerId)release();}}
+      onPointerCancel={e=>{if(capture.current?.id===e.pointerId)release();}}
+      onLostPointerCapture={e=>{if(capture.current?.id===e.pointerId)release();}}
       aria-label="Винт и оттяжка"
     >
       <span className="absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass-dim" />

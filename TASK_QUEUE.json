@@ -23,7 +23,7 @@
     "priority": "P1",
     "status": "RESEARCH_PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "analytic slide/roll reference 12 memory tests; calibrated runtime not integrated"
+    "result": "parametric analytical SI free-ball 18 tests+20k; no pool calibration/gameplay integration"
   },
   {
     "id": "BIL-04",
@@ -65,9 +65,9 @@
     "role": "3D Rendering Engineer",
     "task": "renderer visual smoke and camera checks",
     "priority": "P1",
-    "status": "VERIFIED_LOCAL",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "native active recovery 5/5 exact, earlier combined camera layout native PASS; normal core exact PASS"
+    "result": "stable camera and same-match GL; C7 tiny modal interaction exact targeted pass"
   },
   {
     "id": "BIL-09",
@@ -83,18 +83,18 @@
     "role": "UI/UX Designer",
     "task": "portrait/landscape interaction baselines",
     "priority": "P1",
-    "status": "HOLD_C7",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "tiny zoom-equivalent accessibility redesign isolated R6 pending; C6 limitation documented"
+    "result": "R6 4 playable logical widths +1 explicit constraint; final exact browser core pending"
   },
   {
     "id": "BIL-11",
     "role": "Mobile Input Engineer",
     "task": "touch cancellation and repeated shot regression",
     "priority": "P1",
-    "status": "VERIFIED_LOCAL",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "actual short tap/long drag, hotseat and core browser accepted"
+    "result": "R6 stale captured nudge/spin/power and focus, real controls ≥44px"
   },
   {
     "id": "BIL-12",
@@ -141,17 +141,18 @@
     "role": "Persistence Engineer",
     "task": "save migration and corruption tests",
     "priority": "P1",
-    "status": "VERIFIED_LOCAL",
+    "status": "RESEARCH_PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "exact profile transfer21/21, context8/8, direct epoch invalidated; no atomic CAS"
+    "result": "C6 durable protection; C7 concurrent IDB head prototype 13 real browser tests, not runtime migration"
   },
   {
     "id": "BIL-18",
     "role": "Performance Engineer",
     "task": "fixed replay and performance samples",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "RESEARCH_PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "pure low/medium/high/adaptive policy19 checks; software pixel workload only, no hardware performance claim"
   },
   {
     "id": "BIL-19",
@@ -175,18 +176,18 @@
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "VERIFIED_LOCAL",
+    "status": "IN_PROGRESS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "409 local automatic tests plus 28 complete deterministic matches; 68 exact browser checkpoints PASS"
+    "result": "409 local proofs, exact R6 targeted and overall browser pending"
   },
   {
     "id": "BIL-22",
     "role": "CI/CD Engineer",
     "task": "standard free CI on sanitized tree",
     "priority": "P0",
-    "status": "IN_PROGRESS",
+    "status": "READY",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "save exact verified pre-tiny candidate, hosted CI pending"
+    "result": "C7 commit exact branch after final browser"
   },
   {
     "id": "BIL-23",
@@ -202,9 +203,9 @@
     "role": "Independent Code Reviewer",
     "task": "independent audit of standalone and changes",
     "priority": "P0",
-    "status": "VERIFIED_LOCAL",
+    "status": "PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "independent actual browser/native/host/source review; tiny constraint next cycle"
+    "result": "independent exact final acceptance underway"
   },
   {
     "id": "BIL-025",
