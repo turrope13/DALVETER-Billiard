@@ -65,3 +65,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Called-pot equivalence: independent 2240 old/new comparisons exact incl 343 scratches/343 black and 4506 respots. Existing 28 complete deterministic callback matches unchanged.
 - Keyboard aim: actual two baseline keyboard clicks lists did not move guide, isolated exact C11 keyboard Enter/Space matches touch render and restores inverse at 320×568 and 568×320; mouse hold stops, no charge/strike or virtual score change. No physical AT claim.
 - 497 local automation PASS, build/typecheck. Native Android separate compile diagnostic got to APK task but Lint blocks inspection; no acceptably delivered APK/device.
+
+## CYCLE 012 candidate
+- Graphics quality between matches: initial actual native five tiers, same-canvas resize/recovery PASS; explicit developer idle remount RED then scoped GREEN. Final combined artifact exact fresh browser pending; no device FPS.
+- Hint price/keyboard: explicit 20 virtual points and trusted Enter once; exact earlier combined no stroke/duplicate charge. Compact final quality visibility pending.
+- Local exact 516/516 automatic checks, 28/28 complete deterministic callback matches and 656 real physics shots. No real money, no release.

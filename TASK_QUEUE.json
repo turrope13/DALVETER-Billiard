@@ -400,5 +400,45 @@
     "priority": "P2",
     "status": "LOCAL_PASS_C11_CANDIDATE",
     "acceptance": "Exact C10 RED2, isolated C11 GREEN2, final exact browser and pointer/hold no false shot/power/coins"
+  },
+  {
+    "id": "BIL-050",
+    "role": "3D Rendering Engineer",
+    "task": "Session-only selected render tier, actual lost-context target disposal and idle runtime remount reconciliation",
+    "priority": "P1",
+    "status": "LOCAL_PASS_C12_CANDIDATE",
+    "acceptance": "Native combined earlier 5/5, explicit remount RED/GREEN; exact final manifest browser remains pending"
+  },
+  {
+    "id": "BIL-051",
+    "role": "UI/UX Designer",
+    "task": "Clear hint price and accessible graphics quality choices",
+    "priority": "P2",
+    "status": "LOCAL_PASS_C12_CANDIDATE",
+    "acceptance": "Hint charge once, previous actual quality label clipping preserved; final native labels and 200% gate pending"
+  },
+  {
+    "id": "BIL-052",
+    "role": "Android & PWA Engineer",
+    "task": "C9 diagnostic Android shell runtime offline/SAF acceptance",
+    "priority": "P0",
+    "status": "BUILD_PASS_RUNTIME_NOT_RUN",
+    "acceptance": "Standard CI 51442485392 Dbg APK lint+manifest passed; dependency provenance and actual device not verified"
+  },
+  {
+    "id": "BIL-053",
+    "role": "Persistence Engineer",
+    "task": "Reject duplicate decoded JSON keys in shared V1 profile codec",
+    "priority": "P1",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "Native SAF R2 and prospective independent web candidate; not included in C12"
+  },
+  {
+    "id": "BIL-054",
+    "role": "Mobile Input Engineer",
+    "task": "Fix inherited 320dp / 200% Training and menu button overflowing text/target",
+    "priority": "P2",
+    "status": "READY",
+    "acceptance": "Separate final visual proof; do not aggregate with quality label fix"
   }
 ]

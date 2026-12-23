@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import { releaseLostShadow } from "./menu-quality.ts";
 import { GraphicsPause, guardControls, pauseDecision } from "./context-pause.ts";
 
 // Run the actual view transitions against an explicit virtual timer/RAF queue.
@@ -34,6 +35,7 @@ function fixture(callPocket = false, missingCall = false) {
     const safetyClient={cancel:()=>{cancelCalls++;sequence++},isLatest:id=>id===sequence,search:()=>new Promise(resolve=>requests.push({id:++sequence,resolve}))};
     const notices=[],lowestUp=()=>1,canPlace=()=>true,pocketName=id=>"луза "+id,publish=(hud,sub)=>notices.push({hud,sub});
     const beginStroke=(p,fromYou)=>{strokeFromYou=fromYou;strokePower=p;phase='stroke';strokeCalls++};
+    const spot={shadow:{map:null,mapPass:null,dispose(){}}};
     const renderer={getContext:()=>({isContextLost:()=>invalid}),render:()=>{renderTrace.push('render');if(renderFailure)throw Error('GPU not prepared')}};
     const THREE={PMREMGenerator:class{dispose(){}}},makeEnvironment=()=>({texture:{},dispose(){}}),refreshLayout=(force,restoring)=>{renderTrace.push(["layout",force,restoring,graphics.state,lastDpr,lensKey])},syncBalls=dt=>renderTrace.push(["sync",dt]);
     const updateGuide=()=>renderTrace.push("guide"),placeCueVisual=()=>renderTrace.push("cue"),placeCamera=(time,dt)=>renderTrace.push(["camera",dt]);
@@ -47,7 +49,7 @@ function fixture(callPocket = false, missingCall = false) {
      humanStroke:()=>{phase="stroke";turn="you";strokeFromYou=true;called=3},firedShot:()=>{phase="shot";turn="rival";strokeFromYou=false;called=2},
      breakRender:b=>{renderFailure=b},status:()=>({called,notices:[...notices],patches:[...patches],cancelCalls,requests:requests.length,cue:{...cue},angle,phase,strokeCalls,planCalls:[...planCalls],graphics:graphics.state,life,events:[...events],layoutDirty,layoutPending,renderTrace:[...renderTrace]})
     };`;
-  return new Function("GraphicsPause","pauseDecision","initial","placements","callPocket","missingCall",script)(GraphicsPause,pauseDecision,initial,placements,callPocket,missingCall);
+  return new Function("GraphicsPause","pauseDecision","initial","placements","callPocket","missingCall","releaseLostShadow",script)(GraphicsPause,pauseDecision,initial,placements,callPocket,missingCall,releaseLostShadow);
 }
 
 for(const checkpoint of ['wait','glide','post-glide','uncommitted-stroke']) {

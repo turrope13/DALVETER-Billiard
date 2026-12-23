@@ -284,7 +284,7 @@ def main():
                                 score.extend([group.get_by_role("img",name=f"Шар {n}, на столе",exact=True).is_visible() for n in ids])
                             entry["checks"]["all_14_score_pips_visible"]=len(score)==14 and all(score)
                             tools=[]
-                            for tool in ("Назад","Повтор","20 очков","Снова"):
+                            for tool in ("Назад","Повтор","Подсказка 20 очков","Снова"):
                                 ctl=dialog.get_by_role("button",name=tool,exact=True)
                                 tools.append({"label":tool,**hit_control(ctl,width,height)})
                             entry["modal_tools"]=tools

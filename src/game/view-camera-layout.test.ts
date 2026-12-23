@@ -25,6 +25,7 @@ function fixture() {
     const getComputedStyle=()=>({visibility:"visible"});const watched=new Set(),ro={observe(){},unobserve(){}};
     const surface={querySelectorAll:()=>[hud],dispatchEvent:e=>{if(e.type==="dv-camera-layout")dispatches++}};
     camera.setViewOffset=(...a)=>lens.push(a);
+    const qualitySession=null; // legacy layout without an explicit menu choice
     const qualityFor=()=>1,pixelRatioCap=(_q,r)=>r;
     const cancelCanvasGesture=()=>cancels++,resetKeyboard=()=>keyCancels++,pauseGraphics=()=>{pauseCalls++;graphics.running=false};const isUiTarget=()=>false;
     const KeyboardEvent=class {};
