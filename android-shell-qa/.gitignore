@@ -1,0 +1,12 @@
+/web-work/
+/android/.gradle/
+/android/local.properties
+/android/gradle/wrapper/gradle-wrapper.jar
+/android/app/build/
+/android/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+__pycache__/
+/web-repro/

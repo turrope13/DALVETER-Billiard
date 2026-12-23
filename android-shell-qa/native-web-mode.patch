@@ -1,0 +1,25 @@
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -16,7 +16,7 @@
+ 
+ // No worker on the HMR server or insecure/native file:// origins.
+ // An initial controlled navigation is required before offline reload is possible.
+-if (import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigator) {
++if (import.meta.env.PROD && import.meta.env.MODE !== "android" && window.isSecureContext && "serviceWorker" in navigator) {
+   const script = new URL("./sw.js", document.baseURI);
+   void navigator.serviceWorker.register(script, {
+     scope: new URL("./", script).href,
+--- a/src/components/profile-transfer.tsx
++++ b/src/components/profile-transfer.tsx
+@@ -155,6 +155,11 @@
+     }
+   }
+   const busy = view.kind === "reading" || view.kind === "legacy" || view.kind === "preview";
++  // This compile-time Android shell experiment has no file bridge. Never
++  // pretend a browser Blob or unrestricted content URI can save a profile.
++  if (import.meta.env.MODE === "android") return <section className="mt-4 border-t border-brass-dim pt-2 [overflow-wrap:anywhere]" aria-label="Перенос профиля">
++    <p className="text-muted text-sm">Перенос профиля пока недоступен в тестовой версии Android.</p>
++  </section>;
+   return <section className="mt-4 border-t border-brass-dim pt-2 [overflow-wrap:anywhere]">
+     <button type="button" className={action} aria-expanded={open} aria-controls="profile-transfer"
+       onClick={() => {if (!inMenu()) return; reset(); setOpen(!open);}}>Перенос профиля</button>

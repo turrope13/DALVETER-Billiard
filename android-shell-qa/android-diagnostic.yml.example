@@ -1,0 +1,86 @@
+# REVIEW TEMPLATE ONLY: do not activate without root authorization and
+# confirmed public-repository standard runner, zero artifact/cache storage.
+# Place this under .github/workflows/ only on a separate diagnostic branch.
+name: Billiard Android QA diagnostic (no uploads)
+on:
+  push:
+    branches: [petro/android-shell-qa-c10]
+permissions:
+  contents: read
+concurrency:
+  group: billiard-android-shell-qa-c10
+  cancel-in-progress: true
+jobs:
+  debug-compile:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/petro/android-shell-qa-c10'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DALVETER_PUBLIC_STANDARD_RUNNER_CONFIRMED: '1'
+      # Fixed reviewed path after coordinator adds shell files. Adjust only
+      # via review of committed diagnostic branch inventory, not at runtime.
+      SHELL_CANDIDATE_DIR: android-shell-qa
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0 existing reviewed app CI pin
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+          ref: 4dac3d7e499655ab66a963b2f2e8fc50af32a95a
+          path: exact-c9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # existing app CI pin
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Public standard runner and pinned SDK/JDK preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          printf 'JAVA_HOME=%s\n' "$JAVA_HOME" >> "$GITHUB_ENV"
+          printf '%s\n' "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          cd "candidate/$SHELL_CANDIDATE_DIR"
+          sha256sum -c SOURCE_SHA256SUMS
+          scripts/runner_preflight.sh
+      - name: Exact web overlay and deterministic native bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "candidate/$SHELL_CANDIDATE_DIR"
+          scripts/prepare_web_source.sh "$GITHUB_WORKSPACE/exact-c9" web-work
+          (cd web-work; npm ci --ignore-scripts --no-audit --no-fund)
+          scripts/build_native_web.sh web-work
+          # Build the unchanged PWA output for the separate host control.
+          (cd web-work; env -i PATH="$PATH" HOME="$HOME" CI=true TZ=UTC LC_ALL=C node node_modules/vite/bin/vite.js build --mode production --outDir dist-pwa; node scripts/build-sw.mjs dist-pwa)
+          python3 -B scripts/test_shell_host.py
+          python3 -B scripts/stage_native_assets.py --web web-work --out android/app/build/generated/verifiedWeb
+          route_classes=$(mktemp -d)
+          java scripts/SourceCompile.java -d "$route_classes" android/app/src/main/java/ru/dalveter/billiard/qa/LocalRoute.java android/app/build/generated/verifiedWeb/java/ru/dalveter/billiard/qa/VerifiedAssets.java scripts/RouteProbe.java
+          java -cp "$route_classes" ru.dalveter.billiard.qa.RouteProbe
+      - name: Acquire tiny official SHA-pinned wrapper JAR only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "candidate/$SHELL_CANDIDATE_DIR"
+          jar="$RUNNER_TEMP/gradle-8.14.9-wrapper.jar"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-redirs 2 --max-time 60 --output "$jar" https://raw.githubusercontent.com/gradle/gradle/v8.14.9/gradle/wrapper/gradle-wrapper.jar
+          printf '%s  %s\n' ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0 "$jar" | sha256sum -c -
+          scripts/install_verified_wrapper.sh "$jar"
+      - name: Isolated first dependency resolution and diagnostic compile (not trust approval)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "candidate/$SHELL_CANDIDATE_DIR"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-qa"
+          # Bootstrap metadata is trust-on-first-use, not independently reviewed.
+          # No credentials/signing secrets. This first run can expose blocker,
+          # compiler errors, exact graph, or debug build, not release readiness.
+          DALVETER_BOOTSTRAP_DEPENDENCIES=1 android/gradlew --no-daemon --write-locks --write-verification-metadata sha256 :app:checkDebugAarMetadata :app:lintDebug :app:assembleDebug
+          for needed in android/gradle/verification-metadata.xml android/app/gradle.lockfile; do test -s "$needed"; sha256sum "$needed"; done
+          scripts/inspect_debug_apk.sh android/app/build/outputs/apk/debug/app-debug.apk
+          echo 'Dependency review/offline replay, APK install, native worker, SAF, update and physical device NOT_RUN'
+      # Deliberately no actions/upload-artifact, setup-gradle cache, deployment,
+      # signed release, emulator provisioning, or private/profile data.

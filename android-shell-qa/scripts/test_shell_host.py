@@ -1,0 +1,71 @@
+"""Independent host gate: immutable staging and source/manifest audit, no APK fabrication."""
+import json,shutil,tempfile,unittest,sys,xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile
+sys.dont_write_bytecode=True
+from stage_native_assets import ROOT,verify_web_sources,verify_dist,generated_outputs,stage,existing_verifier
+from verify_apk_assets import verify as verify_archive
+WEB=ROOT/'web-work';ANDROID=ROOT/'android'
+A='{http://schemas.android.com/apk/res/android}'
+class ShellPreflight(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  cls.pin=verify_web_sources(WEB);cls.native=verify_dist(WEB,cls.pin);cls.expected,cls.report=generated_outputs(cls.native,cls.pin)
+ def copy_web(self,fn):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d)/'web';shutil.copytree(WEB,root,ignore=shutil.ignore_patterns('node_modules','dist-pwa'))
+   fn(root)
+ def invalid(self,fn,source=False):
+  def check(w):
+   fn(w)
+   with self.assertRaises((ValueError,FileNotFoundError)):
+    if source:verify_web_sources(w)
+    else:verify_dist(w,verify_web_sources(w))
+  self.copy_web(check)
+ def test_exact_native_flavor(self):
+  self.assertEqual(len(self.native),13);self.assertEqual(sum(len(b) for b,_ in self.native.values()),1161182);self.assertNotIn('sw.js',self.native);self.assertNotIn('offline-assets.json',self.native)
+  self.assertNotIn('assets/billiard/sw.js',self.expected);self.assertNotIn('assets/billiard/offline-assets.json',self.expected)
+ def test_unchanged_pwa_reference(self):
+  p=self.pin['pwa_reference'];files=existing_verifier(WEB)(WEB/'dist-pwa',p['version'],p['manifest_sha256'],p['sw_sha256'])
+  self.assertEqual(len(files)-1,15)
+ def test_mutated_src(self):self.invalid(lambda w:(w/'src/main.tsx').write_bytes(b'changed'),True)
+ def test_extra_env(self):self.invalid(lambda w:(w/'.env.android').write_bytes(b'VITE_TEST=1'),True)
+ def test_extra_source(self):self.invalid(lambda w:(w/'src/malicious.ts').write_bytes(b'x'),True)
+ def test_extra_source_directory(self):self.invalid(lambda w:(w/'src/extra').mkdir(),True)
+ def test_missing_worker(self):self.invalid(lambda w:next((w/'dist-android/assets').glob('ai-safety.worker-*.js')).unlink())
+ def test_mutated_dist(self):self.invalid(lambda w:(w/'dist-android/index.html').write_bytes(b'changed'))
+ def test_extra_dist(self):self.invalid(lambda w:(w/'dist-android/other.js').write_bytes(b'other'))
+ def test_extra_dist_directory(self):self.invalid(lambda w:(w/'dist-android/extra').mkdir())
+ def test_symlink_dist(self):
+  def fn(w):p=w/'dist-android/index.html';p.unlink();p.symlink_to(WEB/'dist-android/index.html')
+  self.invalid(fn)
+ def test_pwa_rejected_as_native(self):
+  def fn(w):shutil.rmtree(w/'dist-android');shutil.copytree(WEB/'dist-pwa',w/'dist-android')
+  self.invalid(fn)
+ def test_stage_deterministic_exact_repeat(self):
+  with tempfile.TemporaryDirectory() as d:
+   a,b=Path(d)/'a',Path(d)/'b';stage(a,self.expected);stage(b,self.expected);stage(a,self.expected)
+   for name,blob in self.expected.items():self.assertEqual((a/name).read_bytes(),(b/name).read_bytes());self.assertEqual((a/name).read_bytes(),blob)
+ def test_existing_stage_mutation_blocks(self):
+  with tempfile.TemporaryDirectory() as d:
+   a=Path(d)/'a';stage(a,self.expected);p=a/'assets/billiard/index.html';p.write_bytes(b'changed')
+   with self.assertRaises(ValueError):stage(a,self.expected)
+   self.assertEqual(p.read_bytes(),b'changed')
+ def test_source_manifest_no_permissions_no_providers(self):
+  root=ET.parse(ANDROID/'app/src/main/AndroidManifest.xml').getroot();self.assertEqual(root.findall('uses-permission'),[]);app=root.find('application');self.assertEqual(app.get(A+'usesCleartextTraffic'),'false');self.assertEqual(app.get(A+'allowBackup'),'false');self.assertEqual(len(app.findall('activity')),1);self.assertEqual(app.find('activity').get(A+'exported'),'true');self.assertEqual(app.findall('provider')+app.findall('service')+app.findall('receiver'),[])
+ def test_source_no_js_or_file_bridge(self):
+  s=(ANDROID/'app/src/main/java/ru/dalveter/billiard/qa/MainActivity.java').read_text();self.assertNotIn('addJavascriptInterface(',s);self.assertNotIn('evaluateJavascript(',s);self.assertNotIn('addWebMessageListener(',s);self.assertNotIn('startActivity(',s);self.assertIn('setAllowFileAccess(false)',s);self.assertIn('setAllowContentAccess(false)',s);self.assertIn('setHttpAllowed(false)',s);self.assertIn('loader.shouldInterceptRequest(uri)',s);self.assertIn('w.loadUrl(LocalRoute.ENTRY)',s)
+ def archive_case(self,extra=None,mutate=None):
+  with tempfile.TemporaryDirectory() as d:
+   path=Path(d)/'small-host-archive-fixture.zip';rec=Path(d)/'receipt.json';rec.write_bytes(self.expected['receipt.json'])
+   with ZipFile(path,'w') as z:
+    for name,b in self.expected.items():
+     if name.startswith('assets/'):z.writestr(name,b'bad' if name==mutate else b)
+    if extra:z.writestr(extra,b'unexpected')
+   return verify_archive(path,rec)
+ def test_archive_payload_only(self):self.assertEqual(self.archive_case()['verified_entries'],13)
+ def test_archive_rejects_sw_extra(self):
+  with self.assertRaises(ValueError):self.archive_case(extra='assets/billiard/sw.js')
+ def test_archive_rejects_mutated_asset(self):
+  with self.assertRaises(ValueError):self.archive_case(mutate='assets/billiard/index.html')
+if __name__=='__main__':unittest.main(verbosity=2)

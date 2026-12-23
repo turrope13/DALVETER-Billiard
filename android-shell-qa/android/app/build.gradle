@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+// Scope: isolated debug/QA candidate only. No signing config or publication.
+android {
+    namespace 'ru.dalveter.billiard.qa'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'ru.dalveter.billiard.qa'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0-android-shell-qa'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        debug { debuggable true }
+        release { minifyEnabled false }
+    }
+    lint { abortOnError true }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.18.0' }
+
+// Build-only immutable output tree. No Gradle task invokes npm/network or
+// imports arbitrary dist assets; require an already independently checked native dist.
+def candidate = rootProject.projectDir.parentFile
+def webInput = file(findProperty('dalveterWebDir') ?: new File(candidate, 'web-work'))
+def generated = layout.buildDirectory.dir('generated/verifiedWeb')
+android.sourceSets.main.assets.srcDir(generated.map { it.dir('assets') })
+android.sourceSets.main.java.srcDir(generated.map { it.dir('java') })
+def verifyWeb = tasks.register('prepareVerifiedWeb', Exec) {
+    group = 'verification'
+    description = 'Verify exact Android-flavor assets, stage no SW, generate closed route inventory.'
+    inputs.file new File(candidate, 'native-dist-pin.json')
+    inputs.file new File(candidate, 'scripts/stage_native_assets.py')
+    inputs.dir new File(webInput, 'dist-android')
+    outputs.dir generated
+    outputs.upToDateWhen { false }
+    workingDir candidate
+    commandLine 'python3', '-B', new File(candidate, 'scripts/stage_native_assets.py').absolutePath,
+        '--web', webInput.absolutePath, '--out', generated.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn verifyWeb }
+// Explicitly wire source/assets tasks in addition to preBuild for variants.
+tasks.configureEach { t ->
+    if (t.name ==~ /(?:merge.*Assets|compile.*JavaWithJavac|lint.*)/) { t.dependsOn verifyWeb }
+}
+
+dependencyLocking { lockAllConfigurations() }

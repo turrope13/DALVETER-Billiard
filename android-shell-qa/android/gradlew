@@ -1,0 +1,25 @@
+#!/bin/sh
+# Minimal launcher for separately acquired, official SHA-verified Wrapper JAR.
+# Intentionally no hidden download or dependency install. Wrapper validates ZIP.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+jar="$here/gradle/wrapper/gradle-wrapper.jar"
+expected=ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0
+[ -f "$jar" ] && [ ! -L "$jar" ] || { echo 'Missing reviewed Gradle wrapper JAR; see README.' >&2; exit 1; }
+printf '%s  %s\n' "$expected" "$jar" | sha256sum -c - >/dev/null
+printf '%s  %s\n' '0f821b7493099d86d8a5a658980dbb205b7f7e1eea3b4a388c4ed929e5041786' "$here/gradle/wrapper/gradle-wrapper.properties" | sha256sum -c - >/dev/null
+# An ordinary build must use reviewed dependency locks and verification metadata.
+# First resolution only in an explicitly authorized isolated no-secret job.
+if [ "${DALVETER_BOOTSTRAP_DEPENDENCIES:-}" != 1 ]; then
+    [ -s "$here/gradle/verification-metadata.xml" ] && [ -s "$here/app/gradle.lockfile" ] && [ -s "$here/reviewed-deps.sha256" ] || { echo 'Reviewed dependency hashes/locks missing; first-resolution gate required.' >&2; exit 1; }
+    awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ { bad=1 }
+        $2 == "gradle/verification-metadata.xml" { meta++ ; next }
+        $2 == "app/gradle.lockfile" { lock++ ; next }
+        { bad=1 }
+        END { if (bad || meta!=1 || lock!=1) exit 1 }' "$here/reviewed-deps.sha256"
+    (cd "$here"; sha256sum -c reviewed-deps.sha256)
+fi
+if [ -n "${JAVA_HOME:-}" ]; then java="$JAVA_HOME/bin/java"; javac="$JAVA_HOME/bin/javac"; else java=java; javac=javac; fi
+command -v "$java" >/dev/null && command -v "$javac" >/dev/null || { echo 'Full JDK required, including javac.' >&2; exit 1; }
+cd "$here"
+exec "$java" -Dorg.gradle.appname=gradlew -classpath "$jar" org.gradle.wrapper.GradleWrapperMain "$@"
