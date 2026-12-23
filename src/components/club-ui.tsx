@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject, type ReactNod
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
 import { ProfileTransfer } from "./profile-transfer";
+import { ProfileProgress } from "./profile-progress";
 import { FoulBanner } from "./foul-banner";
 import { CUES, FELTS, STAKE, tableApi, useGame, type CueId, type FeltId } from "@/game/store";
 
@@ -233,7 +234,7 @@ export function ClubChrome() {
 
   return (
     <div inert={graphicsPaused} data-club-phase={phase} data-club-group-critical={mode==="nine" || !!yourGroup} className="pointer-events-none absolute inset-0 z-10 flex flex-col">
-      <header className={"flex items-start justify-between gap-2 px-3 pt-2 sm:px-6" + (screen === "table" ? " club-table-header" : "")}>
+      <header className={"flex items-start justify-between gap-2 px-3 pt-2 sm:px-6" + (screen === "table" ? " club-table-header" : screen === "howto" ? " club-rules-masthead" : "")}>
         <div data-camera-occluder className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
           <p className="font-display text-2xl leading-none tracking-wide text-brass sm:text-3xl">DALVETER</p>
           <p className="text-[10px] tracking-wide text-muted uppercase">DALVETER Billiard</p>
@@ -273,6 +274,7 @@ export function ClubChrome() {
             >
               Правила
             </button>
+            {phase === "attract" && !graphicsPaused && <ProfileProgress />}
             <div className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-brass-dim p-0.5 text-sm">
               {(
                 [

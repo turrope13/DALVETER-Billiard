@@ -14,3 +14,9 @@ C6+ core boundaries: deterministic game physics/rules remain separate from Three
 - Render frame clock now never moves backwards. dt stays within [0,0.05]; initial stale RAF timestamp cannot age visual effect, shot accumulator or replay backwards. No change to physical timestep, trajectory, rules or curve.
 - Rules help is a named DOM section and text-only internal scrolling region; persistent return control restores menu focus, graphics pause suspends focus route. It does not intercept game input or mutate score/profile.
 - Further AI fallback risk validation, rules profile and progression display are separate research/implementation lanes.
+
+## CYCLE 010 candidate
+- Narrow open-table sole-eight outcome in pure rules reducer; normal assigned-group logic and physics unchanged. Independent real callback fixtures use synthetic states and no user data.
+- Derived profile achievements are read-only pure computation; no durable schema, badge awards, virtual currency or writes. Native menu dialog lifecycle is separate from active match and closes on graphics loss. Use existing V1 codec/store unchanged.
+- Rules-only masthead wraps intrinsically on large root font; no changes to gameplay camera occlusion or other screens.
+- Further guarded eight-ball AI worker protocol and native WebView wrapper are isolated experiments requiring actual runtime/device acceptance.

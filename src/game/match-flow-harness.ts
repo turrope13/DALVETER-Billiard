@@ -57,7 +57,7 @@ export function makeHarness(opts:{callPocket?:boolean;policy?:WorkerPolicy;diffi
  type Runtime={
   snap():{phase:string;turn:"you"|"rival";mode:string;balls:physics.Ball[];open:boolean;yourGroup:"solids"|"stripes"|null;isBreak:boolean;called:number|null;kitchenOnly:boolean;shotTicks:number;life:number};
   logs:LogRow[];begin(next:"eight"|"nine"|"hotseat"):void;aim(plan:Plan["plan"],call:number|null):void;hand(point:{x:number;z:number}):void;tick():void;menu():void;ready():void;
-  fixture(balls:physics.Ball[],mode:"eight"|"nine",group:"solids"|"stripes"|null,turn:"you"|"rival",go:boolean):void;
+  fixture(balls:physics.Ball[],mode:"eight"|"nine"|"hotseat",group:"solids"|"stripes"|null,turn:"you"|"rival",go:boolean,fixtureSeat?:0|1):void;
  };
  const fn=new Function(...Object.keys(deps),`
 let balls=[],phase="attract",mode=null,angle=0,power=0,cuePull=0,cueThrust=0,strokeT=0,strokePower=0,strokeSide=0,strokeFollow=0,spinSide=0,spinFollow=0,turn="you",open=true,yourGroup=null,isBreak=true,kitchenOnly=false,shot=makeTrack(),acc=0,shotTime=0,shotTicks=0,life=0,showCue=false,called=null,seat=0,groups=[null,null],passHand=null,strokeFromYou=true,dead=false,aimPocket=-1,undoSnap=null,tape=[],replayT=0,dailyShots=0,lastHit=0,lastCushion=0,lastPotted=0,spaceCharge=false,handX=0,handZ=0,dragging=false,pointerId=-1,pointerLife=-1,pointerPhase=null,origin=null,angle0=0,startHandX=0,startHandZ=0;
@@ -72,7 +72,7 @@ function snap(){return {phase,turn,mode,balls:balls.map(b=>({...b})),open,yourGr
 function tap(point){const event={...point,pointerId:1,isPrimary:true,button:0};onPointerDown(event);onPointerUp(event)}
 function hand(point){if(phase!=="hand")throw Error("hand not expected");tap(point)}
 function aim(plan,call){if(phase!=="aim"||turn!=="you")throw Error("not human aim");if(useGame.getState().callPocket&&(mode==="eight"||mode==="hotseat")&&call!==null)tap(CALL_POCKETS[call]); angle=plan.angle;tableApi.current.setPower(plan.power);tableApi.current.releaseShot()}
-function fixture(table,m,g,t,go){begin(m);balls=table.map(b=>({...b}));isBreak=false;open=g===null;yourGroup=g;turn=t;phase=t==="you"?"aim":"ai";publish("fixture","fixture");if(t==="rival"&&go){if(typeof planRival==="function")planRival(false,false);else scheduleRival(false,false)}}
+function fixture(table,m,g,t,go,fixtureSeat=0){begin(m);balls=table.map(b=>({...b}));isBreak=false;open=g===null;yourGroup=g;turn=t;seat=fixtureSeat;phase=t==="you"?"aim":"ai";publish("fixture","fixture");if(t==="rival"&&go){if(typeof planRival==="function")planRival(false,false);else scheduleRival(false,false)}}
 return {snap,begin,logs,aim,hand,tick,fixture,ready:()=>tableApi.current.ready(),menu:()=>tableApi.current.backToMenu()};
 `);
  const rt=fn(...Object.values(deps)) as Runtime;

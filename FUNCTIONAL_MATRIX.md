@@ -53,3 +53,9 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Timing: isolated C9 negative startup RAF instrumented trace 2 cold contexts raw backdated, clamped effectively zero; no spurious flashes. Actual positive pot and native GL recovery independently passed on frame-only build; exact combined recheck separately. All existing physics match outcomes in host harness unchanged.
 - Rules/tutorial: exact C8 trapped 320×568,568×320,422×195; isolated candidate root text, scrolling and persistent return tested, exact C9 full combined matrix pending.
 - No AI sharp retarget, scoring/rule/profile schema change. 416 local automated checks PASS; all 28 deterministic callback matches complete. Physical Android and APK still NOT RUN.
+
+## CYCLE 010 candidate
+- Club sole-eight correction: independent 123136 reducer grid only2 intended differences, exact real handler32 GREEN after16 of32 on C8; actual chained last colored scratch→seat handoff→eight on fixture state. No complete competitive sport rules claim.
+- Progress: 13 cosmetic achievements and recorded outcomes, no fake history/points award. Exact helper 18 tests plus independent 3 tests, 22425 streak states/large counters; isolated native10/10, pre-masthead combined max counters/text200 2/2. Final combined browser separately.
+- Rules large text: C9 actual three visual failures; C10 isolated 9/9 visual predicates, 78/78 text fragments, five normal sizes PASS. Exact combined matrix underway.
+- 473/473 exact local automated checks and 28/28 callback matches/656 shots; TypeScript/Vite PASS. No physical device or APK acceptance.

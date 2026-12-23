@@ -80,4 +80,12 @@ python3 scripts/qa-browser/rules_help_smoke.py \
   --manifest-version VERSION --manifest-sha256 MANIFEST_SHA256 --worker-sha256 SW_SHA256 \
   --expect-fixed
 ```
-For a saved exact C8 RED-control results JSON, add `--reference-rules-json /path/to/baseline-results.json` to compare all eleven original strings. Use `--only 320x568` etc. for isolated repeat. Extra pinch observation uses `--pinch-only --pinch-dispatch`; browser-native zoom, not Android proof. Optional synthetic `--font-scale 2` remains exploratory (not font/visual acceptance) and may fail if a single wrapped paragraph cannot fit simultaneously; do not weaken the regular reachability assertions. The script uses verified local assets and trusted CDP swipe/tap, keyboard focus/End/Home/Escape and persistent return geometry. No production state/time injection.
+For a saved exact C8 RED-control results JSON, add `--reference-rules-json /path/to/baseline-results.json` to compare all eleven original strings. Use `--only 320x568` etc. for isolated repeat. Extra pinch observation uses `--pinch-only --pinch-dispatch`; browser-native zoom, not Android proof. Optional `--font-scale 2 --only 320x568` now checks all rendered text Range fragments individually instead of requiring a whole long paragraph to fit; checks nine visual geometry predicates including brand/points glyph containment, title word integrity and hit-tested return. This is synthetic root text, not OS font/device acceptance. Preserve regular reachability assertions and explicit partial receipts if using `--skip-viewport`. The script uses verified local assets and trusted CDP swipe/tap, keyboard focus/End/Home/Escape and persistent return geometry. No production state/time injection.
+
+### C10 read-only local progression
+```sh
+python3 scripts/qa-browser/progression_smoke.py \
+  --dist dist --runtime /path/to/verified-browser --output /path/to/new-results \
+  --manifest-version VERSION --manifest-sha256 MANIFEST_SHA256 --worker-sha256 SW_SHA256
+```
+Uses synthetic v1 data, tracked writes, native modal/open/close/focus, small-screen 100/200% geometry, native pinch/context loss, import/export and practice controls; no real user profile. The `--entry-only` switch is for an expected missing-entry RED control, never a substitute for full acceptance.
