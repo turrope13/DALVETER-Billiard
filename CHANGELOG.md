@@ -25,3 +25,8 @@
 - Local licensed variable fonts, bounded procedural font selection and explicit WebGL startup retry.
 - Compact gameplay HUD with expandable score/detail, mode-correct ball pips, selected camera semantics, reduced short-landscape spin pad.
 - Bounded local handoff cards and independent browser test tools; no new runtime packages.
+
+## CYCLE 005 (candidate)
+- Corrects phantom pot behavior at pocket jaws and side lip crossings while maintaining bounded legal corner travel. New trajectory-grid tests and actual geometry controls.
+- Nine-ball rival safety search in local Web Worker, exact plan angle/power, fallback and lifecycle cancellation.
+- Local profile export/import with strict versioned schema, preview/explicit confirmation and write-before-memory replacement; stale/deleted/unreadable records fail closed. No upload.

@@ -1,0 +1,22 @@
+{
+  "scope": "new network-offline controlled production app tab; direct synthetic request to packaged worker, not a played match",
+  "browser": "156.0.8078.79",
+  "manifest_version": "f438f340ca638f44619e21da35487fe2fec53bf3b7f11c152232832d2d878071",
+  "worker_sha256": "69fbc9e92ddd0909d8dcf00a6781223dfe31420d59b51d0bcc413af813f3c889",
+  "server_stopped": true,
+  "offline_http_requests": 0,
+  "reply": {
+    "type": "result",
+    "id": 1,
+    "result": {
+      "status": "found",
+      "plan": {
+        "angle": 0.6493495609228631,
+        "power": 0.55,
+        "place": null
+      },
+      "attempts": 7,
+      "ticks": 587
+    }
+  }
+}

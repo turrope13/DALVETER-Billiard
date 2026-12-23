@@ -20,3 +20,9 @@ Exact previous verified source: 14405a195cb459ad3faea1a619e4e3c8a88c5559. Latest
 | Android APK / RuStore | no APK or native launch in C4 | NOT RUN; no release |
 
 Tests are scoped to exact source or asset manifest; no sum across independent prototypes. See C003/C004 receipts and known issues.
+
+## CYCLE005 candidate delta (base 603e72f9...)
+- Physics R3 218 combined game tests, broad deterministic pocket grid and independent multi-ball checks: PASS specific geometry, not complete CCD.
+- Local Web Worker 9-ball safety, bounded fallback and exact strike: PASS isolated worker/replay and combined tests; final exact C5 browser core 16/16, font 7/7, profile 21/21.
+- Local profile export/import & stale ordinary writes: PASS combined tests and independent 5/5; final exact profile browser 21/21 PASS including two live tabs, no active-match backup or atomic CAS claim.
+- C6 camera and active WebGL loss are not part of C5 source. No native device/FPS.

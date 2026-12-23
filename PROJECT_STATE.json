@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "004",
-  "cycle": "004",
+  "stage": "005",
+  "cycle": "005",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "verified local exact candidate; hosted CI pending",
+  "public_import": "verified exact local candidate; hosted CI pending",
   "apk": "NOT RUN",
   "real_device": "NOT RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-004-cycle-004",
+  "candidate_branch": "petro/stage-005-cycle-005",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -33,20 +33,20 @@
     "index_search_reply_bytes": 371
   },
   "integrated_tests": {
-    "pass": 147,
+    "pass": 218,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "PASS 16/16 exact r3 manifest, 5 dimensions, 12 cache asset hashes, offline reload/new tab, trusted touch/keyboard/AI replay and no false foul, no external requests/errors",
-  "base_commit": "14405a195cb459ad3faea1a619e4e3c8a88c5559",
+  "browser": "PASS 16 core + 7 font/fallback + 21 profile exact frozen C5",
+  "base_commit": "603e72f9aa75e8d5c05f217074ef92054204021b",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "27f4f4c97780a830f16005cb523ac0adb54a67a3e3e79a33e649ff670e2863b8",
+  "offline_asset_version": "729373c8f8859b2f041a385c7ac82635697db8084ea8970369ba1e9aff4143b0",
   "ui_ssr_handler_tests": {
     "pass": 26,
     "fail": 0
@@ -68,5 +68,10 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "PASS 7/7 exact r3 manifest, actual offline font glyphs and disabled WebGL retry"
+  "browser_font_exact": "PASS exact C5 7/7",
+  "independent_cross_tab": {
+    "pass": 5,
+    "fail": 0
+  },
+  "browser_profile_exact": "PASS 21/21, actual two-tab conflict and 320px root text 200% plus real 2x visual zoom"
 }

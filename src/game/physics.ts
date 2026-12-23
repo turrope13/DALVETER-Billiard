@@ -8,6 +8,7 @@ export const HEAD_STRING = -TABLE_L / 4;
 export const FOOT_X = TABLE_L / 4;
 
 const MIN_SPEED = 0.016;
+const SLEEP_SPEED = 0.028;
 const BALL_E = 0.93;
 /** Below this normal speed a cushion absorbs instead of springing the ball back. */
 const CUSHION_DEAD = 0.11;
@@ -94,7 +95,32 @@ function pot(b: Ball, shot: ShotTrack) {
   if (b.id === 0) shot.cuePotted = true;
 }
 
-/** True when the ball has fallen into a jaw. Rail balls must not be captured. */
+const SIDE_CAPTURE_HALF_WIDTH = 0.064;
+// A finite back to the side opening; regular 1/240 s shots reach its front
+// first. A teleported/overshot endpoint behind the mouth is not a score.
+const SIDE_MOUTH_BACK_Z = TABLE_W / 2 + SIDE_CAPTURE_HALF_WIDTH;
+const CORNER_CENTER_X = TABLE_L / 2 - 0.018;
+const CORNER_CENTER_Z = TABLE_W / 2 - 0.018;
+const CORNER_CAPTURE_RADIUS = 0.066;
+
+/** An opening is not a pot: leave a corner rail open only if the moving
+ * center is traveling toward the capture circle. The actual endpoint still
+ * has to be in the circle for tryPocket to credit the shot. */
+function approachesCorner(b: Ball): boolean {
+  const ax = Math.abs(b.x), az = Math.abs(b.z);
+  if (ax <= TABLE_L / 2 - 0.1 || az <= TABLE_W / 2 - 0.1 ||
+      ax > CORNER_CENTER_X + CORNER_CAPTURE_RADIUS || az > CORNER_CENTER_Z + CORNER_CAPTURE_RADIUS) return false;
+  const outgoing = (ax > TABLE_L / 2 - BALL_R && Math.sign(b.x) * b.vx > 0) ||
+    (az > TABLE_W / 2 - BALL_R && Math.sign(b.z) * b.vz > 0);
+  if (!outgoing) return false;
+  const dx = Math.sign(b.x) * CORNER_CENTER_X - b.x;
+  const dz = Math.sign(b.z) * CORNER_CENTER_Z - b.z;
+  const forward = dx * b.vx + dz * b.vz;
+  if (forward <= 0) return false;
+  const cross = dx * b.vz - dz * b.vx;
+  return cross * cross < CORNER_CAPTURE_RADIUS ** 2 * (b.vx * b.vx + b.vz * b.vz);
+}
+
 function tryPocket(b: Ball, shot: ShotTrack): boolean {
   const ax = Math.abs(b.x);
   const az = Math.abs(b.z);
@@ -106,17 +132,17 @@ function tryPocket(b: Ball, shot: ShotTrack): boolean {
     az > TABLE_W / 2 - 0.1 &&
     (ax > xRail - 0.004 || az > zRail - 0.004);
   if (inCorner) {
-    const cx = Math.sign(b.x) * (TABLE_L / 2 - 0.018);
-    const cz = Math.sign(b.z) * (TABLE_W / 2 - 0.018);
+    const cx = Math.sign(b.x) * CORNER_CENTER_X;
+    const cz = Math.sign(b.z) * CORNER_CENTER_Z;
     const dx = b.x - cx;
     const dz = b.z - cz;
-    if (dx * dx + dz * dz < 0.066 * 0.066) {
+    if (dx * dx + dz * dz < CORNER_CAPTURE_RADIUS ** 2) {
       pot(b, shot);
       return true;
     }
   }
 
-  const inSide = ax < 0.064 && az > TABLE_W / 2 - BALL_R * 0.28;
+  const inSide = ax < SIDE_CAPTURE_HALF_WIDTH && az > TABLE_W / 2 - BALL_R * 0.28 && az <= SIDE_MOUTH_BACK_Z;
   if (inSide) {
     pot(b, shot);
     return true;
@@ -178,18 +204,37 @@ function bounceCushion(b: Ball, shot: ShotTrack, axis: "x" | "z") {
   if (shot.firstHit === null && b.id !== 0) shot.railAfter = true;
 }
 
-function resolveBounds(b: Ball, shot: ShotTrack) {
+function resolveBounds(b: Ball, shot: ShotTrack, beforeX: number, beforeZ: number) {
   if (b.potted) return;
-  if (tryPocket(b, shot)) return;
-  if (inJaw(b.x, b.z)) {
-    const limit = 0.12;
-    if (Math.abs(b.x) > TABLE_L / 2 + limit || Math.abs(b.z) > TABLE_W / 2 + limit) {
-      pot(b, shot);
+  // A fast oblique center can cross a solid lip, then land within the side
+  // slot in the same fixed tick. Check the actual segment at the cushion
+  // plane before trusting that endpoint. Leave every other rail alone.
+  const zRail = TABLE_W / 2 - BALL_R;
+  if (Math.abs(beforeZ) <= zRail &&
+      Math.abs(b.z) > zRail && Math.abs(b.x) < SIDE_CAPTURE_HALF_WIDTH) {
+    const side = Math.sign(b.z);
+    const f = (side * zRail - beforeZ) / (b.z - beforeZ);
+    const xAtRail = beforeX + (b.x - beforeX) * f;
+    if (Math.abs(xAtRail) >= SIDE_CAPTURE_HALF_WIDTH) {
+      b.x = xAtRail;
+      b.z = side * zRail;
+      if (side * b.vz > 0) bounceCushion(b, shot, "z");
+      return;
     }
-    return;
   }
+  if (tryPocket(b, shot)) return;
   const xLim = TABLE_L / 2 - BALL_R;
   const zLim = TABLE_W / 2 - BALL_R;
+  if (Math.abs(b.x) <= xLim && Math.abs(b.z) <= zLim) return;
+  const sideLane = Math.abs(b.x) < SIDE_CAPTURE_HALF_WIDTH && Math.abs(b.z) > zLim && Math.abs(b.z) <= SIDE_MOUTH_BACK_Z;
+  if (sideLane || approachesCorner(b)) {
+    if (b.vx * b.vx + b.vz * b.vz >= SLEEP_SPEED ** 2) return;
+    // An underpowered approach can stop short of capture. Return its center
+    // to the playable boundary without awarding a pot or a fictitious rail.
+    b.x = Math.max(-xLim, Math.min(xLim, b.x));
+    b.z = Math.max(-zLim, Math.min(zLim, b.z));
+    return;
+  }
   if (b.x > xLim) {
     b.x = xLim;
     if (b.vx > 0) bounceCushion(b, shot, "x");
@@ -272,9 +317,11 @@ function contactImpulse(a: Ball, b: Ball, shot: ShotTrack, nx: number, nz: numbe
   }
 }
 
-function advanceBalls(balls: Ball[], dt: number): void {
-  for (const b of balls) {
+function advanceBalls(balls: Ball[], dt: number, starts?: Float64Array): void {
+  for (let i = 0; i < balls.length; i++) {
+    const b = balls[i]!;
     if (b.potted) continue;
+    if (starts) { starts[i * 2] = b.x; starts[i * 2 + 1] = b.z; }
     b.x += b.vx * dt;
     b.z += b.vz * dt;
     const sp = Math.hypot(b.vx, b.vz);
@@ -293,8 +340,13 @@ function advanceBalls(balls: Ball[], dt: number): void {
   }
 }
 
+// The solver is synchronous. Reuse 16 balls' worth of start positions for
+// the normal rack without adding per-ball allocations to the fixed step.
+const rackStarts = new Float64Array(16 * 2);
+
 function discreteStep(balls: Ball[], dt: number, shot: ShotTrack): boolean {
-  advanceBalls(balls, dt);
+  const starts = balls.length <= 16 ? rackStarts : new Float64Array(balls.length * 2);
+  advanceBalls(balls, dt, starts);
   for (let iter = 0; iter < 4; iter++) {
     for (let i = 0; i < balls.length; i++) {
       for (let j = i + 1; j < balls.length; j++) {
@@ -302,12 +354,14 @@ function discreteStep(balls: Ball[], dt: number, shot: ShotTrack): boolean {
       }
     }
   }
-  for (const b of balls) resolveBounds(b, shot);
+  for (let i = 0; i < balls.length; i++) {
+    resolveBounds(balls[i]!, shot, starts[2 * i]!, starts[2 * i + 1]!);
+  }
   let awake = false;
   for (const b of balls) {
     if (b.potted) continue;
     const sp = Math.hypot(b.vx, b.vz);
-    if (sp < 0.028) {
+    if (sp < SLEEP_SPEED) {
       b.vx = 0;
       b.vz = 0;
     } else awake = true;

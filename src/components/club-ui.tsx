@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
+import { ProfileTransfer } from "./profile-transfer";
 import { FoulBanner } from "./foul-banner";
 import { CUES, FELTS, STAKE, tableApi, useGame, type CueId, type FeltId } from "@/game/store";
 
@@ -199,6 +200,7 @@ export function ClubChrome() {
             >
               Вибрация: {haptic ? "да" : "нет"}
             </button>
+            {phase === "attract" && <ProfileTransfer />}
           </div>
         </div>
       )}
@@ -282,7 +284,9 @@ export function ClubChrome() {
 
       {storageStatus !== "ready" && (
         <p data-camera-occluder role="status" className="pointer-events-none mx-4 mt-1 max-w-md rounded-lg bg-ink px-3 py-2 text-xs text-brass">
-          {storageStatus === "session-only" ? "Хранилище недоступно: прогресс этой сессии не сохранится." : "Не удалось сохранить прогресс. Следующая попытка сохранения будет автоматической."}
+          {storageStatus === "session-only" ? "Хранилище недоступно: прогресс этой сессии не сохранится."
+            : storageStatus === "conflict" ? "Профиль изменён в другой вкладке. Сохранение здесь остановлено. Чтобы не потерять эту сессию, скачайте её профиль из меню и обновите страницу."
+            : "Не удалось сохранить прогресс. Следующая попытка сохранения будет автоматической."}
         </p>
       )}
 

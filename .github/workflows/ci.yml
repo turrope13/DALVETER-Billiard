@@ -28,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run test:pwa
       - run: npm run test:ui
+      - run: node --test scripts/test-cross-tab-persistence.mjs
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/qa-browser -p test_browser_tools.py
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/handoff -p test_handoff.py
       - run: npm run typecheck

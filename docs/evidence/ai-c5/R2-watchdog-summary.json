@@ -1,0 +1,125 @@
+{
+  "status": "PASS functional legality / documented deadline fallbacks",
+  "scope": "Independent exact bundled worker, not combined C5 app or a phone",
+  "physics_C4_sha256": "7c48ce8b3857bbf4d44b9e171f7cf43713508c3001e9dece5fea92e5a316d771",
+  "physics_C5_sha256": "694ce6eb3d5a0cc2e356f5bc5cf7c23395627e135db5fac09b5460da3ffc2e78",
+  "worker_sha256": "4c796a544b4da7badd3667df72be4b5ca7676464557db3a3a2cdf0fc928499a3",
+  "manifest_version": "b6ea457e503822d3779139c8306641a0245e7dd97b0fb4eced22516a6c036478",
+  "raw_20": {
+    "before_found": 12,
+    "after_found": 13,
+    "after_replayed_legal": 13,
+    "all_differences": [
+      {
+        "name": "seed-4",
+        "changes": [
+          "plan",
+          "ticks",
+          "attempts"
+        ],
+        "before": {
+          "plan": {
+            "angle": 0.7261505430714751,
+            "power": 0.55,
+            "place": null
+          },
+          "ticks": 1658,
+          "attempts": 15
+        },
+        "after": {
+          "plan": {
+            "angle": 0.7111505430714751,
+            "power": 0.55,
+            "place": null
+          },
+          "ticks": 1157,
+          "attempts": 11
+        }
+      },
+      {
+        "name": "seed-7",
+        "changes": [
+          "ticks"
+        ],
+        "before": {
+          "ticks": 2790
+        },
+        "after": {
+          "ticks": 2791
+        }
+      },
+      {
+        "name": "seed-25",
+        "changes": [
+          "status",
+          "plan",
+          "ticks",
+          "attempts"
+        ],
+        "before": {
+          "status": "exhausted",
+          "plan": null,
+          "ticks": 3788,
+          "attempts": 46
+        },
+        "after": {
+          "status": "found",
+          "plan": {
+            "angle": -0.4222056570068997,
+            "power": 0.75,
+            "place": null
+          },
+          "ticks": 2072,
+          "attempts": 20
+        }
+      }
+    ]
+  },
+  "normal_watchdog_350ms": [
+    {
+      "rate": "1x",
+      "found": 12,
+      "replayed": 12,
+      "fallback": 8,
+      "timeouts": [
+        "seed-1",
+        "seed-13"
+      ],
+      "forced_timeout": "timeout",
+      "cancel": "cancelled",
+      "restart": "safety",
+      "median_ms": 170.45000000018626,
+      "max_ms": 415.79999999981374
+    },
+    {
+      "rate": "4x",
+      "found": 12,
+      "replayed": 12,
+      "fallback": 8,
+      "timeouts": [
+        "known",
+        "seed-6"
+      ],
+      "forced_timeout": "timeout",
+      "cancel": "cancelled",
+      "restart": "safety",
+      "median_ms": 140.70000000018626,
+      "max_ms": 685.7999999998137
+    }
+  ],
+  "cold_offline": {
+    "type": "result",
+    "id": 1,
+    "result": {
+      "status": "found",
+      "plan": {
+        "angle": 0.6493495609228631,
+        "power": 0.55,
+        "place": null
+      },
+      "attempts": 7,
+      "ticks": 587
+    }
+  },
+  "node_focused_pass": 29
+}

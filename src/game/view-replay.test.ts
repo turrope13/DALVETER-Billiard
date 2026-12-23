@@ -14,7 +14,7 @@ let phase='ai',turn='rival',life=1,dead=false,mode='eight',open=true,yourGroup=n
 let angle=0,power=0,showCue=false,tape=[[],[]],replayT=0,clock=0,strikes=0,hud='Ход клуба',balls=[];
 const timers=[],frames=[],replayGhosts=[]; const publish=(h,s)=>{hud=h}; const useGame={getState:()=>({difficulty:'club',hud})};
 const window={setTimeout:(fn,delay)=>timers.push({fn,delay})}; const performance={now:()=>clock}; const requestAnimationFrame=(fn)=>frames.push(fn);
-const resetKeyboard=()=>{}; const chooseShot=()=>({angle:1,power:.5,place:null});const shapeShot=p=>p; const lowestUp=()=>1; const cueBall=()=>({});const canPlace=()=>true;
+const resetKeyboard=()=>{}; const chooseShot=()=>({angle:1,power:.5,place:null});const shapeShot=p=>p; const prepareRivalShot=()=>({kind:"ready",plan:{angle:1,power:.5,place:null}}); const lowestUp=()=>1; const cueBall=()=>({});const canPlace=()=>true;
 const beginStroke=()=>{strikes++;phase='stroke'};
 ${scheduleSrc}
 const api={${replaySrc}};

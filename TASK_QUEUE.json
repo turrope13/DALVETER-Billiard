@@ -14,7 +14,7 @@
     "priority": "P1",
     "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "rail rotational symmetry correction, 9 tests; 147 full game PASS; final remote pending"
+    "result": "R3 pocket/side geometry 188268 legal sampled trajectories, 24 focused tests, independent multi-ball 130 checks; no complete CCD claim"
   },
   {
     "id": "BIL-03",
@@ -30,9 +30,9 @@
     "role": "Cushion & Pocket Engineer",
     "task": "pocket boundaries and cushion conservation tests",
     "priority": "P1",
-    "status": "BLOCKED_CANDIDATE",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "14 focused jaw checks pass but 7020 slow off-center genuine pots lost; redesign directed corridor"
+    "result": "R3 directed corner capture and same-tick side crossing; short corner grazing chord remains"
   },
   {
     "id": "BIL-05",
@@ -47,9 +47,9 @@
     "role": "AI Opponent Engineer",
     "task": "AI shot selection and deterministic opponents",
     "priority": "P1",
-    "status": "CANDIDATE_PASS",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "bounded worker safety 24 isolated checks incl view lifecycle; 20 actual browser worker positions; integrate next"
+    "result": "bounded worker nine-ball safety and exact strike; 29 focused, 13/20 raw actual worker positions legal, actual watchdog fallback possible"
   },
   {
     "id": "BIL-07",
@@ -64,9 +64,9 @@
     "role": "3D Rendering Engineer",
     "task": "renderer visual smoke and camera checks",
     "priority": "P1",
-    "status": "PARTIAL",
+    "status": "CANDIDATE_PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "local font start and WebGL retry verified; active context loss and camera frame unresolved"
+    "result": "C6 camera candidate actual 5-size geometry; context loss isolated GL candidate; not integrated C5"
   },
   {
     "id": "BIL-09",
@@ -139,9 +139,9 @@
     "role": "Persistence Engineer",
     "task": "save migration and corruption tests",
     "priority": "P1",
-    "status": "CANDIDATE_PASS",
+    "status": "LOCAL_PASS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "strict codec/atomic import/export 20 isolated checks, UI not integrated"
+    "result": "strict local profile preview/confirm; P0 stale write, external deletion/read denial guarded; 4 RED green and independent 5 PASS; browser pending"
   },
   {
     "id": "BIL-18",
@@ -175,7 +175,7 @@
     "priority": "P0",
     "status": "IN_PROGRESS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "final compact browser exact manifest 27f4f4c9, earlier 2 layout fails corrected"
+    "result": "218 game + 63 other local checks = 281 PASS; exact browser pending"
   },
   {
     "id": "BIL-22",
@@ -184,7 +184,7 @@
     "priority": "P0",
     "status": "READY",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "publish exact tested branch and fresh-run GitHub CI only"
+    "result": "C5 exact CI pending"
   },
   {
     "id": "BIL-23",
@@ -201,7 +201,7 @@
     "priority": "P0",
     "status": "PARTIAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "independent audit of rail/fonts/compact/handoff; visible pips overlap corrected, exact final rerun pending"
+    "result": "independent profile P0 and physics R3 review GO; final exact browser pending"
   },
   {
     "id": "BIL-025",

@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { chooseShot } from "./ai";
+import { chooseShot, type PlannedShot } from "./ai";
+import { prepareRivalShot } from "./rival-prepare";
+import { createBrowserSafetyClient } from "./ai-safety-client";
 import { createAudio } from "./audio";
 import { calledOk, pocketAt } from "./callshot";
 import { applyCue as playCue } from "./cue-stats";
 import { comebackAvailable, refundStake } from "./comeback";
 import { DAILY_HINT, dailyBalls, dailyGoal } from "./daily";
-import { shapeShot } from "./difficulty";
 import { restoreBalls, snapshotBalls, type BallSnap } from "./history";
 import { buyHint, HINT_COST, hintLine } from "./hint";
 import { kitchenRect } from "./kitchen";
@@ -486,6 +487,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   let shotTime = 0;
   let shotTicks = 0;
   let life = 0;
+  const safetyClient = createBrowserSafetyClient();
   let showCue = false;
   let trauma = 0;
   let aimPocket = -1;
@@ -1186,19 +1188,15 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
 
   function scheduleRival(ballInHand: boolean, kitchen: boolean) {
     const token = life;
-    window.setTimeout(() => {
+    const applyPlan = (plan: PlannedShot | null) => {
       if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
-      const group: Group | null = open ? null : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
-      const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
-      const raw = chooseShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, only);
-      if (!raw || (ballInHand && (!raw.place || !canPlace(balls, raw.place.x, raw.place.z, kitchen)))) {
+      if (!plan || (ballInHand && (!plan.place || !canPlace(balls, plan.place.x, plan.place.z, kitchen)))) {
         phase = "over";
         showCue = false;
         power = 0;
         publish("Партия остановлена", "Не найдена допустимая позиция для удара. Вернитесь в меню.");
         return;
       }
-      const plan = shapeShot(raw, useGame.getState().difficulty);
       if (plan.place) {
         const cueB = cueBall();
         cueB.potted = false;
@@ -1216,7 +1214,8 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
         const k = Math.min(1, (performance.now() - t0) / 680);
         const e = 1 - (1 - k) ** 3;
         const d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
-        angle = from + d * e;
+        // Interpolate the visual wrap only; the worker validated the exact target angle.
+        angle = k < 1 ? from + d * e : target;
         power = plan.power * e;
         if (k < 1) requestAnimationFrame(glide);
         else {
@@ -1227,6 +1226,17 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
         }
       };
       requestAnimationFrame(glide);
+    };
+    window.setTimeout(() => {
+      if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
+      const group: Group | null = open ? null : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
+      const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
+      const prepared = prepareRivalShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, useGame.getState().difficulty, mode === "nine", only);
+      if (prepared.kind === "ready") { applyPlan(prepared.plan); return; }
+      void safetyClient.search(prepared.balls, prepared.level, prepared.fallback).then(result => {
+        if (!safetyClient.isLatest(result.requestId)) return;
+        applyPlan(result.plan);
+      });
     }, 560);
   }
 
@@ -1237,6 +1247,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       useGame.getState().patch({ stakeOn: false });
     }
     life++;
+    safetyClient.cancel();
     const today = new Date().toISOString().slice(0, 10);
     balls = next === "nine" ? rackNine() : next === "daily" ? dailyBalls(today) : rackBalls();
     for (const mesh of ballMeshes) mesh.quaternion.identity();
@@ -1307,6 +1318,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     backToMenu: () => {
       resetKeyboard();
       life++;
+      safetyClient.cancel();
       phase = "attract";
       mode = null;
       showCue = false;
@@ -1753,6 +1765,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   return () => {
     dead = true;
     life++;
+    safetyClient.cancel();
     cancelAnimationFrame(raf);
     ro.disconnect();
     unsub();

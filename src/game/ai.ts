@@ -1,5 +1,5 @@
-import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace, findCuePlacement } from "./physics";
-import type { Group } from "./rules";
+import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace, findCuePlacement } from "./physics.ts";
+import type { Group } from "./rules.ts";
 
 export type PlannedShot = {
   angle: number;
@@ -48,14 +48,16 @@ function inside(x: number, z: number): boolean {
   return Math.abs(x) < TABLE_L / 2 - BALL_R - 0.01 && Math.abs(z) < TABLE_W / 2 - BALL_R - 0.01;
 }
 
-export function chooseShot(
+export type ShotChoice = { kind: "direct" | "fallback"; plan: PlannedShot };
+
+export function chooseShotDetailed(
   balls: Ball[],
   group: Group | null,
   open: boolean,
   ballInHand: boolean,
   kitchenOnly: boolean,
   onlyId?: number,
-): PlannedShot | null {
+): ShotChoice | null {
   const cue = balls.find((b) => b.id === 0)!;
   const own = balls.filter((b) => {
     if (b.potted || b.id === 0) return false;
@@ -121,13 +123,21 @@ export function chooseShot(
         : (own[0] ?? balls.find((b) => !b.potted && b.id !== 0));
     if (!target) return null;
     const place = places[0]!;
-    return {
+    return { kind: "fallback", plan: {
       angle: Math.atan2(target.z - place.z, target.x - place.x) + (Math.random() - 0.5) * 0.08,
       power: 0.38,
       place: ballInHand ? place : null,
-    };
+    } };
   }
-  return pick;
+  return { kind: "direct", plan: pick };
+}
+
+/** Retain the original unshaped plan API for human hints and existing callers. */
+export function chooseShot(
+  balls: Ball[], group: Group | null, open: boolean,
+  ballInHand: boolean, kitchenOnly: boolean, onlyId?: number,
+): PlannedShot | null {
+  return chooseShotDetailed(balls, group, open, ballInHand, kitchenOnly, onlyId)?.plan ?? null;
 }
 
 function candidatePlaces(balls: Ball[], kitchenOnly: boolean): { x: number; z: number }[] {

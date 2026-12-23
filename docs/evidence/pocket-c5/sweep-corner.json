@@ -1,0 +1,64 @@
+{
+  "sourceSha256": [
+    "7c48ce8b3857bbf4d44b9e171f7cf43713508c3001e9dece5fea92e5a316d771",
+    "ce6409e3cff1e9f05c7125a3342241cd9817d4af634039056d7816ad1ea40297",
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829"
+  ],
+  "dt": 0.004166666666666667,
+  "anglesDeg": "0..90 inclusive, 0.5 degree steps",
+  "impactOffsetsMetres": "-0.085..+0.085 inclusive, 0.005 m steps",
+  "distancesMetres": [
+    0.12,
+    0.2,
+    0.3,
+    0.45
+  ],
+  "speedsMps": [
+    0.6,
+    0.8,
+    1,
+    1.2,
+    1.4,
+    1.6
+  ],
+  "legal": 124584,
+  "engines": {
+    "c4": {
+      "pot": 65421,
+      "phantom": 3646,
+      "rail": 40672,
+      "sleep": 14845,
+      "timeout": 0,
+      "pastFelt": 4706,
+      "maxPastFeltMetres": 0.11999988954690766,
+      "escapedPocketEnvelope": 4126,
+      "stoppedOutside": 824
+    },
+    "rejected": {
+      "pot": 53689,
+      "phantom": 0,
+      "rail": 56874,
+      "sleep": 14021,
+      "timeout": 0,
+      "pastFelt": 0,
+      "maxPastFeltMetres": 0,
+      "escapedPocketEnvelope": 0,
+      "stoppedOutside": 0
+    },
+    "candidate": {
+      "pot": 65421,
+      "phantom": 0,
+      "rail": 45142,
+      "sleep": 14021,
+      "timeout": 0,
+      "pastFelt": 366,
+      "maxPastFeltMetres": 0.006783150658971282,
+      "escapedPocketEnvelope": 0,
+      "stoppedOutside": 0
+    }
+  },
+  "lostByRejected": 11732,
+  "recoveredOfRejectedLosses": 11732,
+  "allC4GenuineLostByCandidate": 0,
+  "firstUnexpectedExamples": []
+}

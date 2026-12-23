@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { decodeProfile, encodeProfile, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
 
 export type CueId = "ash" | "brass" | "ebony" | "ivory";
 export type FeltId = "club" | "tournament" | "burgundy" | "midnight";
@@ -24,26 +25,7 @@ export const FELTS: { id: FeltId; name: string; price: number; color: string }[]
 
 export const STAKE = 80;
 
-type Persisted = {
-  coins: number;
-  cue: CueId;
-  felt: FeltId;
-  ownedCues: CueId[];
-  ownedFelts: FeltId[];
-  volume: number;
-  shake: boolean;
-  haptic: boolean;
-  camera: CameraMode;
-  wins: number;
-  losses: number;
-  streak: number;
-  bestStreak: number;
-  lastDaily: string;
-  lastChalk: number;
-  difficulty: ClubLevel;
-  callPocket: boolean;
-  dailyBest: number;
-};
+type Persisted = ProfileV1;
 
 const KEY = "dalveter-billiard-v1";
 
@@ -88,21 +70,29 @@ function decode(raw: string | null): Partial<Persisted> {
     };
   } catch { return {}; }
 }
-function load(): { saved: Partial<Persisted>; storage: Storage | null } {
-  if (typeof window === "undefined") return { saved: {}, storage: null };
+function load(): { saved: Partial<Persisted>; storage: Storage | null; raw: string | null } {
+  if (typeof window === "undefined") return { saved: {}, storage: null, raw: null };
   try {
     const storage = localStorage;
-    return { saved: decode(storage.getItem(KEY)), storage };
+    const raw = storage.getItem(KEY);
+    return { saved: decode(raw), storage, raw };
   } catch {
     // Never overwrite a save that was unreadable at the beginning of this session.
-    return { saved: {}, storage: null };
+    return { saved: {}, storage: null, raw: null };
   }
 }
 const initial = load();
 const saved = initial.saved;
+let lastKnownRaw = initial.raw;
+let observedStorageConflict = false;
+// A tab that has observed another writer must reload, never silently merge or retry stale memory.
+function stillOwnsSnapshot(raw: string | null): boolean {
+  if (raw !== lastKnownRaw) observedStorageConflict = true;
+  return !observedStorageConflict;
+}
 
 type State = Persisted & {
-  storageStatus: "ready" | "session-only" | "write-failed";
+  storageStatus: "ready" | "session-only" | "write-failed" | "conflict";
   screen: "menu" | "shop" | "howto" | "table";
   stakeOn: boolean;
   hud: string;
@@ -134,14 +124,13 @@ type State = Persisted & {
   setDailyBest: (shots: number) => void;
 };
 
-function persist(s: State) {
-  if (!initial.storage) return;
-  const data: Persisted = {
+function profileSnapshot(s: State): Persisted {
+  return {
     coins: s.coins,
     cue: s.cue,
     felt: s.felt,
-    ownedCues: s.ownedCues,
-    ownedFelts: s.ownedFelts,
+    ownedCues: [...s.ownedCues],
+    ownedFelts: [...s.ownedFelts],
     volume: s.volume,
     shake: s.shake,
     haptic: s.haptic,
@@ -156,8 +145,20 @@ function persist(s: State) {
     callPocket: s.callPocket,
     dailyBest: s.dailyBest,
   };
+}
+function persist(s: State) {
+  if (!initial.storage) return;
   let status: State["storageStatus"] = "ready";
-  try { initial.storage.setItem(KEY, JSON.stringify(data)); }
+  try {
+    if (observedStorageConflict || !stillOwnsSnapshot(initial.storage.getItem(KEY))) {
+      status = "conflict";
+    } else {
+      // As for import, this rejects observed changes; localStorage has no atomic cross-tab CAS.
+      const raw = JSON.stringify(profileSnapshot(s));
+      initial.storage.setItem(KEY, raw);
+      lastKnownRaw = raw;
+    }
+  }
   catch { status = "write-failed"; }
   if (useGame.getState().storageStatus !== status) useGame.setState({ storageStatus: status });
 }
@@ -317,6 +318,76 @@ export const useGame = create<State>((set, get) => ({
     persist(get());
   },
 }));
+
+/** Snapshot the current in-memory profile, even if persistence is unavailable. */
+export function exportProfileBytes(): Uint8Array {
+  return encodeProfile(profileSnapshot(useGame.getState()), Date.now());
+}
+export type ProfileImportFailure =
+  | { ok: false; reason: "active-match" | "storage-unavailable" | "stale" | "write-failed" | "no-preview" }
+  | { ok: false; reason: "invalid-profile"; code: ProfileCodecError["code"] };
+export type ProfileImportPreview = {
+  token: number; source: DecodedProfile["source"]; current: ProfileV1; incoming: ProfileV1;
+};
+export type ProfileImportPreparation = { ok: true; preview: ProfileImportPreview } | ProfileImportFailure;
+export type ProfileImportCommit = { ok: true } | ProfileImportFailure;
+type PendingImport = { token: number; bytes: Uint8Array; expectedMemory: string; expectedRaw: string | null };
+let pendingImport: PendingImport | null = null;
+let importSequence = 0;
+function importMenu(s: State): boolean { return s.screen === "menu" && s.phase === "attract"; }
+function invalidProfile(error: unknown): ProfileImportFailure {
+  return { ok: false, reason: "invalid-profile", code: error instanceof ProfileCodecError ? error.code : "schema" };
+}
+/** Preview only. Caller must request explicit confirmation before committing this token. */
+export function prepareProfileImport(bytes: Uint8Array, allowLegacyV1 = false): ProfileImportPreparation {
+  pendingImport = null;
+  const s = useGame.getState();
+  if (!importMenu(s)) return { ok: false, reason: "active-match" };
+  if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
+  let decoded: DecodedProfile, canonical: Uint8Array;
+  try {
+    const now = Date.now();
+    decoded = decodeProfile(bytes, { nowMs: now, allowLegacyV1 });
+    canonical = encodeProfile(decoded.profile, now);
+  } catch (error) { return invalidProfile(error); }
+  let raw: string | null;
+  try { raw = initial.storage.getItem(KEY); }
+  catch { return { ok: false, reason: "storage-unavailable" }; }
+  if (!stillOwnsSnapshot(raw)) return { ok: false, reason: "stale" };
+  const current = profileSnapshot(s);
+  const token = ++importSequence;
+  pendingImport = { token, bytes: canonical, expectedMemory: JSON.stringify(current), expectedRaw: raw };
+  return { ok: true, preview: { token, source: decoded.source, current, incoming: decoded.profile } };
+}
+export function cancelProfileImport(token: number): boolean {
+  if (pendingImport?.token !== token) return false;
+  pendingImport = null;
+  return true;
+}
+/** Replace the existing v1 record before publishing any state change. */
+export function commitProfileImport(token: number): ProfileImportCommit {
+  const plan = pendingImport;
+  if (!plan || plan.token !== token) return { ok: false, reason: "no-preview" };
+  pendingImport = null;
+  const s = useGame.getState();
+  if (!importMenu(s)) return { ok: false, reason: "active-match" };
+  if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
+  if (JSON.stringify(profileSnapshot(s)) !== plan.expectedMemory) return { ok: false, reason: "stale" };
+  let profile: ProfileV1;
+  try { profile = decodeProfile(plan.bytes, { nowMs: Date.now() }).profile; }
+  catch (error) { return invalidProfile(error); }
+  const raw = JSON.stringify(profile);
+  let currentRaw: string | null;
+  try { currentRaw = initial.storage.getItem(KEY); }
+  catch { return { ok: false, reason: "storage-unavailable" }; }
+  // localStorage has no atomic cross-tab compare-and-swap.
+  if (!stillOwnsSnapshot(currentRaw) || currentRaw !== plan.expectedRaw) return { ok: false, reason: "stale" };
+  try { initial.storage.setItem(KEY, raw); }
+  catch { return { ok: false, reason: "write-failed" }; }
+  lastKnownRaw = raw;
+  useGame.setState({ ...profile, stakeOn: false, storageStatus: "ready" });
+  return { ok: true };
+}
 
 export type TableApi = {
   startEight: () => void;

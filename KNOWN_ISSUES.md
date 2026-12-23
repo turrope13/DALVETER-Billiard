@@ -24,3 +24,9 @@
 - High-speed near-mouth side and corner escape incorrectly counts a pot. Independent RED fixture and conservative patch candidate exist, not integrated in C004.
 - Bounded AI safety search and worker protocol candidate tested in isolation; not shipped pending integration browser/cancellation checks.
 - Strict profile codec and write-before-memory preview/confirm candidate tested by agent, not wired to UI yet. No public import claim.
+
+### CYCLE005 follow-ups
+- Same-tab/observed cross-tab data protection now covers ordinary persistence; simultaneous localStorage writers still lack atomic CAS. Explicit user export/import is local profile, not active match backup.
+- Corner short grazing chord crossing entirely within a fixed timestep remains a collision limitation.
+- AI 350ms watchdog is best effort; fallback on weak devices can be less competitive. Full mode matches and optional call-pocket fairness need additional tests.
+- Camera and active WebGL restoration are isolated C6 candidates; not shipped here. Full Android/RuStore acceptance not run.

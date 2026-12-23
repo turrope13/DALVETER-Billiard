@@ -4,8 +4,8 @@
     "name": "Chief Architect",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Root integration/handoff",
-    "cycle": "004",
+    "result": "Root integration",
+    "cycle": "005",
     "lane": "root integration"
   },
   {
@@ -13,8 +13,8 @@
     "name": "Physics Mechanics Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Rail symmetry fixed; 147 game tests",
-    "cycle": "004",
+    "result": "R3 physics",
+    "cycle": "005",
     "lane": "Physics"
   },
   {
@@ -22,7 +22,7 @@
     "name": "Spin Physics Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Spin",
     "result": "Analytic motion research only"
   },
@@ -31,9 +31,9 @@
     "name": "Cushion & Pocket Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Physics",
-    "result": "Jaw candidate blocked by slow corner regression; new corridor research"
+    "result": "Directed pocket geometry"
   },
   {
     "role": 5,
@@ -41,7 +41,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "timed replay and exact WPA-profile design; replay integrated",
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Rules"
   },
   {
@@ -49,31 +49,31 @@
     "name": "AI Opponent Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Rules",
-    "result": "Worker safety candidate, no app integration"
+    "result": "Nine-ball safety worker"
   },
   {
     "role": 7,
     "name": "Shot Prediction Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 8,
     "name": "3D Rendering Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
-    "result": "Camera and WebGL active loss research"
+    "cycle": "005",
+    "result": "C6 camera and context loss candidates"
   },
   {
     "role": 9,
     "name": "Material & Asset Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "result": "Licensed font assets verified"
   },
   {
@@ -81,8 +81,8 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Compact HUD local candidate",
-    "cycle": "004",
+    "result": "Profile UI",
+    "cycle": "005",
     "lane": "Design"
   },
   {
@@ -90,7 +90,7 @@
     "name": "Mobile Input Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Design",
     "result": "responsive touch hit-test active QA"
   },
@@ -99,58 +99,58 @@
     "name": "Audio & Haptics Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 13,
     "name": "Game Modes Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 14,
     "name": "Career & Progression Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 15,
     "name": "Game Balance Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 16,
     "name": "Multiplayer Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 17,
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Security",
-    "result": "Profile codec and atomic import candidate"
+    "result": "Strict profile import/export; sticky conflict"
   },
   {
     "role": 18,
     "name": "Performance Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004"
+    "cycle": "005"
   },
   {
     "role": 19,
     "name": "Android & PWA Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Context",
     "result": "PWA manifest/icons integrated, install UI not verified"
   },
@@ -159,8 +159,8 @@
     "name": "Security Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Independent source/license audit",
-    "cycle": "004",
+    "result": "Independent P0 data audit",
+    "cycle": "005",
     "lane": "Security"
   },
   {
@@ -168,16 +168,16 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "CI/QA",
-    "result": "Real browser exact freeze rerun"
+    "result": "C5 exact browser core/font/profile"
   },
   {
     "role": 22,
     "name": "CI/CD Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "CI/QA",
     "result": "Hosted CI pending"
   },
@@ -187,7 +187,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "verified local typography and WPA sources",
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Research"
   },
   {
@@ -195,8 +195,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "004",
+    "cycle": "005",
     "lane": "Independent review",
-    "result": "Independent final acceptance required"
+    "result": "Independent review"
   }
 ]
