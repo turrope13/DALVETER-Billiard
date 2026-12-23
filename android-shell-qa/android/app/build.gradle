@@ -11,6 +11,9 @@ android {
         targetSdk 36
         versionCode 1
         versionName '0.1.0-android-shell-qa'
+        // Isolated runtime test APK only; no target app Java/manifest/resource changes.
+        testApplicationId 'ru.dalveter.billiard.qa.runtime'
+        testInstrumentationRunner 'ru.dalveter.billiard.qa.runtime.QaRuntimeInstrumentation'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -63,4 +66,4 @@ tasks.configureEach { t ->
     if (t.name ==~ /(?:merge.*Assets|compile.*JavaWithJavac|lint.*)/) { t.dependsOn verifyWeb }
 }
 
-dependencyLocking { lockAllConfigurations() }
+dependencyLocking { lockAllConfigurations(); lockMode = LockMode.STRICT }

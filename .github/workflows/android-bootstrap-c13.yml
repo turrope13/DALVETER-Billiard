@@ -1,0 +1,37 @@
+# Isolated bootstrap only: owner/coordinator review before pushing exact branch.
+name: Billiard Android instrumentation compile-only bootstrap (TOFU, no graph or uploads)
+on:
+  push:
+    branches: [petro/android-runtime-bootstrap-c13]
+permissions:
+  contents: read
+concurrency:
+  group: billiard-android-runtime-bootstrap-c13
+  cancel-in-progress: true
+jobs:
+  bootstrap:
+    if: github.repository == 'turrope13/DALVETER-Billiard' && github.event.repository.private == false && github.ref == 'refs/heads/petro/android-runtime-bootstrap-c13'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      DALVETER_PUBLIC_STANDARD_RUNNER_CONFIRMED: '1'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: candidate
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+          ref: 4dac3d7e499655ab66a963b2f2e8fc50af32a95a
+          path: exact-c9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Isolated app and test APK compile-only, fixed status receipt
+        shell: bash
+        run: candidate/android-bootstrap-c13/run_bootstrap.sh candidate exact-c9
+      # No artifact/cache upload, deployment, emulator, APK install,
+      # dependency graph/lock/hash output, trust promotion, strict replay or connected tests.

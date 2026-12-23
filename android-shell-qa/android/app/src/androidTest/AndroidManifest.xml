@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Test APK only. Explicit deny flags instead of relying on Android defaults. -->
+    <application android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:usesCleartextTraffic="false" />
+</manifest>
