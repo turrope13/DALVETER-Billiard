@@ -5,7 +5,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "Root integration",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "root integration"
   },
   {
@@ -14,7 +14,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "Exact C8 focused review/QA; final cross-checks in progress",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Physics"
   },
   {
@@ -22,7 +22,7 @@
     "name": "Spin Physics Engineer",
     "status": "RESEARCH_AVAILABLE",
     "requested_model": null,
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Spin",
     "result": "Isolated timing/visibility and previous analytic/proposed quality research; not runtime"
   },
@@ -31,7 +31,7 @@
     "name": "Cushion & Pocket Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": null,
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Physics",
     "result": "Conservative pocket capture"
   },
@@ -40,40 +40,41 @@
     "name": "Rules Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Combined C10 local rule/progression/Rules visual candidate; browser running",
-    "cycle": "010",
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running",
+    "cycle": "011",
     "lane": "Rules"
   },
   {
     "role": 6,
     "name": "AI Opponent Engineer",
-    "status": "RESEARCH_AVAILABLE",
+    "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Rules",
-    "result": "Separate strict worker, graphics quality and Android architecture evidence; no release/integration claim"
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
   },
   {
     "role": 7,
     "name": "Shot Prediction Engineer",
-    "status": "QUEUED",
-    "requested_model": null,
-    "cycle": "010"
+    "status": "RESULT_AVAILABLE",
+    "requested_model": "gpt-6.2-astra/ultra",
+    "cycle": "011",
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
   },
   {
     "role": 8,
     "name": "3D Rendering Engineer",
     "status": "RESEARCH_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
-    "result": "Separate strict worker, graphics quality and Android architecture evidence; no release/integration claim"
+    "cycle": "011",
+    "result": "Separate Android diagnostic and optional GPU quality tiers; no release/integration claim"
   },
   {
     "role": 9,
     "name": "Material & Asset Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "result": "Exact C8 visual and practice guidance candidate"
   },
   {
@@ -81,8 +82,8 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Combined C10 local rule/progression/Rules visual candidate; browser running",
-    "cycle": "010",
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running",
+    "cycle": "011",
     "lane": "Design"
   },
   {
@@ -90,30 +91,30 @@
     "name": "Mobile Input Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Design",
-    "result": "Combined C10 local rule/progression/Rules visual candidate; browser running"
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
   },
   {
     "role": 12,
     "name": "Audio & Haptics Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "010"
+    "cycle": "011"
   },
   {
     "role": 13,
     "name": "Game Modes Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "010"
+    "cycle": "011"
   },
   {
     "role": 14,
     "name": "Career & Progression Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "result": "Combined C10 local rule/progression/Rules visual candidate; browser running"
   },
   {
@@ -121,21 +122,21 @@
     "name": "Game Balance Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "010"
+    "cycle": "011"
   },
   {
     "role": 16,
     "name": "Multiplayer Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "010"
+    "cycle": "011"
   },
   {
     "role": 17,
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Security",
     "result": "Combined C10 local rule/progression/Rules visual candidate; browser running"
   },
@@ -144,17 +145,17 @@
     "name": "Performance Engineer",
     "status": "RESEARCH_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
-    "result": "Separate strict worker, graphics quality and Android architecture evidence; no release/integration claim"
+    "cycle": "011",
+    "result": "Separate Android diagnostic and optional GPU quality tiers; no release/integration claim"
   },
   {
     "role": 19,
     "name": "Android & PWA Engineer",
     "status": "RESEARCH_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Context",
-    "result": "Separate strict worker, graphics quality and Android architecture evidence; no release/integration claim"
+    "result": "Separate Android diagnostic and optional GPU quality tiers; no release/integration claim"
   },
   {
     "role": 20,
@@ -162,7 +163,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "Independent source/QA review",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Security"
   },
   {
@@ -170,16 +171,16 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "CI/QA",
-    "result": "Combined C10 local rule/progression/Rules visual candidate; browser running"
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
   },
   {
     "role": 22,
     "name": "CI/CD Engineer",
     "status": "QUEUED",
     "requested_model": null,
-    "cycle": "010",
+    "cycle": "011",
     "lane": "CI/QA",
     "result": "Hosted CI pending"
   },
@@ -189,7 +190,7 @@
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
     "result": "Context Mode and geometry research",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Research"
   },
   {
@@ -197,8 +198,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "010",
+    "cycle": "011",
     "lane": "Independent review",
-    "result": "Combined C10 local rule/progression/Rules visual candidate; browser running"
+    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
   }
 ]

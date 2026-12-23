@@ -20,3 +20,8 @@ C6+ core boundaries: deterministic game physics/rules remain separate from Three
 - Derived profile achievements are read-only pure computation; no durable schema, badge awards, virtual currency or writes. Native menu dialog lifecycle is separate from active match and closes on graphics loss. Use existing V1 codec/store unchanged.
 - Rules-only masthead wraps intrinsically on large root font; no changes to gameplay camera occlusion or other screens.
 - Further guarded eight-ball AI worker protocol and native WebView wrapper are isolated experiments requiring actual runtime/device acceptance.
+
+## CYCLE 011 candidate
+- Shared pure called-pot credit/respots used by actual eight Club view reducer and strict worker evaluation. Worker returns a decision; exact original and alternative shot/call kept privately in one-generation client.
+- Opt-in preparation is wired only for sharp assigned closed fallback with no move/ball in hand. Existing nine protocol/evaluator untouched, existing view lifecycle fences apply to resolve/glide/stroke, native loss invalidates pending/accepted job and replan only after explicit resume. Bounded simulation runs in worker, not UI thread; original when uncertain. Deterministic fixtures preserve established match results.
+- HoldNudge native keyboard/semantic detail0 click routes to existing nudge, pointer acts on down/repeat without duplicate click. No new input power/score logic.

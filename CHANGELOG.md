@@ -63,3 +63,10 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Rules 200% root text masthead: intrinsic brand and points wrap without collision, heading words not split, persistent 44px return; five isolated ordinary sizes geometry unchanged and native font200 visual predicates 9/9/line fragments78/78.
 - Exact combined local 473/473 automation, typecheck/build pass, 28 callback matches/656 physics shots. Combined native browser acceptance underway. No strict WPA rule profile, hardware FPS, native Android or signed release.
 - Separate Android SAF/WebView packaging and guarded AI worker labs not part of C10 runtime.
+
+## CYCLE 011 candidate
+- Strict worker-side comparison for sharp Club eight-ball, assigned closed fallback only. Both shaped original and alternative share the same random draws; worker receives cloned board and two saved exact shot/call pairs, returns decision only. Strictly checks both raw/called actual simulated outcomes, 600 ticks/trial and 1200 total, original on uncertain/timeout/reject and no stale strike. Other difficulties, open table, ball in hand, nine path preserve prior preparation. No claim original fallback is always legal.
+- Shared called-pot credit/respot helper used by live view and worker; same old order/geometry. Independent 2240 comparisons (including scratches and eight pots) identical.
+- Keyboard native aim-left/right buttons now handle semantic detail0 click, while touch/mouse pointer down/hold behavior unchanged. Exact C10 RED2 and isolated C11 GREEN2 at320/568, real rendered guide comparison; no duplicate movement or shot.
+- Exact combined local 497/497 automatic, typecheck/build PASS, 28 callback matches/656 physics shots. Independent actual worker-conditioned host tests passed; native strict guard diagnosis and final exact browser acceptance in progress. No full authentic new match outcome claim.
+- Android separate diagnostic stage fix reached Java compile and assembleDebug, but Lint GestureBackNavigation failure blocks acceptance; no inspected APK or device.

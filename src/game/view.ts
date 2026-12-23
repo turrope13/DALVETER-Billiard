@@ -3,12 +3,12 @@ import { GraphicsPause, guardControls, pauseDecision, type GraphicsState } from 
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { chooseShot, type PlannedShot } from "./ai";
-import { prepareRivalShot } from "./rival-prepare";
+import { prepareRivalShotWithEightGuard as prepareRivalShot } from "./rival-prepare";
 import { createBrowserSafetyClient } from "./ai-safety-client";
 import { createAudio } from "./audio";
 import { ballTint, RACK_MARK_QUATERNION } from "./ball-appearance";
 import { EYE_BACK, EYE_FOV, EYE_HEIGHT, eyeShift, overviewFrame, type Rect } from "./camera-frame";
-import { calledOk, pocketAt } from "./callshot";
+import { creditClubPots, pocketAt } from "./callshot";
 import { applyCue as playCue } from "./cue-stats";
 import { comebackAvailable, refundStake } from "./comeback";
 import { DAILY_HINT, dailyBalls, dailyGoal } from "./daily";
@@ -36,7 +36,6 @@ import {
   moving,
   rackBalls,
   spotEight,
-  spotObjectBall,
   step,
   strike,
   type Ball,
@@ -990,29 +989,10 @@ export function startTable(
     publish("Ваш ход", verdict.message, verdict.foul ? verdict.message : null);
   }
 
-  function respot(b: Ball) {
-    const preferred = Array.from({ length: 10 }, (_, i) => ({
-      x: FOOT_X - i * BALL_R * 2.2,
-      z: i % 2 === 0 ? 0 : 0.07,
-    }));
-    preferred.push({ x: FOOT_X, z: 0.16 });
-    spotObjectBall(balls, b.id, 10, BALL_R * 2.2, preferred);
-  }
-
   function applyCalledPots() {
     if (!useGame.getState().callPocket) return;
     if (mode !== "eight" && mode !== "hotseat") return;
-    const keep: number[] = [];
-    for (const id of shot.potted) {
-      if (id === 0) {
-        keep.push(id);
-        continue;
-      }
-      const b = balls.find((ball) => ball.id === id);
-      if (b && called !== null && calledOk(called, b.x, b.z)) keep.push(id);
-      else if (b) respot(b);
-    }
-    shot.potted = keep;
+    shot.potted = creditClubPots(balls, shot.potted, called);
   }
 
   function placeCueAfter(hand: "anywhere" | "kitchen" | null, preferred?: { x: number; z: number }): boolean {
@@ -1321,6 +1301,17 @@ export function startTable(
       const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
       const prepared = prepareRivalShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, useGame.getState().difficulty, mode === "nine", only);
       if (prepared.kind === "ready") { applyPlan(prepared.plan, prepared.calledPocket); return; }
+      if (prepared.kind === "guard-eight") {
+        // The worker has no authority to invent or reshape a stroke. On an
+        // unsupported mode or any uncertain result, the saved original pair
+        // is the fallback; a superseded generation cannot strike at all.
+        if (mode !== "eight") { applyPlan(prepared.original.plan, prepared.original.calledPocket); return; }
+        void safetyClient.compareEight(prepared.balls, prepared.group, prepared.original, prepared.alternative).then(result => {
+          if (!safetyClient.isLatest(result.requestId)) return;
+          applyPlan(result.shot.plan, result.shot.calledPocket);
+        });
+        return;
+      }
       void safetyClient.search(prepared.balls, prepared.level, prepared.fallback).then(result => {
         if (!safetyClient.isLatest(result.requestId)) return;
         applyPlan(result.plan);

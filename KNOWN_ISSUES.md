@@ -62,3 +62,10 @@
 - Rules masthead/heading visual large text targeted fix; actual OS font, cutout/accessibility and full app at 200% remain unverified.
 - Sharp AI alternate worker strict validator now separately isolated; shared actual view adapter and browser cancellation/timeout need independent acceptance. Do not integrate raw geometric alternative, known two premature-eight losses.
 - Android wrapper build/SAF restricted channel in isolated research; current host has no complete SDK or KVM, no APK/device evidence.
+
+### CYCLE 011
+- Strict eight guard avoids known harmful alternatives; previous original fallback remains on timeout/reject and is not guaranteed optimal/legal. Worker deadline on actual slow device, request population frequency and actual native live guard acceptance need separate proof.
+- Rules Club and read-only progression from C10 unchanged; no official sport profile, physical accessibility or Android device proof.
+- Native Android isolated diagnostic assembleDebug task completed but Lint [GestureBackNavigation] rejects legacy Back path. No final verified APK, asset/signature inspection, installation, update, SAF or runtime. Correct Back lifecycle via supported AndroidX dispatcher under independent review, keep permissions/components gate.
+- Runtime graphics quality diagnostic and background lifecycle proposal are separate research; not user settings here.
+

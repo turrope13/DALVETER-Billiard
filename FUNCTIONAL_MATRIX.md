@@ -59,3 +59,9 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Progress: 13 cosmetic achievements and recorded outcomes, no fake history/points award. Exact helper 18 tests plus independent 3 tests, 22425 streak states/large counters; isolated native10/10, pre-masthead combined max counters/text200 2/2. Final combined browser separately.
 - Rules large text: C9 actual three visual failures; C10 isolated 9/9 visual predicates, 78/78 text fragments, five normal sizes PASS. Exact combined matrix underway.
 - 473/473 exact local automated checks and 28/28 callback matches/656 shots; TypeScript/Vite PASS. No physical device or APK acceptance.
+
+## CYCLE 011 candidate
+- Sharp assigned eight-ball fallback: strict actual worker simulation and generation-bound choice; 103 known changed rows94 accept/9 reject including both premature-loss adverse alternatives; independent 154 focused runtime/worker/rules tests plus separate controls not aggregated. Native actual Worker protocol on final verified bytes3/3 (synthetic direct input); actual in-game dispatch diagnosis and complete final browser separate.
+- Called-pot equivalence: independent 2240 old/new comparisons exact incl 343 scratches/343 black and 4506 respots. Existing 28 complete deterministic callback matches unchanged.
+- Keyboard aim: actual two baseline keyboard clicks lists did not move guide, isolated exact C11 keyboard Enter/Space matches touch render and restores inverse at 320×568 and 568×320; mouse hold stops, no charge/strike or virtual score change. No physical AT claim.
+- 497 local automation PASS, build/typecheck. Native Android separate compile diagnostic got to APK task but Lint blocks inspection; no acceptably delivered APK/device.
