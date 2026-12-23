@@ -31,6 +31,10 @@ perms=[p.get(A+'name') for p in r if p.tag.startswith('uses-permission')]
 a=r.find('application'); exported=[(p.tag,p.get(A+'name')) for p in a if p.tag in ('activity','activity-alias','service','receiver','provider') and p.get(A+'exported')=='true']
 components=[(p.tag,p.get(A+'name'),p.get(A+'exported')) for p in a if p.tag in ('activity','activity-alias','service','receiver','provider')]
 print('manifest package:',r.get('package'),'debuggable:',a.get(A+'debuggable'),'permissions:',perms,'exported:',exported,'components:',components)
+print('manifest permission declarations:',[(p.tag,p.get(A+'name'),p.get(A+'protectionLevel')) for p in r if p.tag in ('permission','permission-group','permission-tree')])
+print('manifest uses-permission attributes:',[(p.tag,{key.removeprefix(A):value for key,value in p.attrib.items()}) for p in r if p.tag.startswith('uses-permission')])
+print('manifest application fields:',{key.removeprefix(A):a.get(key) for key in (A+'debuggable',A+'allowBackup',A+'usesCleartextTraffic',A+'enableOnBackInvokedCallback',A+'fullBackupContent')})
+print('manifest component fields:',[(p.tag,{key.removeprefix(A):p.get(key) for key in (A+'name',A+'exported',A+'permission',A+'readPermission',A+'writePermission',A+'authorities') if p.get(key) is not None}) for p in a if p.tag in ('activity','activity-alias','service','receiver','provider')])
 assert r.get('package')=='ru.dalveter.billiard.qa' and a.get(A+'debuggable')=='true'
 assert not perms and a.get(A+'allowBackup')=='false' and a.get(A+'usesCleartextTraffic')=='false'
 assert exported==[('activity','ru.dalveter.billiard.qa.MainActivity')]

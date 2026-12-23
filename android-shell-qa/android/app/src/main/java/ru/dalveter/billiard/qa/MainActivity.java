@@ -1,7 +1,6 @@
 package ru.dalveter.billiard.qa;
 
 import android.annotation.TargetApi;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.res.AssetManager;
 import android.graphics.Color;
@@ -36,6 +35,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.ServiceWorkerClientCompat;
 import androidx.webkit.ServiceWorkerControllerCompat;
 import androidx.webkit.ServiceWorkerWebSettingsCompat;
@@ -50,7 +51,7 @@ import java.util.Map;
 
 /** Bundle-only QA harness. No profile bridge, native JS evaluation, external
  * intent, network permission, or generic document/file access. */
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             + "img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; connect-src 'none'; "
             + "media-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; "
@@ -58,7 +59,6 @@ public final class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(16, 20, 18);
     private FrameLayout root;
     private WebView web;
-    private Runnable backUnregister;
     private AlertDialog backDialog;
     private boolean destroyed;
 
@@ -68,7 +68,9 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(BACKGROUND);
         installInsets();
         setContentView(root);
-        if (Build.VERSION.SDK_INT >= 33) backUnregister = Back33.install(this);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { confirmExit(); }
+        });
         openBundledGame();
     }
 
@@ -285,21 +287,8 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("Закрыть", (d, which) -> finish()).create();
         backDialog.show();
     }
-    @SuppressWarnings("deprecation")
-    @Override public void onBackPressed() { confirmExit(); }
-
-    @TargetApi(33)
-    private static final class Back33 {
-        static Runnable install(MainActivity a) {
-            android.window.OnBackInvokedDispatcher dispatcher = a.getOnBackInvokedDispatcher();
-            android.window.OnBackInvokedCallback callback = a::confirmExit;
-            dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
-            return () -> dispatcher.unregisterOnBackInvokedCallback(callback);
-        }
-    }
     @Override protected void onDestroy() {
         destroyed = true;
-        if (backUnregister != null) backUnregister.run();
         if (backDialog != null) backDialog.dismiss();
         removeWeb();
         super.onDestroy();

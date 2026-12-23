@@ -23,7 +23,15 @@ android {
     lint { abortOnError true }
 }
 
-dependencies { implementation 'androidx.webkit:webkit:1.18.0' }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.18.0'
+    implementation('androidx.activity:activity:1.11.0') {
+        // Optional startup baseline-profile optimization only. Keep the
+        // standalone QA shell's component surface closed; do not globally
+        // exclude transitive modules or remove AndroidX security permissions.
+        exclude group: 'androidx.profileinstaller', module: 'profileinstaller'
+    }
+}
 
 // Pre-stage verified immutable native assets OUTSIDE Gradle's build/output
 // tree. Gradle may pre-create or clean declared output directories. This task

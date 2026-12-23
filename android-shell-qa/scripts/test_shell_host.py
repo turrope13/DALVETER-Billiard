@@ -86,6 +86,34 @@ class ShellPreflight(unittest.TestCase):
   s=(ANDROID/'app/build.gradle').read_text();self.assertIn("new File(candidate, '.verified-native-web')",s);self.assertIn('inputs.dir staged',s);self.assertIn("'--verify-only'",s);self.assertIn("tasks.register('verifyPreparedWeb', Exec)",s);self.assertNotIn('outputs.dir',s);self.assertNotIn("layout.buildDirectory.dir('generated/verifiedWeb')",s)
  def test_source_manifest_no_permissions_no_providers(self):
   root=ET.parse(ANDROID/'app/src/main/AndroidManifest.xml').getroot();self.assertEqual(root.findall('uses-permission'),[]);app=root.find('application');self.assertEqual(app.get(A+'usesCleartextTraffic'),'false');self.assertEqual(app.get(A+'allowBackup'),'false');self.assertEqual(len(app.findall('activity')),1);self.assertEqual(app.find('activity').get(A+'exported'),'true');self.assertEqual(app.findall('provider')+app.findall('service')+app.findall('receiver'),[])
+ def test_single_lifecycle_aware_back_callback(self):
+  s=(ANDROID/'app/src/main/java/ru/dalveter/billiard/qa/MainActivity.java').read_text()
+  self.assertIn('extends ComponentActivity',s)
+  self.assertEqual(s.count('getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true)'),1)
+  self.assertIn('@Override public void handleOnBackPressed() { confirmExit(); }',s)
+  self.assertNotIn('public void onBackPressed()',s);self.assertNotIn('class Back33',s);self.assertNotIn('backUnregister',s)
+  self.assertIn('if (destroyed || isFinishing() || backDialog != null && backDialog.isShowing()) return;',s)
+  self.assertIn('.setMessage("Незавершённая партия не сохраняется.")',s)
+  self.assertIn('.setNegativeButton("Остаться", (d, which) -> {})',s)
+  self.assertIn('.setPositiveButton("Закрыть", (d, which) -> finish()).create()',s)
+  self.assertIn('if (backDialog != null) backDialog.dismiss();',s)
+  app=ET.parse(ANDROID/'app/src/main/AndroidManifest.xml').getroot().find('application')
+  self.assertEqual(app.get(A+'enableOnBackInvokedCallback'),'true')
+ def test_back_dependency_exact_narrow_optional_exclusion(self):
+  s=(ANDROID/'app/build.gradle').read_text()
+  self.assertIn("implementation('androidx.activity:activity:1.11.0')",s);self.assertIn("implementation 'androidx.webkit:webkit:1.18.0'",s)
+  self.assertEqual(s.count("exclude group: 'androidx.profileinstaller', module: 'profileinstaller'"),1)
+  self.assertEqual(s.count('exclude group:'),1)
+  for marker in ('minSdk 24','compileSdk 36','targetSdk 36','lint { abortOnError true }'):
+   self.assertIn(marker,s)
+  self.assertNotIn('disable ',s);self.assertNotIn('resolutionStrategy',s)
+ def test_merged_manifest_reports_permissions_before_strict_gate(self):
+  s=(ROOT/'scripts/inspect_debug_apk.sh').read_text()
+  self.assertIn("manifest permission declarations:",s)
+  self.assertLess(s.index("manifest permission declarations:"),s.index("assert not perms"))
+  self.assertIn("assert not perms and a.get(A+'allowBackup')=='false'",s)
+  self.assertIn("assert exported==[('activity','ru.dalveter.billiard.qa.MainActivity')]",s)
+  self.assertIn('assert len(components)==1',s)
  def test_source_no_js_or_file_bridge(self):
   s=(ANDROID/'app/src/main/java/ru/dalveter/billiard/qa/MainActivity.java').read_text();self.assertNotIn('addJavascriptInterface(',s);self.assertNotIn('evaluateJavascript(',s);self.assertNotIn('addWebMessageListener(',s);self.assertNotIn('startActivity(',s);self.assertIn('setAllowFileAccess(false)',s);self.assertIn('setAllowContentAccess(false)',s);self.assertIn('setHttpAllowed(false)',s);self.assertIn('loader.shouldInterceptRequest(uri)',s);self.assertIn('w.loadUrl(LocalRoute.ENTRY)',s)
  def archive_case(self,extra=None,mutate=None):
