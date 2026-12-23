@@ -265,3 +265,80 @@
 .club-details-pips { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 8px; }
 .club-details-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
 .club-details-tools > button { min-width: 44px; min-height: 44px; }
+
+/* Rules use the available flex height instead of overflowing the hidden page.
+   Only the text region scrolls; the named heading and return target stay put. */
+.club-rules-shell {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 6px;
+  padding-bottom: 12px;
+}
+.club-rules-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.club-rules-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-brass-dim);
+  padding: 8px 12px;
+}
+.club-rules-header h2 {
+  min-width: 0;
+  font-size: clamp(1.25rem, 3.8vw, 1.875rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.club-rules-return {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: .875rem;
+}
+.club-rules-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Reading is native scrolling/zooming, never a custom touch gesture. */
+  touch-action: auto;
+  scrollbar-color: var(--color-brass-dim) var(--color-ink);
+  padding: 12px 16px 16px;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.club-rules-scroll:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: -2px;
+}
+.club-rules-scroll section + section {
+  border-top: 1px solid var(--color-brass-dim);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.club-rules-scroll h3 {
+  color: var(--color-brass);
+  font-size: .875rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.club-rules-scroll ul {
+  list-style: disc;
+  padding-left: 1.125rem;
+  display: grid;
+  gap: 6px;
+}
+.club-rules-scroll li::marker { color: var(--color-brass); }

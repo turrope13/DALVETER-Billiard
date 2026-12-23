@@ -80,5 +80,24 @@
     "name": "Original ball and cloth appearance",
     "license": "original project procedural artwork, no new third-party graphics",
     "status": "C8 seven proper solid/stripe pairs and lighting/cloth guide separation; Three.js existing MIT dependency, no binary or font import"
+  },
+  {
+    "name": "AndroidX WebViewAssetLoader",
+    "url": "https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader",
+    "license": "reference only; no artifact adopted",
+    "status": "C9 architecture research, pinned AndroidX version and actual Android build not yet verified"
+  },
+  {
+    "name": "Capacitor 8 Android",
+    "url": "https://capacitorjs.com/docs/v8/android",
+    "version": "8 documentation",
+    "license": "reference only; no source or package integrated",
+    "status": "C9 option study, exact release/SDK and device gate pending"
+  },
+  {
+    "name": "GitHub public standard runner Android image inventory",
+    "url": "https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md",
+    "license": "reference only",
+    "status": "documented SDK platforms, actual runner acceptance not proved"
   }
 ]

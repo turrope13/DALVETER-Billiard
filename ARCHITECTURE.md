@@ -9,3 +9,8 @@ C6+ core boundaries: deterministic game physics/rules remain separate from Three
 - PMREM lifetime and context ownership unchanged; no additional assets or runtime dependency.
 - Onboarding only changes menu presentation/entry order based on existing completed-match totals; does not alter fees or saved data.
 - Separate view timing, hidden-page lifecycle, quality settings and profile schema V2 require further independent acceptance.
+
+## CYCLE 009 candidate
+- Render frame clock now never moves backwards. dt stays within [0,0.05]; initial stale RAF timestamp cannot age visual effect, shot accumulator or replay backwards. No change to physical timestep, trajectory, rules or curve.
+- Rules help is a named DOM section and text-only internal scrolling region; persistent return control restores menu focus, graphics pause suspends focus route. It does not intercept game input or mutate score/profile.
+- Further AI fallback risk validation, rules profile and progression display are separate research/implementation lanes.

@@ -70,3 +70,14 @@ python3 smoke_browser.py \
 CYCLE006 stable camera changes actual world→CSS projection. Use `smoke_browser_camera.py` (same CLI pins/options as `smoke_browser.py`) for C6+; the old runner's fixed hand placement CSS coordinates are only valid for earlier camera builds. The camera-aware fixture observes actual WebGL uniforms, projects two legal kitchen coordinates, confirms canvas hit targets and preserves every hand/cancel/release, power, replay, false-foul and offline criterion. The separate `camera_smoke.py`, `camera_context_smoke.py`, `active_context_smoke.py`, `profile_context_smoke.py` and `called_pocket_smoke.py` cover camera geometry, actual context loss/resume and call/profile behavior; record exact artifact hashes per run. Extreme tiny HUD redesign is separate and will change the modal assertions in a future cycle.
 
 CYCLE007 uses `smoke_browser_modal.py` for short native Info modal and explicit constrained viewport assertions. It retains standard portrait inline checks, authentic touch/keyboard/worker/offline assertions, and adds short portrait/landscape drawer plus extreme guidance/recovery checks. `short_hud_smoke.py` with explicit --qa-dir, --dist/runtime/output and external hash pins verifies targeted R6 geometry, focus, real gesture cancellation, hotseat hand/foul and native context loss. The older `camera_quality.py` full inline-expanded/422×195 criteria are a pre-modal diagnostic baseline; do not claim extreme playable from that path. Native OS font scaling and real phone remain separate.
+
+### Rules/help reachability regression (C9)
+The original C8 overflow clipped the only return from Rules on 320×568, 568×320 and 422×195. Use the same verified browser runtime and exact built-asset checks as core smoke:
+```sh
+python3 scripts/qa-browser/rules_help_smoke.py \
+  --dist dist --runtime /path/to/verified-browser \
+  --qa-dir scripts/qa-browser --output /path/to/new-results \
+  --manifest-version VERSION --manifest-sha256 MANIFEST_SHA256 --worker-sha256 SW_SHA256 \
+  --expect-fixed
+```
+For a saved exact C8 RED-control results JSON, add `--reference-rules-json /path/to/baseline-results.json` to compare all eleven original strings. Use `--only 320x568` etc. for isolated repeat. Extra pinch observation uses `--pinch-only --pinch-dispatch`; browser-native zoom, not Android proof. Optional synthetic `--font-scale 2` remains exploratory (not font/visual acceptance) and may fail if a single wrapped paragraph cannot fit simultaneously; do not weaken the regular reachability assertions. The script uses verified local assets and trusted CDP swipe/tap, keyboard focus/End/Home/Escape and persistent return geometry. No production state/time injection.
