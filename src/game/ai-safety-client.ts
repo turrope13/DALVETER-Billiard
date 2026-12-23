@@ -2,20 +2,24 @@ import type { Ball } from "./physics.ts";
 import type { ClubLevel } from "./difficulty.ts";
 import type { PlannedShot } from "./ai.ts";
 import { matchingReply, type SafetyRequest } from "./ai-safety-protocol.ts";
+import { matchingEightReply, type EightGuardRequest, type EightPlan } from "./ai-eight-guard-protocol.ts";
+import type { Group } from "./rules.ts";
 
 type WorkerPort = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onmessageerror" | "onerror">;
 type WorkerFactory = () => WorkerPort | null;
 type Timers = { set(fn: () => void, ms: number): unknown; clear(id: unknown): void };
 const timers: Timers = { set: (fn, ms) => globalThis.setTimeout(fn, ms), clear: id => globalThis.clearTimeout(id as ReturnType<typeof setTimeout>) };
 const copyPlan = (plan: PlannedShot): PlannedShot => ({ ...plan, place: plan.place && { ...plan.place } });
-type FallbackReason = "unavailable" | "error" | "cancelled" | "timeout" | "exhausted" | "budget" | "not-ready";
+const copyEight = (shot: EightPlan): EightPlan => ({ plan: { ...shot.plan }, calledPocket: shot.calledPocket });
+type FallbackReason = "unavailable" | "error" | "cancelled" | "timeout" | "exhausted" | "budget" | "not-ready" | "rejected";
 export type WorkerResolution =
   | { requestId: number; source: "safety"; plan: PlannedShot; attempts: number; ticks: number }
   | { requestId: number; source: "fallback"; plan: PlannedShot; reason: FallbackReason };
-type Active = {
-  id: number; worker: WorkerPort; timer: unknown; fallback: PlannedShot;
-  resolve: (value: WorkerResolution) => void;
-};
+export type EightWorkerResolution =
+  | { requestId: number; source: "guarded-eight"; shot: EightPlan; attempts: number; ticks: number }
+  | { requestId: number; source: "fallback"; shot: EightPlan; reason: FallbackReason };
+type Decision<T> = { result: T } | { reason: FallbackReason } | null;
+type Active = { id: number; worker: WorkerPort; timer: unknown; fallback(reason: FallbackReason): void };
 /** One in-flight search; cancel/replace invalidates generation even if old promise resolves. */
 export class SafetyWorkerClient {
   private sequence = 0;
@@ -31,48 +35,80 @@ export class SafetyWorkerClient {
   isLatest(id: number): boolean { return id === this.sequence; }
   cancel(): void {
     this.sequence++;
-    const active = this.active;
-    if (active) this.fallback(active, "cancelled");
+    this.active?.fallback("cancelled");
   }
   search(balls: readonly Ball[], level: ClubLevel, fallback: PlannedShot): Promise<WorkerResolution> {
+    const savedFallback = copyPlan(fallback);
+    return this.start<WorkerResolution>(
+      id => ({ type: "search", id, balls: balls.map(ball => ({ ...ball })), level }),
+      (data, id) => {
+        const reply = matchingReply(data, id);
+        if (!reply) return null;
+        if (reply === "malformed" || reply.type === "error") return { reason: "error" };
+        const result = reply.result;
+        if (result.status !== "found") return { reason: result.status };
+        return { result: { requestId: id, source: "safety", plan: result.plan, attempts: result.attempts, ticks: result.ticks } };
+      },
+      (id, reason) => ({ requestId: id, source: "fallback", plan: savedFallback, reason }),
+    );
+  }
+  compareEight(balls: readonly Ball[], group: Group, original: EightPlan, alternative: EightPlan): Promise<EightWorkerResolution> {
+    const savedOriginal = copyEight(original), savedAlternative = copyEight(alternative);
+    return this.start<EightWorkerResolution>(
+      id => ({ type: "compare-eight", id, balls: balls.map(ball => ({ ...ball })), group,
+        original: copyEight(savedOriginal), alternative: copyEight(savedAlternative) }),
+      (data, id) => {
+        const reply = matchingEightReply(data, id);
+        if (!reply) return null;
+        if (reply === "malformed" || reply.type === "error") return { reason: "error" };
+        const r = reply.result;
+        if (r.status !== "accept") return { reason: r.status === "reject" ? "rejected" : r.status };
+        // No plan or call comes from the response. Authorize only the exact
+        // alternative saved at dispatch, alongside its own pre-shot call.
+        return { result: { requestId: id, source: "guarded-eight", shot: savedAlternative, attempts: r.attempts, ticks: r.ticks } };
+      },
+      (id, reason) => ({ requestId: id, source: "fallback", shot: savedOriginal, reason }),
+    );
+  }
+  /** One generation and one cancellation/watchdog path for both jobs. */
+  private start<T>(
+    request: (id: number) => SafetyRequest | EightGuardRequest,
+    accept: (data: unknown, id: number) => Decision<T>,
+    fallback: (id: number, reason: FallbackReason) => T,
+  ): Promise<T> {
     const id = ++this.sequence;
     const previous = this.active;
-    if (previous) this.fallback(previous, "cancelled");
-    const savedFallback = copyPlan(fallback);
+    if (previous) previous.fallback("cancelled");
     let worker: WorkerPort | null = null;
     try { worker = this.factory(); } catch { /* worker unsupported or blocked */ }
-    if (!worker) return Promise.resolve({ requestId: id, source: "fallback", plan: savedFallback, reason: "unavailable" });
+    if (!worker) return Promise.resolve(fallback(id, "unavailable"));
+    const port = worker;
     return new Promise(resolve => {
-      const current: Active = { id, worker, timer: undefined, fallback: savedFallback, resolve };
+      const current: Active = { id, worker: port, timer: undefined, fallback: reason => finish(fallback(id, reason)) };
+      const finish = (result: T) => {
+        if (this.active !== current) return;
+        this.active = null;
+        this.clock.clear(current.timer);
+        port.onmessage = port.onerror = port.onmessageerror = null;
+        try { port.terminate(); } catch { /* result remains valid */ }
+        resolve(result);
+      };
       this.active = current;
       try {
-        worker.onmessage = event => {
+        port.onmessage = event => {
           if (this.active !== current) return;
-          const reply = matchingReply(event.data, id);
-          if (!reply) return;
-          if (reply === "malformed" || reply.type === "error") { this.fallback(current, "error"); return; }
-          const result = reply.result;
-          if (result.status !== "found") { this.fallback(current, result.status); return; }
-          this.finish(current, { requestId: id, source: "safety", plan: result.plan, attempts: result.attempts, ticks: result.ticks });
+          const decision = accept(event.data, id);
+          if (!decision) return;
+          if ("reason" in decision) current.fallback(decision.reason);
+          else finish(decision.result);
         };
-        worker.onerror = () => this.fallback(current, "error");
-        worker.onmessageerror = () => this.fallback(current, "error");
-        current.timer = this.clock.set(() => this.fallback(current, "timeout"), this.timeoutMs);
-        const request: SafetyRequest = { type: "search", id, balls: balls.map(ball => ({ ...ball })), level };
-        worker.postMessage(request);
-      } catch { this.fallback(current, "error"); }
+        port.onerror = () => current.fallback("error");
+        port.onmessageerror = () => current.fallback("error");
+        current.timer = this.clock.set(() => current.fallback("timeout"), this.timeoutMs);
+        if (this.active === current) port.postMessage(request(id));
+        else this.clock.clear(current.timer);
+      } catch { current.fallback("error"); }
     });
-  }
-  private fallback(active: Active, reason: FallbackReason): void {
-    this.finish(active, { requestId: active.id, source: "fallback", plan: active.fallback, reason });
-  }
-  private finish(active: Active, result: WorkerResolution): void {
-    if (this.active !== active) return;
-    this.active = null;
-    this.clock.clear(active.timer);
-    active.worker.onmessage = active.worker.onerror = active.worker.onmessageerror = null;
-    try { active.worker.terminate(); } catch { /* result remains valid */ }
-    active.resolve(result);
   }
 }
 export function createBrowserSafetyClient(): SafetyWorkerClient {

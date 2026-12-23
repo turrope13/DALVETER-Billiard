@@ -1,4 +1,4 @@
-import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace, findCuePlacement } from "./physics.ts";
+import { BALL_R, TABLE_L, TABLE_W, type Ball, canPlace, findCuePlacement, moving } from "./physics.ts";
 import type { Group } from "./rules.ts";
 
 export type PlannedShot = {
@@ -44,13 +44,36 @@ function blocked(
   return false;
 }
 
+// Geometric first collision of a straight ray with a stationary ball.
+// This is only an alternative candidate filter; the worker validates physics.
+function firstAlong(balls: Ball[], place: { x: number; z: number }, angle: number): Ball | null {
+  const ux = Math.cos(angle), uz = Math.sin(angle);
+  const diameter2 = (2 * BALL_R) ** 2;
+  let first: Ball | null = null, nearest = Infinity;
+  for (const b of balls) {
+    if (b.potted || b.id === 0) continue;
+    const dx = b.x - place.x, dz = b.z - place.z;
+    const along = dx * ux + dz * uz;
+    const across = dx * uz - dz * ux;
+    const disc = diameter2 - across * across;
+    if (along <= 0 || disc <= 0) continue;
+    const contact = Math.max(0, along - Math.sqrt(disc));
+    if (contact < nearest) {
+      nearest = contact;
+      first = b;
+    }
+  }
+  return first;
+}
+
 function inside(x: number, z: number): boolean {
   return Math.abs(x) < TABLE_L / 2 - BALL_R - 0.01 && Math.abs(z) < TABLE_W / 2 - BALL_R - 0.01;
 }
 
 // Pocket IDs use the same order as CALL_POCKETS. Preserve the pre-shot intent
 // alongside the plan, regardless of how the shot is later shaped or plays out.
-export type ShotChoice = { kind: "direct" | "fallback"; plan: PlannedShot; calledPocket: number };
+type CalledPlan = { plan: PlannedShot; calledPocket: number };
+export type ShotChoice = CalledPlan & { kind: "direct" | "fallback"; alternative?: CalledPlan };
 
 export function chooseShotDetailed(
   balls: Ball[],
@@ -59,6 +82,7 @@ export function chooseShotDetailed(
   ballInHand: boolean,
   kitchenOnly: boolean,
   onlyId?: number,
+  suggestVisibleFallback = false,
 ): ShotChoice | null {
   const cue = balls.find((b) => b.id === 0)!;
   const own = balls.filter((b) => {
@@ -127,16 +151,25 @@ export function chooseShotDetailed(
         : (own[0] ?? balls.find((b) => !b.potted && b.id !== 0));
     if (!target) return null;
     const place = places[0]!;
-    // A fallback still declares an intended pocket before striking; nearest
-    // target pocket is a deterministic default when no direct pot was found.
-    const nearest = POCKETS.reduce((a, p, id) =>
-      Math.hypot(p.x - target.x, p.z - target.z) <
-      Math.hypot(POCKETS[a]!.x - target.x, POCKETS[a]!.z - target.z) ? id : a, 0);
-    return { kind: "fallback", calledPocket: nearest, plan: {
-      angle: Math.atan2(target.z - place.z, target.x - place.x) + (Math.random() - 0.5) * 0.08,
-      power: 0.38,
-      place: ballInHand ? place : null,
-    } };
+    const error = (Math.random() - 0.5) * 0.08;
+    const aimAt = (ball: Ball) => Math.atan2(ball.z - place.z, ball.x - place.x) + error;
+    const calledPlan = (ball: Ball): CalledPlan => ({
+      calledPocket: POCKETS.reduce((a, p, id) =>
+        Math.hypot(p.x - ball.x, p.z - ball.z) <
+        Math.hypot(POCKETS[a]!.x - ball.x, POCKETS[a]!.z - ball.z) ? id : a, 0),
+      plan: { angle: aimAt(ball), power: 0.38, place: ballInHand ? place : null },
+    });
+    const base: ShotChoice = { kind: "fallback", ...calledPlan(target) };
+    // Never replace the original fallback synchronously. An opt-in caller
+    // may submit this candidate, paired with the original, to the worker.
+    if (suggestVisibleFallback && !ballInHand && !open && group && onlyId === undefined && own.length > 1 && !moving(balls)) {
+      const first = firstAlong(balls, place, aimAt(target));
+      if (first && !own.includes(first)) {
+        const alternative = own.find(ball => firstAlong(balls, place, aimAt(ball)) === ball);
+        if (alternative) base.alternative = calledPlan(alternative);
+      }
+    }
+    return base;
   }
   return { kind: "direct", plan: pick, calledPocket };
 }

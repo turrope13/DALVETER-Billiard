@@ -89,3 +89,12 @@ python3 scripts/qa-browser/progression_smoke.py \
   --manifest-version VERSION --manifest-sha256 MANIFEST_SHA256 --worker-sha256 SW_SHA256
 ```
 Uses synthetic v1 data, tracked writes, native modal/open/close/focus, small-screen 100/200% geometry, native pinch/context loss, import/export and practice controls; no real user profile. The `--entry-only` switch is for an expected missing-entry RED control, never a substitute for full acceptance.
+
+### C11 keyboard/semantic aim adjustment
+The C10 native button received trusted Enter/Space clicks without any adjustment. `nudge_keyboard_smoke.py` checks actual UI clicks, rendered guide movement and keyboard-versus-touch pixel equivalence, inverse movement, hold release, phase/no power/coin mutation and coexistence of profile menu on 320×568 and568×320. Use the verified browser/asset pins as above:
+```sh
+python3 scripts/qa-browser/nudge_keyboard_smoke.py --qa-dir scripts/qa-browser \
+  --runtime /path/to/verified-browser --dist dist --output /path/to/new-results \
+  --manifest-version VERSION --manifest-sha256 MANIFEST_SHA256 --worker-sha256 SW_SHA256
+```
+QA image analysis uses existing locally reviewed NumPy 2.3.5 and Pillow 13.0.0, Playwright 1.62.0; these are QA-only, not app dependencies. Do not fetch arbitrary test packages or weaken pixel/state assertions. Trusted Chromium keyboard/semantic detail=0, touch and mouse are verified independently; physical TalkBack acceptance separate.

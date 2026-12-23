@@ -729,6 +729,11 @@ function HoldNudge({ dir, label, disabled }: { dir: number; label: string; disab
       disabled={disabled}
       className="h-12 min-w-12 rounded-xl border border-brass bg-ink/80 text-lg text-ivory"
       aria-label={label}
+      onClick={(e) => {
+        // Keyboard/semantic button activation has no pointer down. Pointer clicks
+        // already nudged on down (and may have repeated), so never apply them twice.
+        if (e.detail === 0 && !disabled && !tableModalOpen()) tableApi.current?.nudge(dir);
+      }}
       onPointerDown={(e) => {
         if(disabled || tableModalOpen()) return;
         stop();
