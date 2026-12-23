@@ -30,3 +30,9 @@
 - Corrects phantom pot behavior at pocket jaws and side lip crossings while maintaining bounded legal corner travel. New trajectory-grid tests and actual geometry controls.
 - Nine-ball rival safety search in local Web Worker, exact plan angle/power, fallback and lifecycle cancellation.
 - Local profile export/import with strict versioned schema, preview/explicit confirmation and write-before-memory replacement; stale/deleted/unreadable records fail closed. No upload.
+
+## CYCLE 006 (candidate)
+- Stable camera framing based on actual HUD occluders; correct live layout on resize and cancellation of stale placement/charge.
+- Native graphics-context pause and explicit resume of the same match; cancels uncommitted actions, retains committed shots and scores, guards worker and profile lifecycle.
+- Swept short grazing corner entry recovery with conservative concurrent-event guards; no universal TOI claim.
+- Equal club called-pocket rules for AI/player, deliberate short order tap versus long aim gesture, exact plan applied; full deterministic callback match fixtures.

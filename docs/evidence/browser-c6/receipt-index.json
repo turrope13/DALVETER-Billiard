@@ -1,0 +1,55 @@
+{
+  "scope": "exact local Chromium pre-tiny HUD; software rendering, not real Android/hardware FPS",
+  "manifest": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454",
+  "receipts": {
+    "core": {
+      "sha256": "1597755fcad4a7a21b9f739693ac82ff1f82ed8e2a133c2536a96d64efcf8be6",
+      "status": "PASS",
+      "steps": 16,
+      "version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454"
+    },
+    "font": {
+      "sha256": "923be542a6bd5b724fe70cb508f2605e96830f5de9329a8200a09946b98dcf4f",
+      "status": "PASS",
+      "steps": 7,
+      "version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454"
+    },
+    "profile_transfer": {
+      "sha256": "967dcec70f96cd4e5aa094ecc9340ed384d5b3a52c5bbba0d4f5f88c56ab4743",
+      "status": "PASS",
+      "steps": 21,
+      "version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454"
+    },
+    "profile_context": {
+      "sha256": "c03e8c52fc0085d6078dc1bfe7c8c0837a15846ea2b43fcf95a767a6c5cd3ac3",
+      "status": "PASS",
+      "steps": 8,
+      "version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454"
+    },
+    "called_pocket": {
+      "sha256": "56049ae15949f72808cbc5be549c9f2a8900a4cc01e9f15b116c1935a1074265",
+      "status": "PASS",
+      "steps": 11,
+      "version": "8437adf5bc412aaf865986020d61b913e9ed2eac1ee71942ab99ecdf255c8454"
+    },
+    "gl_summary": {
+      "sha256": "7b28f179cf4d0b233b6bc92b1184dee0e8a20bd2d6a8a06f029fd0639f72131e",
+      "status": "PASS_EXACT_NATIVE_WEBGL_ACTIVE_RECOVERY",
+      "steps": 0,
+      "version": "see summary"
+    },
+    "native_pwa_upgrade": {
+      "sha256": "418e0303e1cf64eb9d1d782dfb05b49b0056057e9785ec8a02e1072447f9af8e",
+      "status": "PASS",
+      "steps": 8,
+      "version": "729373c8... to exact 8437adf5..."
+    }
+  },
+  "native_gl_cases": 5,
+  "known_limitations": [
+    "extreme 2x reflow underlying table unusable in pre-tiny HUD",
+    "full DOM rack-to-result not run; deterministic callback host matches separate",
+    "no Android/APK"
+  ],
+  "browser_total": 76
+}

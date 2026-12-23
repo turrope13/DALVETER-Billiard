@@ -30,3 +30,9 @@
 - Corner short grazing chord crossing entirely within a fixed timestep remains a collision limitation.
 - AI 350ms watchdog is best effort; fallback on weak devices can be less competitive. Full mode matches and optional call-pocket fairness need additional tests.
 - Camera and active WebGL restoration are isolated C6 candidates; not shipped here. Full Android/RuStore acceptance not run.
+
+### CYCLE006 follow-ups
+- Extremely short reflow viewports 422×195 and 390×422 may not expose usable table/control geometry. Explicit constrained layout and accessible HUD redesign candidate pending.
+- Physical phone FPS, Android/PWA install, full native device acceptance remain unverified. Context restore on software WebGL is not device GPU proof.
+- Full official WPA discipline implementation remains separate; optional club called-pocket policy differs from WPA.
+- Concurrent ball/rail/pocket events intentionally fall back to existing R3; no full exact time-of-impact solver. Host CPU cost of swept check was ~9% on one lab benchmark, not phone FPS.

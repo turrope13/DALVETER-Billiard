@@ -1,10 +1,12 @@
 import * as THREE from "three";
+import { GraphicsPause, guardControls, pauseDecision, type GraphicsState } from "./context-pause";
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { chooseShot, type PlannedShot } from "./ai";
 import { prepareRivalShot } from "./rival-prepare";
 import { createBrowserSafetyClient } from "./ai-safety-client";
 import { createAudio } from "./audio";
+import { EYE_BACK, EYE_FOV, EYE_HEIGHT, eyeShift, overviewFrame, type Rect } from "./camera-frame";
 import { calledOk, pocketAt } from "./callshot";
 import { applyCue as playCue } from "./cue-stats";
 import { comebackAvailable, refundStake } from "./comeback";
@@ -40,7 +42,7 @@ import {
   type ShotTrack,
 } from "./physics";
 import { judge, type Group } from "./rules";
-import { FELTS, STAKE, tableApi, useGame, type CueId, type FeltId, type TableMode } from "./store";
+import { FELTS, STAKE, tableApi, useGame, type CueId, type FeltId, type TableApi, type TableMode } from "./store";
 
 const COLORS: Record<number, string> = {
   1: "#e2b423",
@@ -62,7 +64,12 @@ const CUE_LOOK: Record<CueId, { shaft: string; butt: string; wrap: string }> = {
 
 type Phase = "attract" | "aim" | "shot" | "hand" | "ai" | "over" | "stroke" | "pass" | "replay";
 
-export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies = FALLBACK_TABLE_FONTS): () => void {
+export type TableRuntime = (() => void) & { resumeGraphics: () => boolean };
+export function startTable(
+  canvas: HTMLCanvasElement,
+  fonts: TableFontFamilies = FALLBACK_TABLE_FONTS,
+  onGraphicsState: (state: GraphicsState) => void = () => {},
+): TableRuntime {
   const audio = createAudio();
   audio.setVolume(useGame.getState().volume);
 
@@ -78,8 +85,20 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   scene.background = new THREE.Color("#12110f");
   scene.fog = new THREE.Fog("#12110f", 5.2, 10);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.045).texture;
+  function makeEnvironment() {
+    const generator = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    try { return generator.fromScene(room, 0.045); }
+    finally { room.dispose(); generator.dispose(); }
+  }
+  let environmentTarget: ReturnType<typeof makeEnvironment> | null = makeEnvironment();
+  scene.environment = environmentTarget.texture;
+  function releaseEnvironment() {
+    const old = environmentTarget;
+    environmentTarget = null;
+    scene.environment = null;
+    old?.dispose();
+  }
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   camera.position.set(0.2, 1.7, 2.15);
@@ -523,6 +542,8 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   let clock = performance.now();
   let raf = 0;
   let dead = false;
+  const graphics = new GraphicsPause();
+  let pendingRival: { ballInHand: boolean; kitchen: boolean; cue: Ball; angle: number } | null = null;
 
   const keys = new Set<string>();
   let dragging = false;
@@ -532,7 +553,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   let startHandX = 0;
   let startHandZ = 0;
   let angle0 = 0;
-  let origin: { x: number; z: number } | null = null;
+  let origin: { x: number; z: number; dragged: boolean } | null = null;
   let spaceCharge = false;
   let handX = 0;
   let handZ = 0;
@@ -560,18 +581,71 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   applyFelt(useGame.getState().felt);
   applyCue(useGame.getState().cue);
 
-  function resize() {
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
-    const dpr = pixelRatioCap(qualityFor(w, navigator.hardwareConcurrency || 8), window.devicePixelRatio || 1);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  }
-  const ro = new ResizeObserver(resize);
+  const surface = canvas.parentElement ?? document.body;
+  let geometryKey = "", layoutDirty = true, layoutPending = true;
+  let area = overviewFrame(1,1,[],TABLE_L,TABLE_W);
+  let eyeOffset: [number,number] = [0,0];
+  let screenW = 0, screenH = 0, lastDpr = 0;
+  let lensKey = "";
+  const watched = new Set<Element>();
+  const ro = new ResizeObserver(() => { layoutDirty = true; });
   ro.observe(canvas);
-  resize();
+  // Ignore animation style writes to the power gauge; only geometry-affecting structural
+  // changes and sizes of actual HUD occluders invalidate this bounded computation.
+  const mo = new MutationObserver(records => {
+    if (records.some(r => r.attributeName!=="style" || !(r.target instanceof Element) || r.target.id!=="dv-power")) layoutDirty=true;
+  });
+  mo.observe(surface,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","hidden","style","data-camera-occluder"]});
+  function refreshLayout(force = false, restoring = false) {
+    if (dead || renderer.getContext().isContextLost() || (!graphics.running && !restoring)) return;
+    if (!force && !layoutDirty) return;
+    layoutDirty = false;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
+    const dpr = pixelRatioCap(qualityFor(w,navigator.hardwareConcurrency || 8),window.devicePixelRatio || 1);
+    const nodes = new Set(surface.querySelectorAll("[data-camera-occluder], .foul-banner"));
+    for (const n of watched) if (!nodes.has(n)) { ro.unobserve(n); watched.delete(n); }
+    const rects: Rect[] = [];
+    for (const n of nodes) {
+      if (!watched.has(n)) { ro.observe(n); watched.add(n); }
+      const r=n.getBoundingClientRect();
+      if (r.width && r.height && getComputedStyle(n).visibility === "visible")
+        rects.push([r.left-rect.left,r.top-rect.top,r.right-rect.left,r.bottom-rect.top]);
+    }
+    const key=[rect.left,rect.top,w,h,...rects.flat()].join(",");
+    if (w!==screenW || h!==screenH || dpr!==lastDpr) {
+      renderer.setPixelRatio(dpr); renderer.setSize(w,h,false);
+      screenW=w; screenH=h; lastDpr=dpr; lensKey="";
+    }
+    if (key===geometryKey) return;
+    if (geometryKey && graphics.running && !restoring) cancelCameraInputs();
+    geometryKey=key; layoutPending=true;
+    area=overviewFrame(w,h,rects,TABLE_L,TABLE_W);
+    eyeOffset=eyeShift(w,h,area.safe,BALL_R);
+  }
+  function setLens(fov:number,dx:number,dy:number) {
+    const key=[fov,dx,dy,screenW,screenH].join(",");
+    if (key===lensKey) return;
+    lensKey=key;
+    camera.fov=fov;
+    // Off-axis frustum: shift the image without tilting the table or skewing raycasts.
+    camera.setViewOffset(screenW,screenH,-dx,-dy,screenW,screenH);
+  }
+  function cancelCameraInputs() {
+    cancelCanvasGesture();
+    resetKeyboard();
+    surface.dispatchEvent(new Event("dv-camera-layout",{bubbles:true}));
+  }
+  function inputGeometry(e:Event) {
+    if (dead || !graphics.running) return;
+    if (renderer.getContext().isContextLost()) { pauseGraphics(); return; }
+    refreshLayout(true);
+    // A changed layout has no rendered coordinate system until the next frame.
+    const gameKey=e instanceof KeyboardEvent && ["Space","ArrowLeft","ArrowRight"].includes(e.code) && !isUiTarget(e.target);
+    if (layoutPending && ((e.type==="pointerdown" && e.target===canvas) || (e.type==="keydown" && gameKey))) e.stopImmediatePropagation();
+  }
+  for(const name of ["pointerdown","pointerup","keydown","keyup"]) window.addEventListener(name,inputGeometry,true);
+  refreshLayout();
 
   function cueBall() {
     return balls[0]!;
@@ -672,7 +746,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       screen: phase === "attract" ? useGame.getState().screen : "table",
     });
     const bar = document.getElementById("dv-power");
-    if (bar) bar.style.transform = `scaleY(${power})`;
+    if (bar) { const scale=`scaleY(${power})`; if (bar.style.transform!==scale) bar.style.transform=scale; }
   }
 
   function tablePoint(ev: PointerEvent): { x: number; z: number } | null {
@@ -895,7 +969,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       phase = turn === "you" ? "aim" : "ai";
       showCue = turn === "you";
       publish(turn === "you" ? "Ваш ход" : "Ход клуба", verdict.message);
-      if (turn === "rival") scheduleRival(false, false);
+      if (turn === "rival") planRival(false, false);
       return;
     }
     turn = turn === "you" ? "rival" : "you";
@@ -914,7 +988,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       phase = "ai";
       showCue = false;
       publish("Ход клуба", verdict.message, verdict.foul ? verdict.message : null);
-      scheduleRival(!!verdict.ballInHand, kitchenOnly);
+      planRival(!!verdict.ballInHand, kitchenOnly);
       return;
     }
     phase = "aim";
@@ -934,7 +1008,6 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   function applyCalledPots() {
     if (!useGame.getState().callPocket) return;
     if (mode !== "eight" && mode !== "hotseat") return;
-    if (called === null) return;
     const keep: number[] = [];
     for (const id of shot.potted) {
       if (id === 0) {
@@ -942,7 +1015,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
         continue;
       }
       const b = balls.find((ball) => ball.id === id);
-      if (b && calledOk(called, b.x, b.z)) keep.push(id);
+      if (b && called !== null && calledOk(called, b.x, b.z)) keep.push(id);
       else if (b) respot(b);
     }
     shot.potted = keep;
@@ -1009,7 +1082,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       showCue = turn === "you";
       const low = lowestUp(balls);
       publish(turn === "you" ? "Ваш ход" : "Ход клуба", low ? `${verdict.message}. Дальше шар ${low}` : verdict.message);
-      if (turn === "rival") scheduleRival(false, false);
+      if (turn === "rival") planRival(false, false);
       return;
     }
     turn = turn === "you" ? "rival" : "you";
@@ -1026,7 +1099,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       phase = "ai";
       showCue = false;
       publish("Ход клуба", verdict.message, verdict.foul ? verdict.message : null);
-      scheduleRival(!!verdict.ballInHand, false);
+      planRival(!!verdict.ballInHand, false);
       return;
     }
     phase = "aim";
@@ -1105,7 +1178,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   }
 
   function fire() {
-    if (phase !== "aim" || turn !== "you") return;
+    if (!graphics.running || phase !== "aim" || turn !== "you") return;
     if ((mode === "eight" || mode === "hotseat") && useGame.getState().callPocket && called === null) {
       publish("Назовите лузу", "Коснитесь лузы, потом бейте.");
       power = 0;
@@ -1174,6 +1247,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       follow = shaped.follow;
     }
     strike(cueBall(), ang, pow, side, follow);
+    pendingRival = null;
     shotTicks = 0;
     recordFrame(tape, balls, 0);
     phase = "shot";
@@ -1186,15 +1260,30 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     publish(turn === "you" ? "Удар" : "Ход клуба", turn === "you" ? "Шары идут" : "Клуб ударил");
   }
 
+  function planRival(ballInHand: boolean, kitchen: boolean) {
+    pendingRival = { ballInHand, kitchen, cue: { ...cueBall() }, angle };
+    scheduleRival(ballInHand, kitchen);
+  }
+
   function scheduleRival(ballInHand: boolean, kitchen: boolean) {
     const token = life;
-    const applyPlan = (plan: PlannedShot | null) => {
-      if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
+    const applyPlan = (plan: PlannedShot | null, calledPocket: number | null = null) => {
+      if (dead || token !== life || phase !== "ai" || turn !== "rival" || !graphics.running || renderer.getContext().isContextLost()) return;
       if (!plan || (ballInHand && (!plan.place || !canPlace(balls, plan.place.x, plan.place.z, kitchen)))) {
         phase = "over";
         showCue = false;
         power = 0;
         publish("Партия остановлена", "Не найдена допустимая позиция для удара. Вернитесь в меню.");
+        return;
+      }
+      const mustCall = mode === "eight" && useGame.getState().callPocket;
+      if (mustCall && (calledPocket === null || !Number.isInteger(calledPocket) || calledPocket < 0 || calledPocket > 5)) {
+        // Match the human requirement: an invalid or absent call cannot authorize an AI stroke.
+        called = null;
+        phase = "over";
+        showCue = false;
+        power = 0;
+        publish("Партия остановлена", "Клуб не смог заказать лузу. Вернитесь в меню.");
         return;
       }
       if (plan.place) {
@@ -1205,12 +1294,17 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
         cueB.x = plan.place.x;
         cueB.z = plan.place.z;
       }
+      called = mustCall ? calledPocket : null;
+      if (called !== null) {
+        const s = useGame.getState();
+        publish("Ход клуба", `Клуб заказал: ${pocketName(called)}`, s.foulNotice);
+      }
       const from = angle;
       const target = plan.angle;
       const t0 = performance.now();
       showCue = true;
       const glide = () => {
-        if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
+        if (dead || token !== life || phase !== "ai" || turn !== "rival" || !graphics.running || renderer.getContext().isContextLost()) return;
         const k = Math.min(1, (performance.now() - t0) / 680);
         const e = 1 - (1 - k) ** 3;
         const d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
@@ -1220,7 +1314,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
         if (k < 1) requestAnimationFrame(glide);
         else {
           window.setTimeout(() => {
-            if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
+            if (dead || token !== life || phase !== "ai" || turn !== "rival" || !graphics.running || renderer.getContext().isContextLost()) return;
             beginStroke(plan.power, false);
           }, 120);
         }
@@ -1228,11 +1322,11 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       requestAnimationFrame(glide);
     };
     window.setTimeout(() => {
-      if (dead || token !== life || phase !== "ai" || turn !== "rival") return;
+      if (dead || token !== life || phase !== "ai" || turn !== "rival" || !graphics.running || renderer.getContext().isContextLost()) return;
       const group: Group | null = open ? null : yourGroup === "solids" ? "stripes" : yourGroup === "stripes" ? "solids" : null;
       const only = mode === "nine" ? (lowestUp(balls) ?? undefined) : undefined;
       const prepared = prepareRivalShot(balls, mode === "nine" ? null : group, mode === "nine" ? true : open, ballInHand, kitchen, useGame.getState().difficulty, mode === "nine", only);
-      if (prepared.kind === "ready") { applyPlan(prepared.plan); return; }
+      if (prepared.kind === "ready") { applyPlan(prepared.plan, prepared.calledPocket); return; }
       void safetyClient.search(prepared.balls, prepared.level, prepared.fallback).then(result => {
         if (!safetyClient.isLatest(result.requestId)) return;
         applyPlan(result.plan);
@@ -1241,6 +1335,8 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   }
 
   function begin(next: TableMode) {
+    if (!graphics.running) return;
+    pendingRival = null;
     audio.unlock();
     const s = useGame.getState();
     if ((next === "eight" || next === "nine") && s.stakeOn && s.coins < STAKE) {
@@ -1309,16 +1405,18 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     });
   }
 
-  tableApi.current = {
+  const actions: TableApi = {
     startEight: () => begin("eight"),
     startNine: () => begin("nine"),
     startPractice: () => begin("practice"),
     startDaily: () => begin("daily"),
     startHotseat: () => begin("hotseat"),
     backToMenu: () => {
+      pendingRival = null;
       resetKeyboard();
       life++;
       safetyClient.cancel();
+      called = null;
       phase = "attract";
       mode = null;
       showCue = false;
@@ -1425,8 +1523,15 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     },
   };
 
+  function exposeActions() {
+    const guarded: TableApi = guardControls(actions, () =>
+      !dead && graphics.running && tableApi.current === guarded && !renderer.getContext().isContextLost());
+    tableApi.current = guarded;
+  }
+  exposeActions();
+
   function onKeyDown(e: KeyboardEvent) {
-    if (isUiTarget(e.target) || phase !== "aim" || turn !== "you") return;
+    if (!graphics.running || isUiTarget(e.target) || phase !== "aim" || turn !== "you") return;
     if (e.code !== "Space" && e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
     e.preventDefault();
     keys.add(e.code);
@@ -1438,6 +1543,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     }
   }
   function onKeyUp(e: KeyboardEvent) {
+    if (!graphics.running) { resetKeyboard(); return; }
     keys.delete(e.code);
     if (e.code === "Space" && spaceCharge) {
       spaceCharge = false;
@@ -1456,6 +1562,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (!graphics.running) return;
     if (dragging && (pointerLife !== life || pointerPhase !== phase || turn !== "you")) clearPointer();
     if (dragging || !e.isPrimary || e.button !== 0) return;
     if (phase !== "aim" && phase !== "hand") return;
@@ -1468,7 +1575,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     pointerId = e.pointerId;
     pointerLife = life;
     pointerPhase = phase;
-    origin = p;
+    origin = { ...p, dragged: false };
     angle0 = angle;
     startHandX = cueBall().x;
     startHandZ = cueBall().z;
@@ -1489,7 +1596,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     try { if (id >= 0 && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id); } catch { /* capture was released */ }
   }
   function currentPointer(e: PointerEvent): boolean {
-    if (!dragging || e.pointerId !== pointerId) return false;
+    if (!graphics.running || !dragging || e.pointerId !== pointerId) return false;
     if (pointerLife !== life || pointerPhase !== phase || turn !== "you") {
       clearPointer();
       return false;
@@ -1512,9 +1619,12 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     if (phase !== "aim") return;
     const dx = p.x - origin.x;
     const dz = p.z - origin.z;
-    const ax0 = Math.cos(angle0);
-    const az0 = Math.sin(angle0);
-    const perp = dx * -az0 + dz * ax0;
+    // Once a gesture becomes an aim drag, returning near its origin cannot turn it into a tap.
+    if (Math.hypot(dx, dz) >= 0.05) origin.dragged = true;
+    aimDrag(dx, dz);
+  }
+  function aimDrag(dx: number, dz: number) {
+    const perp = dx * -Math.sin(angle0) + dz * Math.cos(angle0);
     angle = angle0 + perp * 1.15;
   }
   function onPointerUp(e: PointerEvent) {
@@ -1537,25 +1647,30 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       return;
     }
     if (phase === "aim" && startOrigin && p) {
+      const dx = p.x - startOrigin.x;
+      const dz = p.z - startOrigin.z;
+      if (startOrigin.dragged || Math.hypot(dx, dz) >= 0.05) {
+        // Use the final coordinates even when the last pointermove was coalesced.
+        aimDrag(dx, dz);
+        return;
+      }
       if ((mode === "eight" || mode === "hotseat") && useGame.getState().callPocket) {
         const pocket = pocketAt(p.x, p.z);
         if (pocket >= 0) {
+          angle = angle0; // A deliberate call is not a change of heading.
           called = pocket;
           publish(pocketName(pocket), "Шар в другую лузу не считается.");
           return;
         }
       }
-      const dist = Math.hypot(p.x - startOrigin.x, p.z - startOrigin.z);
-      if (dist < 0.05) {
-        const c = cueBall();
-        const dx = p.x - c.x;
-        const dz = p.z - c.z;
-        if (dx * dx + dz * dz > 0.08 * 0.08) angle = Math.atan2(dz, dx);
-      }
+      const c = cueBall();
+      const cx = p.x - c.x;
+      const cz = p.z - c.z;
+      if (cx * cx + cz * cz > 0.08 * 0.08) angle = Math.atan2(cz, cx);
     }
   }
-  function onPointerCancel(e: PointerEvent) {
-    if (!currentPointer(e)) return;
+  function cancelCanvasGesture() {
+    if (!dragging || pointerLife !== life || pointerPhase !== phase || turn !== "you") { clearPointer(); return; }
     if (phase === "hand") {
       handX = startHandX;
       handZ = startHandZ;
@@ -1565,6 +1680,9 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       angle = angle0;
     }
     clearPointer();
+  }
+  function onPointerCancel(e: PointerEvent) {
+    if (currentPointer(e)) cancelCanvasGesture();
   }
 
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -1586,11 +1704,132 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     if (s.cue !== prev.cue) applyCue(s.cue);
     if (s.volume !== prev.volume) audio.setVolume(s.volume);
     shakeOn = s.shake;
+    if (cameraMode!==s.camera) {
+      if (graphics.running) cancelCameraInputs();
+      layoutPending=true;
+    }
     cameraMode = s.camera;
   });
 
-  function frame(now: number) {
+  function pauseGraphics() {
     if (dead) return;
+    if (graphics.lost()) {
+      // Undo only the uncommitted drag/aiming preview; never roll back a fired shot.
+      cancelCanvasGesture();
+      resetKeyboard();
+      layoutDirty=layoutPending=true;
+      life++;
+      // Terminate pending worker and invalidate all already resolved async plans.
+      safetyClient.cancel();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      const decision = pauseDecision(phase, strokeFromYou);
+      if (decision.cancelRival) {
+        // This rival stroke has not reached physics; its provisional call is revoked
+        // with the plan. Human calls and already-fired shots retain their call.
+        if (called !== null) useGame.getState().patch({ hud: "Ход клуба", sub: "Клуб выбирает удар." });
+        called = null;
+        if (pendingRival) {
+          Object.assign(cueBall(), pendingRival.cue);
+          angle = pendingRival.angle;
+        }
+      }
+      phase = decision.phase;
+      if (decision.discardStroke) {
+        strokeT = strokePower = strokeSide = strokeFollow = 0;
+      }
+      if (phase === "aim" || phase === "ai") {
+        power = cuePull = cueThrust = 0;
+        showCue = phase === "aim" && turn === "you";
+      }
+      tableApi.current = null;
+      useGame.getState().patch({ graphicsPaused: true, phase });
+      const bar = document.getElementById("dv-power");
+      if (bar) bar.style.transform = "scaleY(0)";
+    }
+    // Dispose old GL names while the old native context is still lost. Disposing
+    // them AFTER native restore raises INVALID_OPERATION on the new GPU generation.
+    releaseEnvironment();
+    onGraphicsState(graphics.state);
+  }
+  function onContextLost(event: Event) {
+    event.preventDefault();
+    pauseGraphics();
+  }
+  function onContextRestored() {
+    if (!dead && graphics.nativeRestored()) onGraphicsState(graphics.state);
+  }
+  function resumeGraphics(): boolean {
+    if (dead || graphics.state !== "restore-ready" || renderer.getContext().isContextLost()) return false;
+    if (phase === "ai" && !pendingRival) return false;
+    try {
+      // GPU-only environment target must be rebuilt; CPU game state is intact.
+      if (!environmentTarget) environmentTarget = makeEnvironment();
+      scene.environment = environmentTarget.texture;
+      lastDpr=0; lensKey=""; layoutDirty=layoutPending=true;
+      refreshLayout(true,true);
+      syncBalls(0);
+      updateGuide();
+      placeCueVisual();
+      kitchenZone.visible=phase==="hand" && kitchenOnly;
+      placeCamera(performance.now(),0);
+      renderer.render(scene, camera);
+      if (renderer.getContext().isContextLost()) { pauseGraphics(); return false; }
+    } catch { return false; }
+    if (!graphics.resume()) return false;
+    layoutPending=false;
+    clock = performance.now();
+    exposeActions();
+    useGame.getState().patch({ graphicsPaused: false });
+    onGraphicsState(graphics.state);
+    if (phase === "ai" && pendingRival) planRival(pendingRival.ballInHand, pendingRival.kitchen);
+    raf = requestAnimationFrame(frame);
+    return true;
+  }
+  canvas.addEventListener("webglcontextlost", onContextLost);
+  canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+  function placeCamera(now:number,dt:number) {
+    const cueB = cueBall();
+    const ax = Math.cos(angle);
+    const az = Math.sin(angle);
+    if (phase === "attract" || phase === "over") {
+      const t = now * 0.00018;
+      desired.set(Math.sin(t)*1.85,1.62,Math.cos(t)*1.85);
+      lookTarget.set(0,0,0);
+      setLens(32,0,0);
+      const k=1-Math.exp(-5*dt);
+      camera.position.lerp(desired,k);
+      look.lerp(lookTarget,k);
+    } else if (cameraMode==="eye" && phase!=="hand" && phase!=="shot" && phase!=="replay") {
+      // Do not move the raycasting frame during a captured aim drag or power pull.
+      // Eye height and lens are unchanged. Only the screen-space offset uses the HUD.
+      if (!dragging || layoutPending) {
+        camera.position.set(cueB.x-ax*EYE_BACK,EYE_HEIGHT,cueB.z-az*EYE_BACK);
+        look.set(cueB.x+ax*1.45,.025,cueB.z+az*1.45);
+      }
+      setLens(EYE_FOV,eyeOffset[0],eyeOffset[1]);
+    } else {
+      camera.position.set(...area.position);
+      look.set(0,0,0);
+      setLens(area.fov,area.shiftX,area.shiftY);
+    }
+    camera.lookAt(look);
+    // Retain residual feedback outside interactive/eye views; never move the ray frame mid-gesture.
+    if (shakeOn && !reduceMotion && trauma>0 && (phase==="ai" || phase==="pass" || phase==="over") && cameraMode!=="eye") {
+      const strength=trauma*trauma;
+      camera.position.x+=Math.sin(now*.05)*.012*strength;
+      camera.position.y+=Math.cos(now*.041)*.008*strength;
+    }
+    camera.updateMatrixWorld();
+    trauma=Math.max(0,trauma-dt*(phase==="shot"?4:1.7));
+  }
+
+  function frame(now: number) {
+    if (dead || !graphics.running) return;
+    if (renderer.getContext().isContextLost()) { pauseGraphics(); return; }
+    refreshLayout();
+    if (dragging && (pointerLife!==life || pointerPhase!==phase || turn!=="you")) clearPointer();
     const dt = Math.min(0.05, (now - clock) / 1000);
     clock = now;
     if (phase === "aim" && turn === "you") {
@@ -1655,6 +1894,7 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
       }
     }
 
+    refreshLayout(); // Phase/HUD may have changed during the engine update.
     syncBalls(dt);
     updateTrails();
     tickFlashes(dt);
@@ -1676,70 +1916,12 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     placeCueVisual();
     kitchenZone.visible = phase === "hand" && kitchenOnly;
 
-    const cueB = cueBall();
-    const ax = Math.cos(angle);
-    const az = Math.sin(angle);
-    const portrait = camera.aspect < 1.05;
-    let fov = 32;
-    if (phase === "attract" || phase === "over") {
-      const t = now * 0.00018;
-      desired.set(Math.sin(t) * 1.85, 1.62, Math.cos(t) * 1.85);
-      lookTarget.set(0, 0, 0);
-      fov = 32;
-    } else if (phase === "hand") {
-      if (portrait) {
-        desired.set(-2.35, 2.7, 0.05);
-        lookTarget.set(0.15, 0, 0);
-        fov = 50;
-      } else {
-        desired.set(0.05, 2.55, 2.15);
-        lookTarget.set(0, 0, 0);
-        fov = 36;
-      }
-    } else if (phase === "shot" || phase === "replay") {
-      if (portrait) {
-        desired.set(-2.35, 2.75, 0.05);
-        lookTarget.set(0.2, 0, 0);
-        fov = 50;
-      } else {
-        desired.set(0, 2.7, 2.15);
-        lookTarget.set(0, 0, 0);
-        fov = 36;
-      }
-    } else if (cameraMode === "eye") {
-      const back = 0.46 + cuePull * 0.14;
-      desired.set(cueB.x - ax * back, 0.145, cueB.z - az * back);
-      lookTarget.set(cueB.x + ax * 1.45, 0.025, cueB.z + az * 1.45);
-      fov = 52;
-    } else if (portrait) {
-      desired.set(cueB.x - ax * 0.55, 2.72, cueB.z - az * 0.55);
-      lookTarget.set(cueB.x + ax * 0.85, 0, cueB.z + az * 0.85);
-      fov = 40;
-    } else {
-      desired.set(cueB.x - ax * 0.85, 2.15, cueB.z - az * 0.85);
-      lookTarget.set(cueB.x + ax * 1.05, 0, cueB.z + az * 1.05);
-      fov = 36;
-    }
-    if (Math.abs(camera.fov - fov) > 0.4) {
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    }
-    const rise = phase === "shot" ? 11 : 5;
-    const k = 1 - Math.exp(-rise * dt);
-    camera.position.lerp(desired, k);
-    look.lerp(lookTarget, k);
-    camera.lookAt(look);
-    if (phase === "shot") {
-      trauma = Math.max(0, trauma - dt * 4);
-    } else if (shakeOn && trauma > 0) {
-      trauma = Math.max(0, trauma - dt * 1.7);
-      const s = trauma * trauma;
-      camera.position.x += Math.sin(now * 0.05) * 0.012 * s;
-      camera.position.y += Math.cos(now * 0.041) * 0.008 * s;
-    }
+    placeCamera(now,dt);
     const bar = document.getElementById("dv-power");
-    if (bar) bar.style.transform = `scaleY(${power})`;
+    if (bar) { const scale=`scaleY(${power})`; if (bar.style.transform!==scale) bar.style.transform=scale; }
     renderer.render(scene, camera);
+    if (renderer.getContext().isContextLost()) { pauseGraphics(); return; }
+    layoutPending=false;
     w.__frames = (w.__frames ?? 0) + 1;
     raf = requestAnimationFrame(frame);
   }
@@ -1762,12 +1944,14 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     },
   };
 
-  return () => {
+  return Object.assign(() => {
     dead = true;
     life++;
     safetyClient.cancel();
     cancelAnimationFrame(raf);
     ro.disconnect();
+    mo.disconnect();
+    for (const name of ["pointerdown","pointerup","keydown","keyup"]) window.removeEventListener(name,inputGeometry,true);
     unsub();
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
@@ -1778,12 +1962,15 @@ export function startTable(canvas: HTMLCanvasElement, fonts: TableFontFamilies =
     window.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", resetKeyboard);
     document.removeEventListener("visibilitychange", onVis);
+    canvas.removeEventListener("webglcontextlost", onContextLost);
+    canvas.removeEventListener("webglcontextrestored", onContextRestored);
     tableApi.current = null;
+    if (useGame.getState().graphicsPaused) useGame.getState().patch({ graphicsPaused: false });
     ballGeo.dispose();
     guideGeo.dispose();
     for (const geo of trailGeos) geo.dispose();
     felt.geometry.dispose();
+    releaseEnvironment();
     renderer.dispose();
-    pmrem.dispose();
-  };
+  }, { resumeGraphics });
 }

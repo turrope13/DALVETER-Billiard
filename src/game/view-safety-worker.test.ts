@@ -7,7 +7,8 @@ const start=src.indexOf("  function scheduleRival("),end=src.indexOf("  function
 assert.ok(start>=0&&end>start);
 const schedule=stripTypeScriptTypes(src.slice(start,end));
 const sandbox=`
-let phase='ai',turn='rival',life=1,dead=false,mode='nine',open=true,yourGroup=null;
+const graphics={running:true}, renderer={getContext:()=>({isContextLost:()=>false})};
+let phase='ai',turn='rival',life=1,dead=false,mode='nine',open=true,yourGroup=null,called=null;
 let angle=0,power=0,showCue=false,clock=0,strikes=[],balls=[],hud='',searches=0,latest=true,resolveRequest;
 const timers=[],frames=[];const publish=(h)=>{hud=h};const useGame={getState:()=>({difficulty:'soft'})};
 const window={setTimeout:(fn,delay)=>timers.push({fn,delay})};

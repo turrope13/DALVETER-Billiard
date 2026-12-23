@@ -38,6 +38,7 @@ export function ClubChrome() {
   const down = useGame((s) => s.down);
   const result = useGame((s) => s.result);
   const phase = useGame((s) => s.phase);
+  const graphicsPaused = useGame((s) => s.graphicsPaused);
   const turn = useGame((s) => s.turn);
   const mode = useGame((s) => s.mode);
   const volume = useGame((s) => s.volume);
@@ -76,7 +77,7 @@ export function ClubChrome() {
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
+    <div inert={graphicsPaused} className="pointer-events-none absolute inset-0 z-10 flex flex-col">
       <header className={"flex items-start justify-between gap-2 px-3 pt-2 sm:px-6" + (screen === "table" ? " club-table-header" : "")}>
         <div data-camera-occluder className="club-brand min-w-0 rounded-xl bg-ink px-3 py-2">
           <p className="font-display text-2xl leading-none tracking-wide text-brass sm:text-3xl">DALVETER</p>
@@ -361,7 +362,7 @@ export function ClubChrome() {
               </>
             )}
           </div>
-          <PowerPull disabled={phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
+          <PowerPull disabled={graphicsPaused || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
           <div data-camera-occluder className="club-footer pointer-events-auto gap-2 px-4 pb-4 sm:px-6">
             <div className="flex shrink-0 gap-2">
               <HoldNudge dir={-1} label="Прицел левее" />
@@ -485,17 +486,21 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
   }, []);
   const cancel = useCallback(() => commit(transitionPowerPull(drag.current, { type: "reset" })), [commit]);
   useEffect(() => {
+    const unsubGraphics = useGame.subscribe((state, prev) => { if (state.graphicsPaused && !prev.graphicsPaused) cancel(); });
     cancelRef.current = cancel;
     const onVisibilityChange = () => { if (document.visibilityState !== "visible") cancel(); };
     window.addEventListener("blur", cancel);
     window.addEventListener("resize", cancel);
+    window.addEventListener("dv-camera-layout", cancel);
     window.addEventListener("pagehide", cancel);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
+      unsubGraphics();
       cancel();
       if (cancelRef.current === cancel) cancelRef.current = null;
       window.removeEventListener("blur", cancel);
       window.removeEventListener("resize", cancel);
+      window.removeEventListener("dv-camera-layout", cancel);
       window.removeEventListener("pagehide", cancel);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
@@ -503,7 +508,7 @@ function PowerPull({ disabled, cancelRef }: { disabled: boolean; cancelRef: RefO
   useEffect(() => { if (disabled) cancel(); }, [disabled, cancel]);
   function enabledNow() {
     const s = useGame.getState();
-    return !disabled && s.screen === "table" && s.phase === "aim" && s.turn === "you";
+    return !disabled && !s.graphicsPaused && s.screen === "table" && s.phase === "aim" && s.turn === "you";
   }
 
   return (
@@ -553,6 +558,11 @@ function HoldNudge({ dir, label }: { dir: number; label: string }) {
     window.clearInterval(timer.current);
     timer.current = 0;
   }
+  useEffect(() => {
+    const unsub = useGame.subscribe((s) => { if (s.graphicsPaused) stop(); });
+    window.addEventListener("blur", stop);
+    return () => { unsub(); stop(); window.removeEventListener("blur", stop); };
+  }, []);
   return (
     <button
       className="h-12 min-w-12 rounded-xl border border-brass bg-ink/80 text-lg text-ivory"
@@ -565,6 +575,7 @@ function HoldNudge({ dir, label }: { dir: number; label: string }) {
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={stop}
     >
       {dir < 0 ? "←" : "→"}
     </button>

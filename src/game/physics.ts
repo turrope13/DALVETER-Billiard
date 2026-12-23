@@ -418,8 +418,111 @@ function firstMissedContact(balls: Ball[], dt: number): SweptPair | null {
   return first;
 }
 
+type Interval = [number, number];
+type CornerCapture = { ball: Ball; x: number; z: number };
+
+/** Clip an open fraction interval by one straight-line lower bound. */
+function aboveInterval(range: Interval, p: number, dp: number, minimum: number): Interval | null {
+  let [lo, hi] = range;
+  if (dp > 0) lo = Math.max(lo, (minimum - p) / dp);
+  else if (dp < 0) hi = Math.min(hi, (minimum - p) / dp);
+  else if (p <= minimum) return null;
+  return lo < hi ? [lo, hi] : null;
+}
+
+/** An entire corner capture chord was skipped by the fixed-step endpoints.
+ * This intentionally covers only short, outward, uninterrupted movement. */
+function skippedCornerChord(ball: Ball, dt: number): CornerCapture | null {
+  const x = Math.abs(ball.x), z = Math.abs(ball.z);
+  const sx = Math.sign(ball.x), sz = Math.sign(ball.z);
+  const jawX = TABLE_L / 2 - 0.1, jawZ = TABLE_W / 2 - 0.1;
+  const railX = TABLE_L / 2 - BALL_R, railZ = TABLE_W / 2 - BALL_R;
+  const dx = sx * ball.vx * dt, dz = sz * ball.vz * dt;
+  if (x + Math.max(0, dx) <= jawX || z + Math.max(0, dz) <= jawZ || (dx <= 0 && dz <= 0)) return null;
+  const travel2 = dx * dx + dz * dz;
+  if (!(travel2 > 0 && travel2 <= BALL_R ** 2)) return null;
+  const rx = x - CORNER_CENTER_X, rz = z - CORNER_CENTER_Z;
+  const radius2 = CORNER_CAPTURE_RADIUS ** 2, eps = 1e-12;
+  if (rx * rx + rz * rz <= radius2 + eps || (rx + dx) ** 2 + (rz + dz) ** 2 <= radius2 + eps) return null;
+  const closest = -(rx * dx + rz * dz) / travel2;
+  if (!(closest > 0 && closest < 1)) return null;
+  const chord2 = radius2 - (rx + dx * closest) ** 2 - (rz + dz * closest) ** 2;
+  if (chord2 <= eps) return null; // a tangent is not an entry
+  const half = Math.sqrt(chord2 / travel2);
+  const entry = closest - half, exit = closest + half;
+  if (!(entry > 0 && exit < 1)) return null;
+  let interval = aboveInterval([entry, exit], x, dx, jawX);
+  if (interval) interval = aboveInterval(interval, z, dz, jawZ);
+  if (!interval) return null;
+  // Use the same near-cushion gate as tryPocket, with outward motion.
+  const xEntry = dx > 0 ? aboveInterval(interval, x, dx, railX - 0.004) : null;
+  const zEntry = dz > 0 ? aboveInterval(interval, z, dz, railZ - 0.004) : null;
+  const capture = xEntry && zEntry ? (xEntry[0] <= zEntry[0] ? xEntry : zEntry) : xEntry ?? zEntry;
+  if (!capture) return null;
+  const f = (capture[0] + capture[1]) / 2; // strictly inside the open capture interval
+  if ((x > railX || z > railZ) && !approachesCorner(ball)) return null;
+  // Check earlier or current outgoing cushion crossings on this ray. An
+  // already-outside center may have crossed a solid lip in an earlier R3
+  // tick (before arriving in the broad jaw). Do not extend that old opening
+  // into a new swept score. If the path has changed since that crossing,
+  // we lack proof of a clean entry: err towards the previous solver.
+  if (x > railX && dx <= 0 || z > railZ && dz <= 0) return null;
+  if (dx > 0) {
+    const t = (railX - x) / dx;
+    if (t <= f && z + dz * t <= jawZ) return null;
+  }
+  if (dz > 0) {
+    const t = (railZ - z) / dz;
+    if (t <= f && x + dx * t <= jawX) return null;
+  }
+  return { ball, x: sx * (x + dx * f), z: sz * (z + dz * f) };
+}
+
+/** A conservative isolation proof. If *any* other possible rail, pocket,
+ * or ball contact shares the tick, including contacts beyond the sample
+ * entry, defer to the established solver. This is not a TOI event queue. */
+function isolatedCornerCapture(balls: Ball[], dt: number): CornerCapture | null {
+  if (!(dt > 0 && dt <= 1 / 240 + 1e-12)) return null;
+  let capture: CornerCapture | null = null;
+  for (const ball of balls) {
+    if (ball.potted) continue;
+    const event = skippedCornerChord(ball, dt);
+    if (!event) continue;
+    if (capture) return null;
+    capture = event;
+  }
+  if (!capture) return null;
+  const safeX = TABLE_L / 2 - BALL_R - 0.004, safeZ = TABLE_W / 2 - BALL_R - 0.004;
+  const diameter2 = (2 * BALL_R) ** 2;
+  for (let i = 0; i < balls.length; i++) {
+    const a = balls[i]!;
+    if (a.potted) continue;
+    if (a !== capture.ball && (Math.max(Math.abs(a.x), Math.abs(a.x + a.vx * dt)) >= safeX ||
+      Math.max(Math.abs(a.z), Math.abs(a.z + a.vz * dt)) >= safeZ)) return null;
+    for (let j = i + 1; j < balls.length; j++) {
+      const b = balls[j]!;
+      if (b.potted) continue;
+      const x = b.x - a.x, z = b.z - a.z;
+      const dx = (b.vx - a.vx) * dt, dz = (b.vz - a.vz) * dt;
+      const travel2 = dx * dx + dz * dz;
+      const f = travel2 > 0 ? Math.max(0, Math.min(1, -(x * dx + z * dz) / travel2)) : 0;
+      if ((x + f * dx) ** 2 + (z + f * dz) ** 2 <= diameter2 + 1e-12) return null;
+    }
+  }
+  return capture;
+}
+
 /** Advance one fixed step. Returns true when the table has fallen asleep. */
 export function step(balls: Ball[], dt: number, shot: ShotTrack): boolean {
+  const capture = isolatedCornerCapture(balls, dt);
+  if (capture) {
+    // No other event can compete, so credit this single skipped entry and
+    // advance the unaffected balls at the usual timestep.
+    capture.ball.x = capture.x;
+    capture.ball.z = capture.z;
+    pot(capture.ball, shot);
+    return discreteStep(balls, dt, shot);
+  }
   const event = firstMissedContact(balls, dt);
   if (!event) return discreteStep(balls, dt, shot);
   const t = dt * event.fraction;

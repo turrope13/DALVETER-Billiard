@@ -45,9 +45,8 @@ function display(p: ProfileV1, k: keyof ProfileV1): string {
     default: return String(p[k]);
   }
 }
-function inMenu() {
-  const {screen,phase} = useGame.getState();
-  return screen === "menu" && phase === "attract";
+function inMenu({screen,phase,graphicsPaused} = useGame.getState()) {
+  return !graphicsPaused && screen === "menu" && phase === "attract";
 }
 
 type View = {kind:"idle"} | {kind:"reading"} | {kind:"legacy"; bytes:Uint8Array; generation:number}
@@ -60,6 +59,10 @@ export function ProfileTransfer() {
   const picker = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
   const generation = useRef(0);
+  // Retire an open native chooser as well as an in-progress File.arrayBuffer().
+  // A file selected after recovery must come from the current input generation.
+  const [inputEpoch, setInputEpoch] = useState(0);
+  const inputEpochRef = useRef(0);
   const pendingToken = useRef<number|null>(null);
   const mounted = useRef(false);
 
@@ -71,17 +74,28 @@ export function ProfileTransfer() {
   function active(gen: number) { return mounted.current && gen === generation.current && inMenu(); }
   useLayoutEffect(() => {
     mounted.current = true;
-    // A rapid leave/re-enter may be batched in React. Observe the actual store transition synchronously.
+    // Even loss and restore within one React batch must revoke the earlier import.
     const off = useGame.subscribe((next, prev) => {
-      if (prev.screen === "menu" && prev.phase === "attract" && (next.screen !== "menu" || next.phase !== "attract")) {
-        invalidate(); setView({kind:"idle"}); setExportNote(""); setOpen(false);
+      if (inMenu(prev) && !inMenu(next)) {
+        invalidate();
+        setInputEpoch(++inputEpochRef.current);
+        setExportNote("");
+        if (next.graphicsPaused && next.screen === "menu" && next.phase === "attract") {
+          setView(previous => previous.kind === "reading" || previous.kind === "legacy" || previous.kind === "preview"
+            ? {kind:"notice", text:"Импорт отменён из-за остановки 3D-графики. Выберите файл заново."} : {kind:"idle"});
+        } else {
+          setView({kind:"idle"}); setOpen(false);
+        }
       }
     });
-    const chooser = input.current;
-    const onCancel = () => { if (mounted.current && inMenu()) cancel(); };
-    chooser?.addEventListener("cancel", onCancel);
-    return () => { mounted.current = false; invalidate(); off(); chooser?.removeEventListener("cancel", onCancel); };
+    return () => { mounted.current = false; invalidate(); off(); };
   }, []);
+  useLayoutEffect(() => {
+    const chooser = input.current;
+    const onCancel = () => { if (mounted.current && inMenu() && inputEpoch === inputEpochRef.current) cancel(); };
+    chooser?.addEventListener("cancel", onCancel);
+    return () => chooser?.removeEventListener("cancel", onCancel);
+  }, [inputEpoch]);
   useLayoutEffect(() => { if (view.kind === "preview") summary.current?.focus(); }, [view]);
   function reset() { invalidate(); setView({kind:"idle"}); setExportNote(""); }
   function cancel() {
@@ -100,6 +114,7 @@ export function ProfileTransfer() {
     setView({kind:"preview",preview:result.preview});
   }
   async function read(file?: File) {
+    if (!mounted.current || !inMenu()) return;
     reset();
     const gen = generation.current;
     if (!file || !active(gen)) return;
@@ -142,7 +157,7 @@ export function ProfileTransfer() {
   const busy = view.kind === "reading" || view.kind === "legacy" || view.kind === "preview";
   return <section className="mt-4 border-t border-brass-dim pt-2 [overflow-wrap:anywhere]">
     <button type="button" className={action} aria-expanded={open} aria-controls="profile-transfer"
-      onClick={() => {reset(); setOpen(!open);}}>Перенос профиля</button>
+      onClick={() => {if (!inMenu()) return; reset(); setOpen(!open);}}>Перенос профиля</button>
     <div id="profile-transfer" hidden={!open} className="mt-2 space-y-2 text-sm">
       <p className="text-muted">Скачайте очки, инвентарь и настройки в файл JSON. Партия не сохраняется. Файл остаётся на устройстве.</p>
       <button type="button" className={action} onClick={download}>Скачать профиль</button>
@@ -151,8 +166,11 @@ export function ProfileTransfer() {
         if (!inMenu()) return;
         reset(); input.current?.click();
       }}>Выбрать файл</button>
-      <input ref={input} hidden type="file" accept=".json,application/json" aria-label="Файл профиля"
-        onChange={e => {const file=e.currentTarget.files?.[0]; e.currentTarget.value=""; void read(file);}} />
+      <input key={inputEpoch} ref={input} hidden type="file" accept=".json,application/json" aria-label="Файл профиля"
+        onChange={e => {
+          const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
+          if (inputEpoch === inputEpochRef.current) void read(file);
+        }} />
       {view.kind === "reading" && <p role="status">Чтение файла…</p>}
       {view.kind === "notice" && <p role="status" className="text-brass">{view.text}</p>}
       {view.kind === "legacy" && <>

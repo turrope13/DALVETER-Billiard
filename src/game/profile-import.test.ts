@@ -201,3 +201,15 @@ test("an externally deleted profile is never resurrected by a stale session", as
   assert.deepEqual(decodeProfile(b.exportProfileBytes(),{nowMs:Date.now()}).profile,{...old,shake:false});
   assert.equal(f.stored(),null);
 });
+
+test("graphics pause forbids preparing or committing a menu import, without writes", async t => {
+  const f = fixture(t), mod = await f.load(), game = mod.useGame;
+  const preview=mod.prepareProfileImport(file());assert.ok(preview.ok);
+  game.getState().patch({ graphicsPaused: true });
+  assert.deepEqual(mod.commitProfileImport(preview.preview.token), {ok:false,reason:"active-match"});
+  assert.deepEqual(mod.prepareProfileImport(file()), {ok:false,reason:"active-match"});
+  assert.equal(f.attempts(),0);assert.deepEqual(JSON.parse(f.raw()),old);
+  assert.equal(game.getState().coins,old.coins);
+  game.getState().patch({ graphicsPaused: false });
+  assert.ok(mod.prepareProfileImport(file()).ok);assert.equal(f.attempts(),0);
+});

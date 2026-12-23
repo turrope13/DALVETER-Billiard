@@ -7,10 +7,11 @@ const src=readFileSync(new URL("./view.ts",import.meta.url),"utf8");
 const chunk=(a:string,b:string)=>{const start=src.indexOf(a),end=src.indexOf(b,start);assert.ok(start>=0&&end>start);return src.slice(start,end)};
 const scheduleSrc=stripTypeScriptTypes(chunk("  function scheduleRival(","  function begin(next:"));
 const replaySrc=chunk("    replay: () => {","    hint: () => {");
-const finishSrc=chunk("      if (replayT >= 1.05) {","\n    }\n\n    syncBalls(dt)");
+const finishSrc=chunk("      if (replayT >= 1.05) {","\n    }\n\n    refreshLayout(); // Phase/HUD may have changed");
 // Actual production callbacks executed with stubbed rendering/storage and virtual time.
 const sandbox=`
-let phase='ai',turn='rival',life=1,dead=false,mode='eight',open=true,yourGroup=null;
+const graphics={running:true}, renderer={getContext:()=>({isContextLost:()=>false})};
+let phase='ai',turn='rival',life=1,dead=false,mode='eight',open=true,yourGroup=null,called=null;
 let angle=0,power=0,showCue=false,tape=[[],[]],replayT=0,clock=0,strikes=0,hud='Ход клуба',balls=[];
 const timers=[],frames=[],replayGhosts=[]; const publish=(h,s)=>{hud=h}; const useGame={getState:()=>({difficulty:'club',hud})};
 const window={setTimeout:(fn,delay)=>timers.push({fn,delay})}; const performance={now:()=>clock}; const requestAnimationFrame=(fn)=>frames.push(fn);

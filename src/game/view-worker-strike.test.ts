@@ -22,7 +22,8 @@ for (const level of ["soft", "club", "sharp"] as const) {
     // Unbounded human rotation can leave the visual angle many turns from the worker's angle.
     // The animation may use the shortest wrap; the final strike must use the exact simulated input.
     const input: number[][] = [], virtual = new Function("balls", "plan", "strike", "makeTrack", "recordFrame", `
-let phase="ai", turn="rival", life=1, dead=false, mode="nine", open=true, yourGroup=null;
+const graphics={running:true}, renderer={getContext:()=>({isContextLost:()=>false})};let pendingRival=null;
+let phase="ai", turn="rival", life=1, dead=false, mode="nine", open=true, yourGroup=null, called=null;
 let angle=Math.PI*5,power=0,showCue=false,strokeT=0,strokePower=0,strokeSide=0,strokeFollow=0,strokeFromYou=true;
 let spinSide=.8,spinFollow=-.2,cueThrust=0,cuePull=0,shot,shotTicks=0,tape=[],acc=0,shotTime=0;
 let lastHit=0,lastCushion=0,lastPotted=0,aimPocket=0,undoSnap=null,dailyShots=0;

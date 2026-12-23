@@ -31,7 +31,7 @@ const prepare=new Function('deps','input',`
 const {judge,judgeNine,spotEight,spotNine,lowestUp,findCuePlacement,HEAD_STRING,handoff,otherSeat,seatLabel,seatGroupNote,STAKE,useGame}=deps;
 let {balls,shot,phase,mode,turn,isBreak,open,seat}=input;
 let called=null,kitchenOnly=false,handX=0,handZ=0,showCue=false,passHand=null,groups=[null,null],yourGroup=null,power=0;
-const schedule=[];const scheduleRival=(...a)=>schedule.push(a);
+const schedule=[];const planRival=(...a)=>schedule.push(a);
 const audio={win:()=>{},lose:()=>{}};const buzz=()=>{};const document={getElementById:()=>null};const cueBall=()=>balls[0]; const applyCalledPots=()=>{};
 ${closure}
 return {finishShot,ready,publish,getState:()=>({phase,turn,seat,passHand,handX,handZ,kitchenOnly,schedule})};`);

@@ -48,7 +48,9 @@ function inside(x: number, z: number): boolean {
   return Math.abs(x) < TABLE_L / 2 - BALL_R - 0.01 && Math.abs(z) < TABLE_W / 2 - BALL_R - 0.01;
 }
 
-export type ShotChoice = { kind: "direct" | "fallback"; plan: PlannedShot };
+// Pocket IDs use the same order as CALL_POCKETS. Preserve the pre-shot intent
+// alongside the plan, regardless of how the shot is later shaped or plays out.
+export type ShotChoice = { kind: "direct" | "fallback"; plan: PlannedShot; calledPocket: number };
 
 export function chooseShotDetailed(
   balls: Ball[],
@@ -75,12 +77,13 @@ export function chooseShotDetailed(
   if (!places.length) return null;
 
   let best = -1e9;
+  let calledPocket = 0;
   let pick: PlannedShot = { angle: 0, power: 0.45, place: null };
 
   for (const place of places) {
     for (const obj of own) {
       if (onlyId != null && obj.id !== onlyId) continue;
-      for (const pocket of POCKETS) {
+      for (const [pocketId, pocket] of POCKETS.entries()) {
         const pdx = pocket.x - obj.x;
         const pdz = pocket.z - obj.z;
         const plen = Math.hypot(pdx, pdz);
@@ -103,6 +106,7 @@ export function chooseShotDetailed(
         const score = cut * 3.2 - alen * 0.35 - plen * 0.25 + (ballInHand ? 0.15 : 0);
         if (score > best) {
           best = score;
+          calledPocket = pocketId;
           const err = (1 - cut) * 0.03 * (Math.random() - 0.5) * 2;
           let power = Math.max(0.22, Math.min(0.82, 0.22 + alen * 0.22 + plen * 0.08));
           if (cut < 0.35) power *= 0.9;
@@ -123,13 +127,18 @@ export function chooseShotDetailed(
         : (own[0] ?? balls.find((b) => !b.potted && b.id !== 0));
     if (!target) return null;
     const place = places[0]!;
-    return { kind: "fallback", plan: {
+    // A fallback still declares an intended pocket before striking; nearest
+    // target pocket is a deterministic default when no direct pot was found.
+    const nearest = POCKETS.reduce((a, p, id) =>
+      Math.hypot(p.x - target.x, p.z - target.z) <
+      Math.hypot(POCKETS[a]!.x - target.x, POCKETS[a]!.z - target.z) ? id : a, 0);
+    return { kind: "fallback", calledPocket: nearest, plan: {
       angle: Math.atan2(target.z - place.z, target.x - place.x) + (Math.random() - 0.5) * 0.08,
       power: 0.38,
       place: ballInHand ? place : null,
     } };
   }
-  return { kind: "direct", plan: pick };
+  return { kind: "direct", plan: pick, calledPocket };
 }
 
 /** Retain the original unshaped plan API for human hints and existing callers. */

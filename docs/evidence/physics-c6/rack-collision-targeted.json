@@ -1,0 +1,79 @@
+{
+  "sourceSha256": [
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b"
+  ],
+  "seed": "0x54f29ab1 LCG",
+  "groups": {
+    "rackSequence": {
+      "shots": 0,
+      "ticksCompared": 0,
+      "fullRacks": 0,
+      "contactShots": 0,
+      "railShots": 0,
+      "r3PotsBeforeFirstDivergence": 0,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 0,
+      "timeLimit": 0
+    },
+    "dispersedSequence": {
+      "shots": 0,
+      "ticksCompared": 0,
+      "fullRacks": 0,
+      "contactShots": 0,
+      "railShots": 0,
+      "r3PotsBeforeFirstDivergence": 0,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 0,
+      "timeLimit": 0
+    },
+    "cornerTargetedRack": {
+      "shots": 0,
+      "ticksCompared": 0,
+      "fullRacks": 0,
+      "contactShots": 0,
+      "railShots": 0,
+      "r3PotsBeforeFirstDivergence": 0,
+      "candidateAdditionalAtFirstDivergence": 0,
+      "exactFirstEvents": 0,
+      "firstDivergence": 0,
+      "allGeometrical": 0,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 0,
+      "fullyIdenticalShots": 0,
+      "timeLimit": 0
+    },
+    "collisionTargetedRack": {
+      "shots": 1200,
+      "ticksCompared": 420117,
+      "fullRacks": 1200,
+      "contactShots": 778,
+      "railShots": 1081,
+      "r3PotsBeforeFirstDivergence": 734,
+      "candidateAdditionalAtFirstDivergence": 36,
+      "exactFirstEvents": 0,
+      "firstDivergence": 36,
+      "allGeometrical": 36,
+      "priorSolidCrossing": 0,
+      "priorPairDisplacement": 0,
+      "outsideAtStart": 36,
+      "fullyIdenticalShots": 1164,
+      "timeLimit": 0
+    }
+  },
+  "only": "collisionTargetedRack",
+  "unexpected": []
+}

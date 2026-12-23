@@ -12,9 +12,9 @@
     "role": "Physics Mechanics Engineer",
     "task": "verify collision invariants and focused regression",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "R3 pocket/side geometry 188268 legal sampled trajectories, 24 focused tests, independent multi-ball 130 checks; no complete CCD claim"
+    "result": "swept corner and 40 scoring cases, 338 unit, 28 full simulated matches"
   },
   {
     "id": "BIL-03",
@@ -30,26 +30,27 @@
     "role": "Cushion & Pocket Engineer",
     "task": "pocket boundaries and cushion conservation tests",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "R3 directed corner capture and same-tick side crossing; short corner grazing chord remains"
+    "result": "conservative geometry and 20000 near tangent, extended rack/pair audit; no full TOI solver"
   },
   {
     "id": "BIL-05",
     "role": "Rules Engineer",
     "task": "WPA eight/nine rule profile matrix",
     "priority": "P1",
-    "status": "CYCLE_001_RESULT_AVAILABLE",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "actual called-pocket/hotseat browser 11/11, deterministic production callback matches 28/28, distinct Club/WPA"
   },
   {
     "id": "BIL-06",
     "role": "AI Opponent Engineer",
     "task": "AI shot selection and deterministic opponents",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "bounded worker nine-ball safety and exact strike; 29 focused, 13/20 raw actual worker positions legal, actual watchdog fallback possible"
+    "result": "exact raw worker legal13/20; actual native rival call/shot, GL worker cancellation, fixture distinguished"
   },
   {
     "id": "BIL-07",
@@ -64,9 +65,9 @@
     "role": "3D Rendering Engineer",
     "task": "renderer visual smoke and camera checks",
     "priority": "P1",
-    "status": "CANDIDATE_PARTIAL",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "C6 camera candidate actual 5-size geometry; context loss isolated GL candidate; not integrated C5"
+    "result": "native active recovery 5/5 exact, earlier combined camera layout native PASS; normal core exact PASS"
   },
   {
     "id": "BIL-09",
@@ -82,17 +83,18 @@
     "role": "UI/UX Designer",
     "task": "portrait/landscape interaction baselines",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "HOLD_C7",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "compact HUD and mode pips 26 UI checks; final browser pending"
+    "result": "tiny zoom-equivalent accessibility redesign isolated R6 pending; C6 limitation documented"
   },
   {
     "id": "BIL-11",
     "role": "Mobile Input Engineer",
     "task": "touch cancellation and repeated shot regression",
     "priority": "P1",
-    "status": "READY",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "VERIFIED_LOCAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "actual short tap/long drag, hotseat and core browser accepted"
   },
   {
     "id": "BIL-12",
@@ -139,9 +141,9 @@
     "role": "Persistence Engineer",
     "task": "save migration and corruption tests",
     "priority": "P1",
-    "status": "LOCAL_PASS",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "strict local profile preview/confirm; P0 stale write, external deletion/read denial guarded; 4 RED green and independent 5 PASS; browser pending"
+    "result": "exact profile transfer21/21, context8/8, direct epoch invalidated; no atomic CAS"
   },
   {
     "id": "BIL-18",
@@ -164,44 +166,45 @@
     "role": "Security Engineer",
     "task": "public import rights/security gate",
     "priority": "P0",
-    "status": "PARTIAL",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "current 94 selected source resources screened; final allowlist and CI still required"
+    "result": "independent context helper synthetic risks fixed; GO scoped private; public source allowlist"
   },
   {
     "id": "BIL-21",
     "role": "QA Automation Engineer",
     "task": "aggregate all 19 game tests, typecheck, build",
     "priority": "P0",
-    "status": "IN_PROGRESS",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "218 game + 63 other local checks = 281 PASS; exact browser pending"
+    "result": "409 local automatic tests plus 28 complete deterministic matches; 68 exact browser checkpoints PASS"
   },
   {
     "id": "BIL-22",
     "role": "CI/CD Engineer",
     "task": "standard free CI on sanitized tree",
     "priority": "P0",
-    "status": "READY",
+    "status": "IN_PROGRESS",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "C5 exact CI pending"
+    "result": "save exact verified pre-tiny candidate, hosted CI pending"
   },
   {
     "id": "BIL-23",
     "role": "Research Engineer",
     "task": "context mode smoke and physics primary sources",
     "priority": "P0",
-    "status": "CYCLE_001_RESULT_AVAILABLE",
-    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration"
+    "status": "PARTIAL",
+    "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
+    "result": "context local tooling and physics primary source calibration; no new dependencies"
   },
   {
     "id": "BIL-24",
     "role": "Independent Code Reviewer",
     "task": "independent audit of standalone and changes",
     "priority": "P0",
-    "status": "PARTIAL",
+    "status": "VERIFIED_LOCAL",
     "acceptance": "Exact source, actual executed tests/evidence; independent review; no unverified integration",
-    "result": "independent profile P0 and physics R3 review GO; final exact browser pending"
+    "result": "independent actual browser/native/host/source review; tiny constraint next cycle"
   },
   {
     "id": "BIL-025",

@@ -92,6 +92,7 @@ function stillOwnsSnapshot(raw: string | null): boolean {
 }
 
 type State = Persisted & {
+  graphicsPaused: boolean;
   storageStatus: "ready" | "session-only" | "write-failed" | "conflict";
   screen: "menu" | "shop" | "howto" | "table";
   stakeOn: boolean;
@@ -182,6 +183,7 @@ export const useGame = create<State>((set, get) => ({
   difficulty: saved.difficulty === "soft" || saved.difficulty === "sharp" ? saved.difficulty : "club",
   callPocket: saved.callPocket ?? false,
   dailyBest: saved.dailyBest ?? 0,
+  graphicsPaused: false,
   storageStatus: initial.storage ? "ready" : "session-only",
   screen: "menu",
   stakeOn: false,
@@ -334,7 +336,11 @@ export type ProfileImportCommit = { ok: true } | ProfileImportFailure;
 type PendingImport = { token: number; bytes: Uint8Array; expectedMemory: string; expectedRaw: string | null };
 let pendingImport: PendingImport | null = null;
 let importSequence = 0;
-function importMenu(s: State): boolean { return s.screen === "menu" && s.phase === "attract"; }
+// Invalidate a pre-loss profile preview even if a stale caller bypasses UI cleanup.
+useGame.subscribe((next, prev) => {
+  if (next.graphicsPaused && !prev.graphicsPaused) importSequence++;
+});
+function importMenu(s: State): boolean { return !s.graphicsPaused && s.screen === "menu" && s.phase === "attract"; }
 function invalidProfile(error: unknown): ProfileImportFailure {
   return { ok: false, reason: "invalid-profile", code: error instanceof ProfileCodecError ? error.code : "schema" };
 }
@@ -371,6 +377,7 @@ export function commitProfileImport(token: number): ProfileImportCommit {
   pendingImport = null;
   const s = useGame.getState();
   if (!importMenu(s)) return { ok: false, reason: "active-match" };
+  if (plan.token !== importSequence) return { ok: false, reason: "no-preview" };
   if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
   if (JSON.stringify(profileSnapshot(s)) !== plan.expectedMemory) return { ok: false, reason: "stale" };
   let profile: ProfileV1;

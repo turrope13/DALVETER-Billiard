@@ -26,3 +26,13 @@ Tests are scoped to exact source or asset manifest; no sum across independent pr
 - Local Web Worker 9-ball safety, bounded fallback and exact strike: PASS isolated worker/replay and combined tests; final exact C5 browser core 16/16, font 7/7, profile 21/21.
 - Local profile export/import & stale ordinary writes: PASS combined tests and independent 5/5; final exact profile browser 21/21 PASS including two live tabs, no active-match backup or atomic CAS claim.
 - C6 camera and active WebGL loss are not part of C5 source. No native device/FPS.
+
+## CYCLE006 candidate delta (base c61f8610...)
+- Stable whole-table/eye camera and native context loss recovery, separate previous exact Chromium evidence; current pre-small-layout integrated source 298 game tests + other automation, final exact browser acceptance in progress.
+- Swept corner entry and matched club called-pocket logic. Five deterministic full mode matches use real physics and production callbacks with virtual clock/render seams, not full actual browser gameplay.
+- Profile UI and direct token epoch guarded on graphics loss. Isolated native loss scenarios validated; current exact end-to-end rerun pending.
+- Extreme short 200% reflow layout HOLD, high font zoom and real Android devices remain unverified. No release.
+
+Final pre-tiny C6: 338 game and 71 other automation checks =409; deterministic full production-callback matches 28/28 separately. Exact Chromium 68 checkpoints PASS (core16,font7,profile transfer21,profile context8,native active recovery5,called-pocket11). Normal viewports passed; extreme 200%-reflow table layout remains HOLD, distinct C7 patch now being validated. Physical Android/FPS and real full browser match outcomes remain unverified.
+
+Native C5→C6 update: 8/8 PASS including waiting until old tabs all close, profile/410 coins retained, scope-only cache cleanup, new version offline reload. Exact browser total 76. Tiny HUD remains separate C7.

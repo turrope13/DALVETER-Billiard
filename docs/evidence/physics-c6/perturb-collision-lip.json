@@ -1,0 +1,14 @@
+{
+  "sourceSha256": [
+    "7d34c6f38e66c99bdda54decc711a18fa4f8615f92b8d5651aaaffcee4206829",
+    "45e6c9be491a235acce905f1f36dd06c8942eaf8be25ddba0f3a43fb33bef12b"
+  ],
+  "cases": [
+    9445,
+    352136
+  ],
+  "attempted": 607662,
+  "diverged": 10757,
+  "solid": 0,
+  "first": null
+}
