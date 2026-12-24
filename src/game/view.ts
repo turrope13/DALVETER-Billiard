@@ -1,6 +1,7 @@
 import { updateGuideData } from "./guide-distance";
 import * as THREE from "three";
 import { createTableTrim } from "./table-trim";
+import { NIGHT_LODGE, displayFeltColor, MATERIAL_TILE_SIZE, materialTilePixels, type MaterialTile } from "./night-lodge-materials";
 import { GraphicsPause, guardControls, pauseDecision, type GraphicsState } from "./context-pause";
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -72,13 +73,13 @@ export function startTable(
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.setClearColor(0x12110f, 1);
+  renderer.setClearColor(NIGHT_LODGE.background, 1);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#12110f");
-  scene.fog = new THREE.Fog("#12110f", 5.2, 10);
+  scene.background = new THREE.Color(NIGHT_LODGE.background);
+  scene.fog = new THREE.Fog(NIGHT_LODGE.background, 5.2, 10);
   // RoomEnvironment is intentionally bright; scene-wide IBL controls inherited materials.
-  scene.environmentIntensity = 0.22;
+  scene.environmentIntensity = NIGHT_LODGE.environmentIntensity;
 
   function makeEnvironment() {
     const generator = new THREE.PMREMGenerator(renderer);
@@ -98,9 +99,9 @@ export function startTable(
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   camera.position.set(0.2, 1.7, 2.15);
 
-  const hemi = new THREE.HemisphereLight(0xd7e2dc, 0x2a1c12, 0.35);
+  const hemi = new THREE.HemisphereLight(NIGHT_LODGE.sky, NIGHT_LODGE.ground, NIGHT_LODGE.hemiIntensity);
   scene.add(hemi);
-  const spot = new THREE.SpotLight(0xfff1dc, 18, 9, 0.82, 0.55, 1.2);
+  const spot = new THREE.SpotLight(NIGHT_LODGE.key, NIGHT_LODGE.keyIntensity, 9, 0.82, 0.55, 1.2);
   spot.position.set(0.05, 2.7, 0.15);
   spot.castShadow = true;
   // Preserve the original startup choice and three-argument product entry point.
@@ -122,50 +123,44 @@ export function startTable(
   spot.shadow.camera.far = 6.5;
   scene.add(spot);
   scene.add(spot.target);
-  const fill = new THREE.PointLight(0xffc99a, 2.4, 8, 2);
+  const fill = new THREE.PointLight(NIGHT_LODGE.fill, NIGHT_LODGE.fillIntensity, 8, 2);
   fill.position.set(-1.4, 1.15, 1.1);
   scene.add(fill);
-  const rim = new THREE.PointLight(0x9eb4c4, 1.5, 7, 2);
+  const rim = new THREE.PointLight(NIGHT_LODGE.rim, NIGHT_LODGE.rimIntensity, 7, 2);
   rim.position.set(1.5, 0.9, -1.3);
   scene.add(rim);
 
+  function materialMap(kind: MaterialTile, repeatX: number, repeatY: number, anisotropy: number) {
+    const c = document.createElement("canvas");
+    c.width = c.height = MATERIAL_TILE_SIZE;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(c.width, c.height);
+    img.data.set(materialTilePixels(kind));
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.max(1, Math.min(anisotropy, renderer.capabilities.getMaxAnisotropy()));
+    return tex;
+  }
+
+  const floorTexture = materialMap("floor", 6, 6, 4);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(7, 48),
-    new THREE.MeshStandardMaterial({ color: "#1a1410", roughness: 0.92, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: NIGHT_LODGE.floor, map: floorTexture, roughness: NIGHT_LODGE.floorRoughness, metalness: 0 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.12;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  function clothMap() {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 256;
-    const g = c.getContext("2d")!;
-    const img = g.createImageData(256, 256);
-    for (let y = 0; y < 256; y++) {
-      for (let x = 0; x < 256; x++) {
-        const i = (y * 256 + x) * 4;
-        const weave = (x + y * 3) % 5 === 0 ? 10 : 0;
-        const n = 214 + ((x * 13 + y * 7) % 19) - 9 + weave;
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
-        img.data[i + 3] = 255;
-      }
-    }
-    g.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 2);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }
+  const clothTexture = materialMap("cloth", 4, 2, 8);
 
   const feltMat = new THREE.MeshStandardMaterial({
-    color: "#0c6a45",
-    map: clothMap(),
-    roughness: 0.9,
+    color: NIGHT_LODGE.clubFelt,
+    map: clothTexture,
+    roughness: NIGHT_LODGE.clothRoughness,
     metalness: 0,
   });
   const felt = new THREE.Mesh(new THREE.BoxGeometry(TABLE_L, 0.05, TABLE_W), feltMat);
@@ -302,14 +297,14 @@ export function startTable(
     if (id === 0) {
       mat = new THREE.MeshStandardMaterial({
         color: "#fbfaf6",
-        roughness: 0.22,
-        metalness: 0.08,
+        roughness: NIGHT_LODGE.cueBallRoughness,
+        metalness: NIGHT_LODGE.ballMetalness,
       });
     } else {
       mat = new THREE.MeshStandardMaterial({
         map: paintBall(id),
-        roughness: 0.28,
-        metalness: 0.06,
+        roughness: NIGHT_LODGE.objectBallRoughness,
+        metalness: NIGHT_LODGE.ballMetalness,
       });
     }
     const mesh = new THREE.Mesh(ballGeo, mat);
@@ -544,7 +539,7 @@ export function startTable(
 
   function applyFelt(id: FeltId) {
     const item = FELTS.find((f) => f.id === id);
-    feltMat.color.set(item?.color ?? "#0c6a45");
+    feltMat.color.set(displayFeltColor(id, item?.color));
   }
   function applyCue(id: CueId) {
     const look = CUE_LOOK[id];
@@ -1999,6 +1994,12 @@ export function startTable(
     if (useGame.getState().graphicsPaused) useGame.getState().patch({ graphicsPaused: false });
     disposeExplicitGeometries();
     for (const mesh of tableTrim) mesh.material.dispose();
+    // Generated CPU-backed texture images survive native GL loss; release
+    // this runtime's new/updated resources only on final table teardown.
+    floorTexture.dispose();
+    clothTexture.dispose();
+    floor.material.dispose();
+    feltMat.dispose();
     releaseEnvironment();
     renderer.dispose();
   }, { resumeGraphics });

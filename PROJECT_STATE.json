@@ -13,7 +13,7 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C26 pointer narrow locally verified; C25 R4 hosted CI642/642, 53 scoped native; hosted C26 and broad repeat pending",
+  "public_import": "C26 pointer CI649/649; Night Lodge narrow material+pointer combined locally653/653. Hosted combined and broad native repeat pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
@@ -34,20 +34,20 @@
     "scope": "isolated Context Mode 2.2.24 wire bytes; no billing claim"
   },
   "integrated_tests": {
-    "pass": 547,
+    "pass": 551,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C25 R4 53/53 scoped; C26 pointer 6 actual native PASS,0 FAIL,1 NOT_RUN headless tab blur/visibility; host 10 targeted PASS. Full C26 browser/device pending.",
+  "browser": "R4 53/53 scoped; C26 pointer6/6 executed plus 1 NOT_RUN headless lifecycle. Isolated Night Lodge R4 A/B26 cases/13 pairs + native restore2/2; combined material+pointer broad native pending.",
   "base_commit": "5102e1751deca3715f6fe4aec4246c44f6e72a2e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "6578ef6eedcd41d0b21a222e51e5a12de3d9e3139ddd197286490b73950b2f2d",
+  "offline_asset_version": "1aa30cc05c77253d60ad10f406e670c80a20585f0c810b57826e0fdb4e884bab",
   "ui_ssr_handler_tests": {
     "pass": 55,
     "fail": 0
@@ -88,7 +88,7 @@
   "context_tools_audit": "Windows V2 diagnostic exact 20/20 synthetic safety tests on home PC run51657763522, 15/15 POSIX with 5 explicit Windows skips; not integrated nor native MCP registration.",
   "pwa_upgrade": "C20 to C21 8/8 native; C21 to C22 pending",
   "automatic_total": {
-    "pass": 649,
+    "pass": 653,
     "fail": 0,
     "skipped": 0
   },
@@ -102,5 +102,5 @@
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C26 pointer candidate only; Night Lodge material and Blender Hero asset separate. R4 source backup retained. Full native/Android acceptance pending."
+  "checkpoint_note": "C26 Night Lodge material foundation plus pointer candidate. Original full 3D Hero table prototype separate; visual commercial quality not accepted. No new APK, release or main merge."
 }
