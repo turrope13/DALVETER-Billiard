@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import * as THREE from "three";
 import {TABLE_L,TABLE_W,createBall,makeTrack,step,moving} from "./physics.ts";
 import {tickPops,spawnPop} from "./pot-pop.ts";
+import {HERO_FLASH_CENTRES} from "./hero-table.ts";
 const source=readFileSync(new URL("./view.ts",import.meta.url),"utf8");
 const part=(first:string,last:string,from=0)=>{const a=source.indexOf(first,from),b=source.indexOf(last,a+first.length);assert.ok(a>=0&&b>a);return stripTypeScriptTypes(source.slice(a,b))};
 const init=part("  const pockets = [","  const plaqueCanvas =");
@@ -13,8 +14,8 @@ const delta=part("    const dt = ","    if (phase === \"aim\" && turn === \"you\
 const physics=part('    if (phase === "shot") {','    if (phase === "replay") {',source.indexOf("  function frame(now:"));
 const replay=part('    if (phase === "replay") {','    refreshLayout(); // Phase/HUD may have changed',source.indexOf("  function frame(now:"));
 function fixture(){
- const scene=new THREE.Scene(),pocketMat=new THREE.MeshStandardMaterial();
- const deps={THREE,TABLE_L,TABLE_W,scene,pocketMat,createBall,makeTrack,step,moving,tickPops,spawnPop};
+ const scene=new THREE.Scene();
+ const deps={THREE,TABLE_L,TABLE_W,scene,HERO_FLASH_CENTRES,createBall,makeTrack,step,moving,tickPops,spawnPop};
  const fn=new Function(...Object.keys(deps),`
  ${init}
  let aimPocket=-1,clock=1000,phase="attract",pops=[],balls=[createBall(0,0,0)],shot=makeTrack(),shotTime=0,shotTicks=0,acc=0,tape=[],replayT=0,showCue=false;

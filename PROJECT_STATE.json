@@ -13,7 +13,7 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C26 context adoption CI670 passed/5 Linux-only skips. P0.2 enum protection exact local686 passed,0 failures,5 Windows-only skips and native7/7; combined hosted pending.",
+  "public_import": "C26 P0.2 CI686 pass/5 platform skips. Hero R4 + Light Club B2 exact combined scoped native actual side/corner2/2; host game583, full hosted and broad native pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
@@ -34,20 +34,20 @@
     "scope": "isolated Context Mode 2.2.24 wire bytes; no billing claim"
   },
   "integrated_tests": {
-    "pass": 574,
+    "pass": 583,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "Material+pointer broad38 PASS/1 NOT_RUN, P0 scoped native5/5, actual PWA upgrade17/17; P0.2 protected profile native7/7. Exact combined broad pending.",
+  "browser": "Hero R4 isolated visual5/5 +2/2 native restores; Light Club B2 isolated matched3/3+restore1, final exact combined actual side and corner pot2/2 with 116 poses; side screenshot/replay timeout, corner screenshot/replay not requested. Broad final native core/offline etc running.",
   "base_commit": "5102e1751deca3715f6fe4aec4246c44f6e72a2e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "3394eada77525b065e107ca0dcc77372d36d5a5b47aac45d25102a7225e7e18a",
+  "offline_asset_version": "c2f5b0c012900c7486790ac105d34ccd9d4753e1137f770f95856b7283abf5cf",
   "ui_ssr_handler_tests": {
     "pass": 58,
     "fail": 0
@@ -93,8 +93,8 @@
     "fail": 0,
     "skipped": 5
   },
-  "latest_verified_commit": "abd72f9b1d714805c7da87ed24e9808a94055fd3",
-  "latest_hosted_run": "51660666722",
+  "latest_verified_commit": "e5f1f42df81fca222b52a178a70d37ac5ceaed6a",
+  "latest_hosted_run": "51663371082",
   "latest_verified_web_checkpoint_sha256": "c22998dead51830612aa2dd7b46a46aae73f5efc2c666532b8e796c1c79c8499",
   "android_dependency_gate": "114/556 historical independent dependencies; 442 pending. R4 Android host37/37+Java43/43; staged update18/18+34 Java. No C26 Android host/Gradle/APK/runtime acceptance yet.",
   "logical_roles": 24,
@@ -103,5 +103,5 @@
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "P0.2 fixed legacy unknown string enum/catalog IDs via playable known projection+protected raw/write authority. Wrong-type future shapes still legacy salvage, old downgrade unsafe, no CAS. Context Windows actual20/20 separate; home PC owner paused. Hero/Light Club separate until acceptance."
+  "checkpoint_note": "C26 brighter Light Club Hero R4 with P0.2 protected profile/context tooling. User requested brighter room, actual B2 screenshots sent. No full commercial, APK or physical GPU acceptance. No main merge."
 }

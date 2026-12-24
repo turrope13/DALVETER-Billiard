@@ -52,3 +52,36 @@ test("visual palette preserves chosen catalog felts and dielectric phenolic ball
   assert.equal(NIGHT_LODGE.ballMetalness,0);
   assert.ok(NIGHT_LODGE.cueBallRoughness>0.15&&NIGHT_LODGE.objectBallRoughness<0.3);
 });
+
+
+/** Input sRGB diagnostics only; actual ACES/WebGL visibility has a separate A/B gate. */
+function relativeLuminance(color: string) {
+  const rgb = [1,3,5].map(i => Number.parseInt(color.slice(i,i+2),16) / 255);
+  return rgb.map(v => v <= .04045 ? v / 12.92 : ((v+.055)/1.055)**2.4)
+    .reduce((sum,v,i) => sum + v * [.2126,.7152,.0722][i]!, 0);
+}
+function contrast(a: string, b: string) {
+  const p=relativeLuminance(a),q=relativeLuminance(b);
+  return (Math.max(p,q)+.05)/(Math.min(p,q)+.05);
+}
+test("Light Club raises surrounding and cloth input luminance without losing ivory/gold separation", () => {
+  const base={background:"#0d1513",floor:"#261f19",cloth:"#0d5f43"};
+  const background=relativeLuminance(NIGHT_LODGE.background),floor=relativeLuminance(NIGHT_LODGE.floor),felt=relativeLuminance(NIGHT_LODGE.clubFelt);
+  assert.ok(background>=3*relativeLuminance(base.background)&&background<=.055,"brighter but subdued background");
+  assert.ok(floor>=4*relativeLuminance(base.floor)&&floor<=.12,"warmer light neutral floor, not whitewashed wood");
+  assert.ok(felt>=1.10*relativeLuminance(base.cloth)&&felt<=1.35*relativeLuminance(base.cloth),"moderately brighter emerald input; actual light gain checked in matched browser");
+  assert.ok(contrast("#f3e6c8",NIGHT_LODGE.clubFelt)>=4.75,"ivory input contrast guard");
+  assert.ok(contrast("#f3eee1",NIGHT_LODGE.clubFelt)>=5,"white input contrast guard");
+  assert.ok(contrast("#d4b36a",NIGHT_LODGE.clubFelt)>=3,"restrained gold input distinction");
+  assert.ok(contrast("#f3e6c8",NIGHT_LODGE.background)>=9,"readable ivory against lighter scene background");
+});
+test("Light Club uses only bounded existing-light parameters and preserves physical material inputs", () => {
+  assert.ok(NIGHT_LODGE.environmentIntensity>=.24&&NIGHT_LODGE.environmentIntensity<=.32);
+  assert.ok(NIGHT_LODGE.hemiIntensity>=.45&&NIGHT_LODGE.hemiIntensity<=.58);
+  assert.ok(NIGHT_LODGE.keyIntensity>=19.2&&NIGHT_LODGE.keyIntensity<=20.2);
+  assert.ok(NIGHT_LODGE.fillIntensity>=2.1&&NIGHT_LODGE.fillIntensity<=2.6);
+  assert.ok(NIGHT_LODGE.rimIntensity>=1.9&&NIGHT_LODGE.rimIntensity<=2.4);
+  assert.deepEqual([NIGHT_LODGE.floorRoughness,NIGHT_LODGE.clothRoughness,NIGHT_LODGE.cueBallRoughness,NIGHT_LODGE.objectBallRoughness,NIGHT_LODGE.ballMetalness],[.84,.90,.21,.24,0]);
+  assert.equal(sha(materialTilePixels("cloth")),"6810d8ff0a3cc2ee7e5a4e773ec3b621e494f8ea51be2e7dc49f2288d50f4a7a");
+  assert.equal(sha(materialTilePixels("floor")),"9522b96d9e511c40d49b8e0b79d9170973af5f9345236b7c6a90fda06b96981a");
+});

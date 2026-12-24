@@ -1,20 +1,21 @@
 /** Original, deterministic visual-only materials. No network, physics state,
- * user profile, random values, geometry or per-frame work. Art starting point
- * for actual browser visual acceptance, not a measured lighting model. */
+ * user profile, random values, geometry or per-frame work. Light Club art direction:
+ * brighter natural emerald and warm neutral surroundings; actual ACES/WebGL
+ * screenshots remain the real visual gate, not these input colours alone. */
 export const NIGHT_LODGE = Object.freeze({
-  background: "#0d1513",
-  floor: "#261f19",
-  clubFelt: "#0d5f43",
-  environmentIntensity: 0.20,
-  sky: 0xd9e4e1,
-  ground: 0x241912,
-  hemiIntensity: 0.31,
-  key: 0xffebd0,
-  keyIntensity: 19.2,
-  fill: 0xe8c5a4,
-  fillIntensity: 1.8,
-  rim: 0xb4d4d7,
-  rimIntensity: 1.9,
+  background: "#283932",
+  floor: "#5c5144",
+  clubFelt: "#116647",
+  environmentIntensity: 0.27,
+  sky: 0xe9f1eb,
+  ground: 0x57534a,
+  hemiIntensity: 0.46,
+  key: 0xffefd8,
+  keyIntensity: 19.4,
+  fill: 0xf1d6b8,
+  fillIntensity: 2.2,
+  rim: 0xc9e0db,
+  rimIntensity: 2.15,
   floorRoughness: 0.84,
   clothRoughness: 0.90,
   cueBallRoughness: 0.21,
