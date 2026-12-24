@@ -66,9 +66,9 @@
     "name": "3D Rendering Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "016",
-    "result": "Actual native 1282 after restored context on old geometry buffers, proposed narrow separate fix",
-    "lane": "Render teardown"
+    "cycle": "017",
+    "result": "C18 candidate 587 host and prior isolated RED/GREEN native, exact C18 QA pending",
+    "lane": "Teardown after context loss"
   },
   {
     "role": 9,
@@ -83,9 +83,9 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Stable difficulty group and 4 switches, isolated combined host586; exact native pending",
-    "cycle": "016",
-    "lane": "Menu semantics"
+    "result": "Exact C17 586 host,11 actual native key/touch/AX; affected earlier journeys pending",
+    "cycle": "017",
+    "lane": "Menu accessibility"
   },
   {
     "role": 11,
@@ -137,9 +137,9 @@
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "016",
-    "lane": "Manual IDB checkpoint research",
-    "result": "Separate host12 prototype and native test planned; not CAS or auto migration"
+    "cycle": "017",
+    "lane": "Separate IDB checkpoint vault",
+    "result": "Host-only12 prototype, native two-tab diagnostic pending; no migration"
   },
   {
     "role": 18,
@@ -172,9 +172,9 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "016",
-    "lane": "C16 exact browser",
-    "result": "QA native and broader regular checks queued"
+    "cycle": "017",
+    "lane": "C16 regular browser",
+    "result": "57/57 real Chromium, 7 separate exact QA-only native AI diagnostic"
   },
   {
     "role": 22,
@@ -199,8 +199,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "016",
-    "lane": "Independent source review",
-    "result": "Combined Nine 41 focused, UI34 independent; no new profile/guide changes"
+    "cycle": "017",
+    "lane": "Independent semantics audit",
+    "result": "Both UI patches independently reviewed, source classes/actions unchanged"
   }
 ]

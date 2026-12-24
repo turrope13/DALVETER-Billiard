@@ -161,8 +161,8 @@ def main():
             page.reload();btn(TITLE).click();file(payload());expect(btn(CONFIRM)).to_be_visible()
             # Explicitly foreground both real game tabs. Keyboard activates the same real controls
             # without relying on RAF-based pointer stability in two simultaneous software GL windows.
-            def keyactivate(tab,name):
-                el=tab.get_by_role("button",name=name,exact=True);expect(el).to_be_enabled();el.focus()
+            def keyactivate(tab,name,role="button"):
+                el=tab.get_by_role(role,name=name,exact=True);expect(el).to_be_enabled();el.focus()
                 assert el.evaluate("e=>document.activeElement===e")
                 tab.keyboard.press("Enter")
             def keydownload(tab):
@@ -176,7 +176,10 @@ def main():
             page.bring_to_front();assert writes()==0;keyactivate(page,CONFIRM);txt("Профиль заменён")
             assert writes()==1 and value()==json.loads(payload())["profile"] and download()==value()
             stale.bring_to_front()
-            keyactivate(stale,("Тряска камеры: да" if old_b["shake"] else "Тряска камеры: нет"))
+            shake_switch=stale.get_by_role("switch",name="Тряска камеры",exact=True)
+            expect(shake_switch).to_have_attribute("aria-checked",str(old_b["shake"]).lower())
+            keyactivate(stale,"Тряска камеры",role="switch")
+            expect(shake_switch).to_have_attribute("aria-checked",str(not old_b["shake"]).lower())
             expect(stale.get_by_role("status").filter(has_text="Сохранение здесь остановлено")).to_be_visible()
             assert stale.evaluate("qaWrites")==0 and value()==json.loads(payload())["profile"]
             assert keydownload(stale)=={**old_b,"shake":not old_b["shake"]}

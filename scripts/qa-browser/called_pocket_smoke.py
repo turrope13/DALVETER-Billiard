@@ -157,8 +157,10 @@ def main():
          touch("touchEnd");events=event_slice();trusted(events,"power","pointerup")
          return events
         # Club-only setting via actual menu, not localStorage or store writes.
-        p.get_by_role("button",name=re.compile("Заказ лузы")).tap()
-        assert "да" in p.get_by_role("button",name=re.compile("Заказ лузы")).inner_text()
+        call_setting=p.get_by_role("switch",name="Заказ лузы",exact=True)
+        assert call_setting.get_attribute("aria-checked")=="false"
+        call_setting.tap()
+        assert call_setting.get_attribute("aria-checked")=="true" and "да" in call_setting.inner_text()
         p.get_by_role("button",name="Двое",exact=True).tap();phase("hand");frames();mark("hotseat start with call enabled",snapshot())
         place=tap_world(-.74,0);phase("aim");frames()
         rejected=pull(.16);p.wait_for_function("document.querySelector('.club-hud-title')?.textContent==='Назовите лузу'")

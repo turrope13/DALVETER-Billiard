@@ -87,3 +87,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 016 candidate
 - Nine Sharp measured guarded direct correction: fresh 20k synthetic boards, 402 confirmed wrong-first,399 corrected to bounded safe non-pot,3 original fallback,2 legal scoring controls preserved; old Club/Soft and prior replies unchanged. No complete competitive device or runtime guarantee.
 - Exact local 579/579 automatic, 28/28 callback matches/656 physical strikes, TS/Vite; Exact C16 native QA-only7/7 PASS; wider browser and hosted CI pending.
+
+## CYCLE 017 candidate
+- Actual browser menu AX named difficulty group, selected button, stable four switch names/checked states; trusted keyboard/touch, virtual entry disabled at79, profile unchanged/reload. 11/11 scoped, affected exact profile23 and called-pocket11 PASS.
+- Exact local 586/586 automatic, 28/28 callback matches/656 physics strikes, TypeScript/Vite. Wider browser and hosted CI pending.

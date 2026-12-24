@@ -20,6 +20,49 @@ test('hotseat pass no central, reason visible and polite hidden status',()=>{con
 test('legal pass no foul prefix',()=>assert.doesNotMatch(htmlFor(load,{mode:'hotseat',phase:'pass',hud:'Ход: Игрок 2',sub:'Переход хода',foulNotice:null}),/Фол:/));
 test('terminal result only despite stale notice fixture',()=>{const h=htmlFor(load,{phase:'over',hud:'Поражение',sub:'Восьмёрка и фол',foulNotice:reason,result:{win:false,title:'Стол за соперником',detail:'Восьмёрка и фол',delta:0}});assert.doesNotMatch(h,/Фол: Биток не коснулся шара|class="foul-banner /);assert.match(h,/Восьмёрка и фол/)});
 test('storage status visible without raw details',()=>{assert.match(htmlFor(load,{storageStatus:'session-only'}),/Хранилище недоступно/);assert.match(htmlFor(load,{storageStatus:'write-failed'}),/Не удалось сохранить прогресс/);assert.doesNotMatch(htmlFor(load,{storageStatus:'ready'}),/Не удалось сохранить прогресс|Хранилище недоступно/)});
+
+// Menu boolean options: retain native button activation and visual text while
+// communicating both the stable name and current on/off state to assistive tech.
+const toggleLoader = loader(root);
+const stakeCost = toggleLoader('src/game/store.ts').STAKE;
+const toggleHtml = state => htmlFor(toggleLoader, {screen:'menu',phase:'attract',mode:null,coins:stakeCost,...state});
+const toggleLabels = {
+  callPocket: 'Заказ лузы', stakeOn: 'Игровой взнос '+stakeCost+' очков',
+  shake: 'Тряска камеры', haptic: 'Вибрация',
+};
+function menuSwitch(html, name) {
+  const match = [...html.matchAll(/<button\b([^>]*)>(.*?)<\/button>/gs)]
+    .filter(([,attrs])=>attrs.includes('role="switch"')&&attrs.includes('aria-label="'+name+'"'));
+  assert.equal(match.length,1,'expected one stable switch: '+name);
+  return match[0];
+}
+for (const active of [false,true]) {
+  test('menu boolean settings communicate stable switch names and '+(active?'on':'off')+' states',()=>{
+    const h=toggleHtml({callPocket:active,stakeOn:active,shake:active,haptic:active});
+    for (const [field,name] of Object.entries(toggleLabels)) {
+      const [,attrs,body]=menuSwitch(h,name);
+      assert.match(attrs,new RegExp('\\baria-checked="'+active+'"'),field);
+      assert.doesNotMatch(attrs,/\bdisabled(?:=|\s|$)/,field);
+      assert.ok(body.includes(name.replace(/\s+/g,' ')),'visible label retained: '+field);
+      assert.ok(body.includes(field==='stakeOn'?(active?'в игре':'выкл'):(active?'да':'нет')),'visible state retained: '+field);
+    }
+  });
+}
+test('menu switches report mixed states independently, stake permission unchanged',()=>{
+  let h=toggleHtml({callPocket:true,stakeOn:false,shake:false,haptic:true,coins:stakeCost-1});
+  assert.match(menuSwitch(h,toggleLabels.callPocket)[1],/aria-checked="true"/);
+  assert.match(menuSwitch(h,toggleLabels.haptic)[1],/aria-checked="true"/);
+  assert.match(menuSwitch(h,toggleLabels.shake)[1],/aria-checked="false"/);
+  let attrs=menuSwitch(h,toggleLabels.stakeOn)[1];
+  assert.match(attrs,/aria-checked="false"/);assert.match(attrs,/\bdisabled(?:=|\s|$)/);
+  h=toggleHtml({callPocket:false,stakeOn:true,shake:true,haptic:false,coins:0});
+  assert.match(menuSwitch(h,toggleLabels.callPocket)[1],/aria-checked="false"/);
+  assert.match(menuSwitch(h,toggleLabels.shake)[1],/aria-checked="true"/);
+  assert.match(menuSwitch(h,toggleLabels.haptic)[1],/aria-checked="false"/);
+  attrs=menuSwitch(h,toggleLabels.stakeOn)[1];
+  assert.match(attrs,/aria-checked="true"/);assert.doesNotMatch(attrs,/\bdisabled(?:=|\s|$)/);
+});
+
 const physics=load('src/game/physics.ts'),nine=load('src/game/nine.ts'),rules=load('src/game/rules.ts'),hot=load('src/game/hotseat.ts');
 const {useGame}=load('src/game/store.ts');
 const tree=ts.createSourceFile('view.ts',fs.readFileSync('src/game/view.ts','utf8'),ts.ScriptTarget.ES2022,true,ts.ScriptKind.TS);
@@ -62,3 +105,24 @@ test('Menu pinned, power accessible, occluders identified',()=>{const h=compactH
 test('storage warning remains visible and marked occluder',()=>{const h=compactHtml({storageStatus:'session-only'});assert.match(h,/Хранилище недоступно: прогресс этой сессии не сохранится/);assert.match(h,/data-camera-occluder[^>]*role="status"/)});
 
 import "./test-profile-recovery.mjs";
+
+// Both the purpose and the selected level must be available without button colors.
+const levels = {soft: 'Мягкий', club: 'Клуб', sharp: 'Острый'};
+const menuLoader = loader(root);
+const menuHtml = difficulty => htmlFor(menuLoader, {screen: 'menu', phase: 'attract', mode: null, difficulty});
+test('menu difficulty controls are grouped under a descriptive accessible name', () => {
+  const h = menuHtml('club');
+  const group = h.match(/<div\b(?=[^>]*\brole="group")(?=[^>]*\baria-label="Сложность соперника")[^>]*>(.*?)<\/div>/s);
+  assert.ok(group, 'opponent difficulty group is not labeled');
+  assert.deepEqual([...group[1].matchAll(/<button\b[^>]*>([^<]*)<\/button>/g)].map(m => m[1]), Object.values(levels));
+});
+for (const active of Object.keys(levels)) {
+  test('menu difficulty communicates the selected level: ' + active, () => {
+    const buttons = [...menuHtml(active).matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)];
+    for (const [level, name] of Object.entries(levels)) {
+      const match = buttons.filter(([, , label]) => label === name);
+      assert.equal(match.length, 1, name);
+      assert.match(match[0][1], new RegExp('\\baria-pressed="' + (level === active) + '"'), name);
+    }
+  });
+}
