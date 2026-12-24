@@ -124,6 +124,7 @@
 .club-footer { position: absolute; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; }
 .club-footer-actions { grid-column: 1 / span 2; grid-row: 2; overscroll-behavior-x: contain; }
 .club-footer-spin { grid-column: 3; grid-row: 1 / span 2; align-self: end; }
+.club-footer-spin > .club-spin-pad { display: block; } /* Avoid inline-button descender space shifting the spin target into the power rail. */
 .club-power-pull { top: 9rem; bottom: 8rem; }
 @media (min-width: 480px) {
   .club-footer { display: flex; }
@@ -178,7 +179,14 @@
   .club-hud-control-row { flex-shrink: 0; }
   .club-spin-pad { width: 3.5rem; height: 3.5rem; }
   .club-footer { padding-bottom: .5rem; }
-  .club-power-pull { bottom: 4.5rem; }
+  /* Text zoom must not scale fixed structural space until the pull rail
+     disappears. Keep full-size labels and bound only the physical offsets. */
+  .club-power-pull {
+    top: min(5rem, 124px);
+    bottom: min(4.5rem, 104px);
+    width: min(4rem, 96px);
+    right: min(.5rem, 8px);
+  }
 }
 
 /* Short logical portrait: a full-width status/card and one row of primary controls.
@@ -259,6 +267,11 @@
   margin-bottom: 8px;
 }
 .club-details-top h2 { font-size: 1rem; line-height: 1.2; font-weight: 600; color: var(--color-brass); }
+/* At narrow, enlarged text, retain the native modal's full-width close target. */
+@media (max-width: 430px) {
+  .club-details-top { flex-wrap: wrap; }
+  .club-details-top h2 { min-width: 0; flex: 1 1 10rem; overflow-wrap: anywhere; }
+}
 .club-dialog-action { min-height: 44px; min-width: 44px; flex-shrink: 0; padding: 0 12px; border: 1px solid var(--color-brass); border-radius: 12px; }
 .club-details-hud { color: var(--color-brass); font-weight: 600; margin-top: 8px; }
 .club-details-foul { color: var(--color-brass); margin-top: 4px; }
@@ -410,6 +423,14 @@
    camera/Info targets readable. In very large text, Info may take a new row;
    short/constrained layouts retain their dedicated existing compact rules. */
 @media (orientation: portrait) and (max-width: 430px) and (min-height: 501px) {
+  /* 200% root text previously left 24px at 320×568, with no visible track.
+     Reserve the observed 200% HUD/footer space without scaling it again. */
+  .club-power-pull {
+    top: min(9rem, 264px);
+    bottom: min(8rem, 176px);
+    width: min(4rem, 96px);
+    right: min(.5rem, 8px);
+  }
   .club-hud-panel {
     /* Keep padding/gap at the ordinary compact values instead of doubling
        empty space along with readable text; offset the wrapped Info row. */
