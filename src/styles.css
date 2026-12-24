@@ -124,6 +124,7 @@
 .club-footer { position: absolute; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; }
 .club-footer-actions { grid-column: 1 / span 2; grid-row: 2; overscroll-behavior-x: contain; }
 .club-footer-spin { grid-column: 3; grid-row: 1 / span 2; align-self: end; }
+.club-footer-spin > .club-spin-pad { display: block; } /* Avoid inline-button descender space shifting the spin target into the power rail. */
 .club-power-pull { top: 9rem; bottom: 8rem; }
 @media (min-width: 480px) {
   .club-footer { display: flex; }

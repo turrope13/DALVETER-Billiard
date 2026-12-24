@@ -13,7 +13,7 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C25 combined locally; hosted CI and combined native browser pending",
+  "public_import": "C25 CI 642/642; combined browser found two 200% landscape overlaps; R4 CSS fix targeted 53/53 and full host 642/642. R4 hosted CI and full browser pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
@@ -40,14 +40,14 @@
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C24 exact native core18/18 + context restore2/2; separate C25 trim8/8 + restoration2/2 + core18/18, R3 HUD67/67 and SpinPad24/24 scoped. Combined C25 pending.",
+  "browser": "C25 exact core18/18, SpinPad24/24, context2/2; power6/8 (two landscape 200% overlaps). R4 scoped 53/53 across 4 cases, full R4 browser regression pending.",
   "base_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "2379574cc5fdb6e8ceb9ef0b9cb6271324a22a3f7bd473b2a0a36991ee72fc4a",
+  "offline_asset_version": "fb0236156ebfed9571ad2d0d4bacaacc9a4c46b124f721e333ffbf183d7ac08b",
   "ui_ssr_handler_tests": {
     "pass": 48,
     "fail": 0
@@ -70,7 +70,7 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "C25 isolated HUD fix 67/67 scoped native gates; SpinPad24/24. Overall 200% playability and physical Android HOLD.",
+  "browser_font_exact": "R4 568x320 and 844x390 text200 rail clearance -3px to +8px; normal targets unchanged and scoped 4 cases 53/53. Full 200% usability and physical Android HOLD.",
   "independent_cross_tab": {
     "pass": 5,
     "fail": 0
@@ -95,12 +95,12 @@
   "latest_verified_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
   "latest_hosted_run": "51652331098",
   "latest_verified_web_checkpoint_sha256": "c22998dead51830612aa2dd7b46a46aae73f5efc2c666532b8e796c1c79c8499",
-  "android_dependency_gate": "110/556 independent exact dependencies, 446 pending; associated test compile50/50. Full strict replay and Windows graph not approved; latest APK not built.",
+  "android_dependency_gate": "114/556 independent exact dependencies, 442 pending; associated test compile50/50. C25 source-only host bridge 37/37, JDK17 route43/43; R4 re-pin pending. Full strict replay and Windows graph not approved; latest APK not built.",
   "logical_roles": 24,
   "confirmed_concurrent_agents_at_checkpoint": 6,
   "active_lane_note": "Owner resumed Billiard 24 Dec 22:14 MSK; six built-in GPT-6.2 Astra Ultra requested; GPT-6.3 Persistent rejected; no external tasks",
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C25 combined candidate: original Blender trim, power rail and Info modal, native SpinPad keyboard. Main unchanged. C24 remains latest verified; no current APK."
+  "checkpoint_note": "C25 R4 candidate: original Blender trim, large text controls, accessible SpinPad, one-line display block correction. Last fully verified broad C24; no new APK."
 }
