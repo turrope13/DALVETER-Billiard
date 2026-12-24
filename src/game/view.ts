@@ -1743,6 +1743,16 @@ export function startTable(
     cameraMode = s.camera;
   });
 
+  // These are the geometries this runtime explicitly disposes at teardown.
+  // BufferGeometry.dispose detaches the current renderer's GPU caches; CPU
+  // attributes (including live guide/trail arrays) remain available for reuse.
+  function disposeExplicitGeometries() {
+    ballGeo.dispose();
+    guideGeo.dispose();
+    for (const geo of trailGeos) geo.dispose();
+    felt.geometry.dispose();
+  }
+
   function pauseGraphics() {
     if (dead) return;
     if (graphics.lost()) {
@@ -1787,6 +1797,9 @@ export function startTable(
   }
   function onContextLost(event: Event) {
     event.preventDefault();
+    // A render-loop pause or synthetic event does not own a lost GL generation.
+    // Detach its dispose listeners before Three installs new ones on restore.
+    if (!dead && event.isTrusted && renderer.getContext().isContextLost()) disposeExplicitGeometries();
     pauseGraphics();
   }
   function onContextRestored() {
@@ -2004,10 +2017,7 @@ export function startTable(
     canvas.removeEventListener("webglcontextrestored", onContextRestored);
     tableApi.current = null;
     if (useGame.getState().graphicsPaused) useGame.getState().patch({ graphicsPaused: false });
-    ballGeo.dispose();
-    guideGeo.dispose();
-    for (const geo of trailGeos) geo.dispose();
-    felt.geometry.dispose();
+    disposeExplicitGeometries();
     releaseEnvironment();
     renderer.dispose();
   }, { resumeGraphics });

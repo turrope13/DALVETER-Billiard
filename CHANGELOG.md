@@ -98,3 +98,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 017 candidate
 - Named opponent difficulty group, and native difficulty button pressed state; exactly one reflects the existing difficulty. Four ordinary setting buttons expose stable accessible switch name and checked state (called pocket, virtual entry fee, camera shake, vibration). Existing styles, handlers, state, disabled condition, virtual price and game logic unchanged.
 - Updated affected browser QA selectors/assertions, new menu semantics native fixture. Exact 586/586 automation, TypeScript/Vite, 28 matches/656 strikes. Exact menu native 11/11, affected called-pocket11 and profile23 PASS, no physical TalkBack claim.
+
+## CYCLE 018 candidate
+- Release only table-owned ball/guide/trail/felt BufferGeometry through public Three dispose while the native context is genuinely lost, before restored generation allocates buffers. Normal cleanup uses same explicit ownership list. Preserve CPU state and game/pause/generation; shared Sprite geometry and other renderer-managed resources not traversed.
+- Actual previous native 0/1/2 restores RED stale deletion0/17/34 with INVALID_OPERATION on restored unmount; scoped GREEN0/0/0. Exact C18 actual QA-only native3/3 sequences no stale deletion or errors, 48 diagnostic assertions and nine real shots/trails including freshly remounted canvases. No full cache/leak/physical GPU proof.
+- Exact local 587/587 automatic, TS/Vite, 28 callback matches/656 strikes. Hosted and broader browser pending.

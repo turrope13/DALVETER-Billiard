@@ -13,6 +13,7 @@ const part=(first:string,last:string)=>{
   assert.ok(a>=0 && b>a);return stripTypeScriptTypes(source.slice(a,b));
 };
 const plan=part("  function planRival(", "  function begin(next:");
+const release=part("  function disposeExplicitGeometries()", "  function pauseGraphics()");
 const recover=part("  function pauseGraphics()", '  canvas.addEventListener("webglcontextlost"');
 const initial={id:0,x:-.61,z:.1,vx:0,vz:0,spin:0,follow:0,potted:false};
 const placements={x:.31,z:-.28};
@@ -24,6 +25,7 @@ function fixture(callPocket = false, missingCall = false) {
     let raf=0,clock=0,now=0,strokeCalls=0,invalid=false,renderFailure=false,planCalls=[],timers=[],frames=[];
     const cue={...initial}, balls=[cue], cueBall=()=>cue, graphics=new GraphicsPause();
     let layoutDirty=false,layoutPending=false,lastDpr=1,lensKey="old";const kitchenOnly=false,kitchenZone={visible:false},renderTrace=[];
+    const removed=[],geo=n=>({dispose:()=>removed.push(n)}),ballGeo=geo("balls"),guideGeo=geo("guide"),felt={geometry:geo("felt")},trailGeos=Array.from({length:16},(_,i)=>geo("trail"+i));
     const canvas={},scene={},camera={},events=[],patches=[],document={getElementById:()=>null};
     const window={setTimeout:fn=>{timers.push(fn)}},requestAnimationFrame=fn=>{frames.push(fn);return frames.length},cancelAnimationFrame=()=>{};
     const tableApi={current:{}},exposeActions=()=>{tableApi.current={}},frame=()=>{};
@@ -41,10 +43,11 @@ function fixture(callPocket = false, missingCall = false) {
     const updateGuide=()=>renderTrace.push("guide"),placeCueVisual=()=>renderTrace.push("cue"),placeCamera=(time,dt)=>renderTrace.push(["camera",dt]);
     let environmentTarget=makeEnvironment();const releaseEnvironment=()=>{environmentTarget=null;scene.environment=null};
     ${plan}
+    ${release}
     ${recover}
     return {
      begin:(worker=false)=>{useWorker=worker;if(worker)mode="nine";planRival(true,true)}, fireTimer:()=>timers.shift()?.(), tick:(dt)=>{now+=dt;frames.shift()?.()},
-     lose:()=>{invalid=true;onContextLost({preventDefault(){}})},restore:()=>{invalid=false;onContextRestored()},resume:resumeGraphics,
+     lose:()=>{invalid=true;onContextLost({isTrusted:true,preventDefault(){}})},notify:(nativeLost,trusted)=>{invalid=nativeLost;onContextLost({isTrusted:trusted,preventDefault(){}})},released:()=>[...removed],restore:()=>{invalid=false;onContextRestored()},resume:resumeGraphics,
      resolve:(request)=>{const r=requests[request];r.resolve({requestId:r.id,plan:{angle:request===0?-.3:9.9,power:.58,place:{...placements}}})},
      humanStroke:()=>{phase="stroke";turn="you";strokeFromYou=true;called=3},firedShot:()=>{phase="shot";turn="rival";strokeFromYou=false;called=2},
      breakRender:b=>{renderFailure=b},status:()=>({called,notices:[...notices],patches:[...patches],cancelCalls,requests:requests.length,cue:{...cue},angle,phase,strokeCalls,planCalls:[...planCalls],graphics:graphics.state,life,events:[...events],layoutDirty,layoutPending,renderTrace:[...renderTrace]})
@@ -145,4 +148,12 @@ test("already-fired rival shot retains its actual call and never replans on GL r
  assert.equal(f.status().phase,"shot");assert.equal(f.status().called,2);
  f.restore();assert.equal(f.resume(),true);
  assert.equal(f.status().phase,"shot");assert.equal(f.status().called,2);assert.equal(f.status().planCalls.length,0);
+});
+
+test("only genuine native loss releases every explicitly owned geometry; restore itself does not dispose it",()=>{
+  const fake=fixture();fake.notify(false,true);fake.notify(true,false);assert.deepEqual(fake.released(),[]);
+  const owned=["balls","guide",...Array.from({length:16},(_,i)=>"trail"+i),"felt"];
+  const f=fixture();f.lose();assert.deepEqual(f.released(),owned);
+  f.restore();assert.deepEqual(f.released(),owned);
+  f.lose();assert.deepEqual(f.released(),[...owned,...owned]);
 });

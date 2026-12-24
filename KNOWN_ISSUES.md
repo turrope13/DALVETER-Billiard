@@ -97,3 +97,7 @@
 ## CYCLE 017 follow-ups
 - Existing hotseat/result visual overlays leave underlying controls reachable structurally in SSR, real keyboard repro and safe phase-modal fix pending. Attract/result camera continually orbits even when reduced-motion preference on; separate evidence/test planned.
 - Native AX browser tree is not physical TalkBack or full 200% accessibility certification.
+
+## CYCLE 018 follow-ups
+- Fixed scoped observed stale owned-geometry deletion after restoration teardown. Cannot infer a full memory-leak fix or other resource ownership/phone FPS; browser QA-only explicit remount fixture, no hook shipped.
+- Hotseat/result accessible focus and reduced-motion behavior remain open. Local Android dependency trust, SDK license, offline/device remain separate.
