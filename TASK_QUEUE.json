@@ -504,8 +504,9 @@
     "role": "UI/UX Designer",
     "task": "Prevent covered keyboard controls during hotseat handoff and result overlay",
     "priority": "P1",
-    "status": "RESEARCH_READY",
-    "acceptance": "Actual trusted keyboard evidence, phase-scoped focus/inert, no rules or currency changes."
+    "status": "LOCAL_PASS_C19_CANDIDATE",
+    "acceptance": "Actual trusted keyboard evidence, phase-scoped focus/inert, no rules or currency changes.",
+    "result": "Actual native covered Menu Tab/Enter abandoned Hotseat pass; named native phase dialog+inert and focus, host591, real GREEN in progress; terminal native separate."
   },
   {
     "id": "BIL-062",

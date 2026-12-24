@@ -101,3 +101,6 @@
 ## CYCLE 018 follow-ups
 - Fixed scoped observed stale owned-geometry deletion after restoration teardown. Cannot infer a full memory-leak fix or other resource ownership/phone FPS; browser QA-only explicit remount fixture, no hook shipped.
 - Hotseat/result accessible focus and reduced-motion behavior remain open. Local Android dependency trust, SDK license, offline/device remain separate.
+
+## CYCLE 019 follow-ups
+- Phase decision focus structural and prior native Hotseat defect confirmed. Candidate actual native Hotseat15/15 GREEN; separately verify terminal result focus/keyboard/touch/refund/restart sentinel; terminal SSR is not a real-match result.

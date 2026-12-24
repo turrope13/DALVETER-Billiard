@@ -376,3 +376,32 @@
   gap: 6px;
 }
 .club-rules-scroll li::marker { color: var(--color-brass); }
+
+/* Phase decisions use the native top layer; scroll long result/handoff copy
+   rather than clipping the centered card at enlarged text or short viewports. */
+.club-decision-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: var(--color-ivory);
+}
+.club-decision-dialog::backdrop { background: rgb(16 20 18 / .55); }
+.club-decision-layout {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.club-decision-layout > * { margin: auto; }

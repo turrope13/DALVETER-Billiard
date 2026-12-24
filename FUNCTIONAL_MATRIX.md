@@ -95,3 +95,6 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 018 candidate
 - Browser native exact teardown after 0/1/2 context loss restores: 3/3 QA sequences, zero stale deletion/GL errors, preserved profile and live game, real remount/shot and trail. Default build byte-identical 15/15, no fixture hook shipped.
 - Exact 587/587 automation, 28/28 callback matches/656 physics strikes, TS/Vite. Wider browser and hosted CI pending.
+
+## CYCLE 019 candidate
+- Actual prior Hotseat foul/pass Tab and Enter activated visually covered Menu, abandoned match; proposed named native decision dialog/inert and explicit focus. Host exact 591/591 and independent SSR/hook controls, actual current native Hotseat15/15 R2 GREEN. No terminal actual-match claim.

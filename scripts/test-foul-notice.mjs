@@ -21,6 +21,65 @@ test('legal pass no foul prefix',()=>assert.doesNotMatch(htmlFor(load,{mode:'hot
 test('terminal result only despite stale notice fixture',()=>{const h=htmlFor(load,{phase:'over',hud:'Поражение',sub:'Восьмёрка и фол',foulNotice:reason,result:{win:false,title:'Стол за соперником',detail:'Восьмёрка и фол',delta:0}});assert.doesNotMatch(h,/Фол: Биток не коснулся шара|class="foul-banner /);assert.match(h,/Восьмёрка и фол/)});
 test('storage status visible without raw details',()=>{assert.match(htmlFor(load,{storageStatus:'session-only'}),/Хранилище недоступно/);assert.match(htmlFor(load,{storageStatus:'write-failed'}),/Не удалось сохранить прогресс/);assert.doesNotMatch(htmlFor(load,{storageStatus:'ready'}),/Не удалось сохранить прогресс|Хранилище недоступно/)});
 
+
+// Phase decisions are exclusive native dialogs; background buttons remain inert
+// even in the SSR/pre-effect interval. Graphics and constrained overlays own their own phase.
+const terminal = {win:false,title:'Стол за соперником',detail:'Восьмёрка и фол',delta:-80};
+const phaseHtml=(fixture={})=>htmlFor(loader(root),{
+  screen:'table',phase:'pass',mode:'hotseat',hud:'Ход: Игрок 2',sub:reason,
+  foulNotice:reason,graphicsPaused:false,stakeOn:true,result:null,...fixture
+});
+const decisionDialogs=h=>[...h.matchAll(/<dialog\b[^>]*\bid="club-(?:pass|result)-decision"[^>]*>/g)];
+function checkBackgroundInert(h,inert) {
+  for (const name of ['club-hud-shell','club-footer']) {
+    const tag=[...h.matchAll(/<div\b[^>]*>/g)].find(([m])=>new RegExp('class="'+name+'(?: |")').test(m));
+    assert.ok(tag,name);
+    assert.equal(/\binert(?:="[^"]*")?(?:\s|>)/.test(tag[0]),inert,name);
+  }
+}
+test('phase pass uses one named dialog, retains actual handoff action and makes background inert',()=>{
+  const h=phaseHtml();
+  assert.equal(decisionDialogs(h).length,1);
+  assert.match(h,/<dialog\b[^>]*id="club-pass-decision"[^>]*aria-labelledby="club-pass-title"/);
+  assert.match(h,/id="club-pass-title"[^>]*>Ход: Игрок 2/);
+  assert.match(h,/Нажмите, когда телефон у соперника/);
+  checkBackgroundInert(h,true);
+});
+test('phase terminal has one named outcome dialog, explicit actions and background inert in nine/daily',()=>{
+  for(const mode of ['nine','daily']){
+    const h=phaseHtml({phase:'over',mode,result:terminal,hud:'Поражение'});
+    assert.equal(decisionDialogs(h).length,1);
+    assert.match(h,/<dialog\b[^>]*id="club-result-decision"[^>]*aria-labelledby="club-result-title"/);
+    assert.match(h,/id="club-result-title"[^>]*>Стол за соперником/);
+    assert.match(h,/Ещё стол/);assert.match(h,/В клуб/);
+    assert.match(h,/Отыграться — вернуть очки/);assert.match(h,/-80 очков/);
+    checkBackgroundInert(h,true);
+  }
+});
+test('phase graphics pause excludes decision top layers; ordinary aim restores background',()=>{
+  for(const fixture of [{},{phase:'over',result:terminal}]) {
+    const h=phaseHtml({...fixture,graphicsPaused:true});
+    assert.equal(decisionDialogs(h).length,0);
+    assert.doesNotMatch(h,/Нажмите, когда телефон у соперника|Ещё стол|Отыграться — вернуть очки/);
+    assert.match(h,/^<div inert=""/);checkBackgroundInert(h,true);
+  }
+  const aim=phaseHtml({phase:'aim'});assert.equal(decisionDialogs(aim).length,0);checkBackgroundInert(aim,false);
+});
+test('phase constrained native dialog is the sole top layer, never stacked with decision',()=>{
+  // Synthetic media result only, not a browser or layout test.
+  const prev=globalThis.window;
+  try {
+    globalThis.window={matchMedia:()=>({matches:true})};
+    for(const fixture of [{},{phase:'over',result:terminal}]){
+      const h=phaseHtml(fixture);
+      assert.equal((h.match(/<dialog\b/g)||[]).length,1);
+      assert.match(h,/id="club-constrained-layout"/);
+      assert.equal(decisionDialogs(h).length,0);
+      assert.doesNotMatch(h,/Нажмите, когда телефон у соперника|Ещё стол/);
+    }
+  }finally{if(prev===undefined)delete globalThis.window;else globalThis.window=prev}
+});
+
 // Menu boolean options: retain native button activation and visual text while
 // communicating both the stable name and current on/off state to assistive tech.
 const toggleLoader = loader(root);
