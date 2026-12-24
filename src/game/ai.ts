@@ -45,8 +45,8 @@ function blocked(
 }
 
 // Geometric first collision of a straight ray with a stationary ball.
-// This is only an alternative candidate filter; the worker validates physics.
-function firstAlong(balls: Ball[], place: { x: number; z: number }, angle: number): Ball | null {
+// This is only a risk/candidate filter; the worker validates physics.
+export function firstAlong(balls: Ball[], place: { x: number; z: number }, angle: number): Ball | null {
   const ux = Math.cos(angle), uz = Math.sin(angle);
   const diameter2 = (2 * BALL_R) ** 2;
   let first: Ball | null = null, nearest = Infinity;

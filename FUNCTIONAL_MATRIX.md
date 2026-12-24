@@ -83,3 +83,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 015 candidate
 - Trusted external storage conflict blocks later writes/stale import token, current memory and saved copies distinct. Saved explicit click reads once and no write; memory/render reads zero, invalid duplicate/missing/denied saved no download. Actual focused Chromium 12/12 incl six real JSON downloads and 320px/200% hit; staged same-initial 12/12 demonstrated residual non-atomic race. Not CAS.
 - Exact local 557/557 automatic, 28/28 callback matches/656 strikes, TypeScript/Vite. Wider browser/device/CI pending.
+
+## CYCLE 016 candidate
+- Nine Sharp measured guarded direct correction: fresh 20k synthetic boards, 402 confirmed wrong-first,399 corrected to bounded safe non-pot,3 original fallback,2 legal scoring controls preserved; old Club/Soft and prior replies unchanged. No complete competitive device or runtime guarantee.
+- Exact local 579/579 automatic, 28/28 callback matches/656 physical strikes, TS/Vite; Exact C16 native QA-only7/7 PASS; wider browser and hosted CI pending.

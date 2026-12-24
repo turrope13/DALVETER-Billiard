@@ -424,8 +424,9 @@
     "role": "Android & PWA Engineer",
     "task": "C9 diagnostic Android shell runtime offline/SAF acceptance",
     "priority": "P0",
-    "status": "BUILD_PASS_RUNTIME_NOT_RUN",
-    "acceptance": "Standard CI 51442485392 Dbg APK lint+manifest passed; dependency provenance and actual device not verified"
+    "status": "APP_AND_TEST_APK_COMPILE_PASS",
+    "acceptance": "Standard CI 51442485392 Dbg APK lint+manifest passed; dependency provenance and actual device not verified",
+    "result": "Actual compile-only app/instrumentation success 51507793121 after exact SDK path fix; dependency trust and runtime NOT_RUN."
   },
   {
     "id": "BIL-053",
@@ -450,8 +451,9 @@
     "role": "AI Opponent Engineer",
     "task": "Guard measured Sharp Nine direct wrong-first risk using exact shaped plan validation",
     "priority": "P1",
-    "status": "ISOLATED_CANDIDATE",
-    "acceptance": "Independent review; exact old RNG and fallback parity; actual game-owned native proof and bounded budgets."
+    "status": "LOCAL_PASS_C16_CANDIDATE",
+    "acceptance": "Independent review; exact old RNG and fallback parity; actual game-owned native proof and bounded budgets.",
+    "result": "500 game +79 others; independent focused41 and 20k new seeded fixtures, validated scoped protocol; native QA and wider exact pending."
   },
   {
     "id": "BIL-056",
@@ -478,5 +480,21 @@
     "priority": "P0",
     "status": "RESEARCH_READY",
     "acceptance": "Do not auto-migrate or imply compare-and-swap; prove old-client mixed-version behavior, recovery/export, migration and rollback before code."
+  },
+  {
+    "id": "BIL-059",
+    "role": "UI/UX Designer",
+    "task": "Stable accessible difficulty and menu switches",
+    "priority": "P2",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "Native keyboard/touch/AX states, currency, old QA locators; candidate separate."
+  },
+  {
+    "id": "BIL-060",
+    "role": "3D Rendering Engineer",
+    "task": "Avoid stale owned geometry deletion after WebGL context restore",
+    "priority": "P1",
+    "status": "ISOLATED_CANDIDATE",
+    "acceptance": "Actual native no-loss vs loss/restore/unmount RED1282; narrow ownership-safe fix and independent native GREEN before inclusion."
   }
 ]

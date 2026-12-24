@@ -1,11 +1,11 @@
-import { chooseShotDetailed, type PlannedShot } from "./ai.ts";
+import { chooseShotDetailed, firstAlong, type PlannedShot } from "./ai.ts";
 import { moving, type Ball } from "./physics.ts";
 import { shapeShot, type ClubLevel } from "./difficulty.ts";
 import type { Group } from "./rules.ts";
 import type { EightPlan } from "./ai-eight-guard-protocol.ts";
 export type RivalPreparation =
   | { kind: "ready"; plan: PlannedShot | null; calledPocket: number | null }
-  | { kind: "search"; balls: Ball[]; level: ClubLevel; fallback: PlannedShot };
+  | { kind: "search"; balls: Ball[]; level: ClubLevel; fallback: PlannedShot; verifyDirect?: true };
 /** Legacy direct preparation and nine-ball safety dispatch. No simulation on the UI thread. */
 export function prepareRivalShot(
   balls: Ball[], group: Group | null, open: boolean,
@@ -14,9 +14,18 @@ export function prepareRivalShot(
   const choice = chooseShotDetailed(balls, group, open, ballInHand, kitchenOnly, onlyId);
   if (!choice) return { kind: "ready", plan: null, calledPocket: null };
   const fallback = shapeShot(choice.plan, level);
-  if (!nineBall || ballInHand || onlyId === undefined || choice.kind !== "fallback" || moving(balls))
-    return { kind: "ready", plan: fallback, calledPocket: nineBall ? null : choice.calledPocket };
-  return { kind: "search", balls: balls.map(ball => ({ ...ball })), level, fallback };
+  if (nineBall && !ballInHand && onlyId !== undefined && (choice.kind === "fallback" || level === "sharp") && !moving(balls)) {
+    if (choice.kind === "fallback") return { kind: "search", balls: balls.map(ball => ({ ...ball })), level, fallback };
+    // Sharp Nine only: the final shaped direct angle may contact a foreign ball
+    // before its required target. A ray is just a cheap risk trigger, NOT a verdict.
+    if (level === "sharp" && fallback.place === null) {
+      const cue = balls.find(ball => ball.id === 0 && !ball.potted);
+      const first = cue && firstAlong(balls, cue, fallback.angle);
+      if (first && first.id !== onlyId)
+        return { kind: "search", balls: balls.map(ball => ({ ...ball })), level, fallback, verifyDirect: true };
+    }
+  }
+  return { kind: "ready", plan: fallback, calledPocket: nineBall ? null : choice.calledPocket };
 }
 
 export type GuardAwarePreparation = RivalPreparation |
