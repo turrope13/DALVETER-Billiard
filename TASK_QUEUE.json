@@ -513,8 +513,9 @@
     "role": "3D Rendering Engineer",
     "task": "Honor reduced-motion preference for attract/result camera and live change",
     "priority": "P2",
-    "status": "RESEARCH_READY",
-    "acceptance": "Actual reduced-motion native camera control; no unrelated gameplay impact."
+    "status": "LOCAL_PASS_C21_CANDIDATE",
+    "acceptance": "Actual reduced-motion native camera control; no unrelated gameplay impact.",
+    "result": "Host RED5/7→7/7, normal camera exact differential24000+12288, root616, native pending; no change to physical shot."
   },
   {
     "id": "BIL-063",

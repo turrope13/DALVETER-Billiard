@@ -108,3 +108,6 @@
 ## CYCLE 020 follow-ups
 - Manual checkpoint vault is optional device-local IDB, not external backup, automatic sync or migration. Clearing site data or device loss can remove vault; export JSON. Existing non-atomic legacy profile race remains, observed conflict only. IDB transaction isolation applies only to vault participants.
 - Full browser/PWA migration matrix, real Android WebView/SAF and durability after physical power loss remain unverified.
+
+## CYCLE 021 follow-ups
+- Reduced-motion backdrop and live preference candidate verified host and exact actual native camera/preference/context restore5/5. Not a complete accessibility/motion or physical-device certification.

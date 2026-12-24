@@ -102,3 +102,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 020 candidate
 - Explicit optional local vault create/confirm/list/download/restore via existing import only; actual full-app Chromium7/7, root 320px font200, real two copies and four downloads. API unavailable leaves ordinary transfer. Separate native research8/8 proved IDB transaction race/rollback/32 cap, not production test count/CAS.
 - Exact 609/609 canonical automation, TypeScript/Vite, 28/28 callback matches and656 physics strikes. Wider browser and CI pending.
+
+## CYCLE 021 candidate
+- Static reduced backdrop, immediate shake suppression, live MediaQueryList, next stroke preference latch. Host RED5/7→7/7, normal equal 24,000+12,288 comparisons, real physics/AI inputs unchanged. Exact native browser5/5 GREEN.
+- Exact local 616/616 automatic, TypeScript/Vite, 28 matches/656 strikes, hosted pending.

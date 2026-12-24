@@ -27,7 +27,7 @@ let phase="ai", turn="rival", life=1, dead=false, mode="nine", open=true, yourGr
 let angle=Math.PI*5,power=0,showCue=false,strokeT=0,strokePower=0,strokeSide=0,strokeFollow=0,strokeFromYou=true;
 let spinSide=.8,spinFollow=-.2,cueThrust=0,cuePull=0,shot,shotTicks=0,tape=[],acc=0,shotTime=0;
 let lastHit=0,lastCushion=0,lastPotted=0,aimPocket=0,undoSnap=null,dailyShots=0;
-const reduceMotion=false, clearTrails=()=>{}, publish=()=>{}, audio={cue(){}},buzz=()=>{};
+let strokeReducedMotion=false;const prefersReducedMotion=()=>false, clearTrails=()=>{}, publish=()=>{}, audio={cue(){}},buzz=()=>{};
 const useGame={getState:()=>({difficulty:"club"})}, lowestUp=()=>1,cueBall=()=>balls[0];
 const requestAnimationFrame=fn=>frames.push(fn), window={setTimeout:fn=>timers.push(fn)}, performance={now:()=>clock};
 const prepareRivalShot=()=>({kind:"search",balls,level:"club",fallback:plan});

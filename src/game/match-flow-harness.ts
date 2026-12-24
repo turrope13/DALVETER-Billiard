@@ -97,7 +97,7 @@ export function makeHarness(opts:{callPocket?:boolean;policy?:WorkerPolicy;diffi
  };
  const fn=new Function(...Object.keys(deps),`
 let balls=[],phase="attract",mode=null,angle=0,power=0,cuePull=0,cueThrust=0,strokeT=0,strokePower=0,strokeSide=0,strokeFollow=0,spinSide=0,spinFollow=0,turn="you",open=true,yourGroup=null,isBreak=true,kitchenOnly=false,shot=makeTrack(),acc=0,shotTime=0,shotTicks=0,life=0,showCue=false,called=null,seat=0,groups=[null,null],passHand=null,strokeFromYou=true,dead=false,aimPocket=-1,undoSnap=null,tape=[],replayT=0,dailyShots=0,lastHit=0,lastCushion=0,lastPotted=0,spaceCharge=false,handX=0,handZ=0,dragging=false,pointerId=-1,pointerLife=-1,pointerPhase=null,origin=null,angle0=0,startHandX=0,startHandZ=0;
-const graphics=new GraphicsPause();let pendingRival=null;const audio={unlock(){},cue(){},win(){},lose(){}},buzz=()=>{},clearTrails=()=>{},juiceFromShot=()=>{},resetKeyboard=()=>{},reduceMotion=true,dropping=new Map(),cueBall=()=>balls.find(b=>b.id===0),logs=[];
+const graphics=new GraphicsPause();let pendingRival=null,strokeReducedMotion=true;const audio={unlock(){},cue(){},win(){},lose(){}},buzz=()=>{},clearTrails=()=>{},juiceFromShot=()=>{},resetKeyboard=()=>{},prefersReducedMotion=()=>true,dropping=new Map(),cueBall=()=>balls.find(b=>b.id===0),logs=[];
 ${publisher}
 ${engine}
 ${pointer}
