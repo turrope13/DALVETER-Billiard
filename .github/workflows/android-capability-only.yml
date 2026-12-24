@@ -1,0 +1,31 @@
+# Capability only. No app, SDK download, installation, build, AVD or artifacts.
+name: Billiard Android runner capability only (KVM, installed metadata)
+on:
+  push:
+    branches: [petro/android-capability-only]
+permissions:
+  contents: read
+concurrency:
+  group: billiard-android-capability-only
+  cancel-in-progress: true
+jobs:
+  capability:
+    if: github.repository == 'turrope13/DALVETER-Billiard' && github.event.repository.private == false && github.ref == 'refs/heads/petro/android-capability-only'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      DALVETER_PUBLIC_STANDARD_RUNNER_CONFIRMED: '1'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            android-capability-only
+          sparse-checkout-cone-mode: false
+      - name: Fixed capability probe (no downloads or device)
+        shell: bash
+        run: |
+          printf '%s  %s\n' b65be99b7c95c5f5998b4059a7bf4d9da9238c6d10a2ce6135ca6b239a4db5ec android-capability-only/CONTROL_SHA256SUMS | sha256sum --check --status
+          (cd android-capability-only; sha256sum --check --strict --status CONTROL_SHA256SUMS)
+          /usr/bin/python3 -I -B android-capability-only/probe.py
