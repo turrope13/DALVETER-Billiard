@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-game.mjs",
     "test:pwa": "node --test scripts/test-pwa.mjs scripts/test-install-manifest.mjs",
-    "test:pwa-dist": "node scripts/test-install-manifest.mjs --dist",
+    "test:pwa-dist": "node scripts/test-install-manifest.mjs --dist && node --test scripts/test-renderer-bundle.mjs",
     "test:ui": "node --test scripts/test-foul-notice.mjs"
   },
   "dependencies": {

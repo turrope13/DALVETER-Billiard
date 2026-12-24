@@ -57,6 +57,8 @@ test("cleared open table: scratching with the eight still loses",()=>{
   const v=judge({isBreak:false,open:true,group:null,balls,firstHit:8,potted:[8,0],cuePotted:true,railAfter:true});
   assert.equal(v.win,false);
   assert.equal(v.loss,true);
+  assert.equal(v.foul,true,"the terminal result must not discard the cue scratch");
+  assert.equal(v.ballInHand,null,"there is no incoming turn after a loss");
 });
 
 test("cleared open table: a miss does not earn a win; a wrong-call respotted eight stays live",()=>{
@@ -99,3 +101,20 @@ test("keep the advertised club break-eight policy and ordinary assigned-group wi
   assert.equal(v.win,true);
   assert.equal(v.loss,false);
 });
+
+for (const [firstHit, expectedFoul] of [[9, true], [1, false]] as const) {
+  test(`Club: early eight, first hit ${firstHit}, independent foul = ${expectedFoul}`, () => {
+    const balls = [0, 1, 8, 9].map((id, i) => createBall(id, i * .15, 0));
+    mark(balls, 8, true);
+    const v = judge({
+      isBreak: false, open: false, group: "solids", balls,
+      firstHit, potted: [8], cuePotted: false, railAfter: false,
+    });
+    assert.equal(v.loss, true);
+    assert.equal(v.win, false);
+    assert.equal(v.foul, expectedFoul);
+    assert.equal(v.ballInHand, null);
+    assert.equal(v.continueTurn, false);
+    assert.equal(v.message, expectedFoul ? "Восьмёрка и фол" : "Восьмёрка раньше времени");
+  });
+}

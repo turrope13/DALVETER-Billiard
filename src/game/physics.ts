@@ -408,12 +408,18 @@ function firstMissedContact(balls: Ball[], dt: number): SweptPair | null {
   }
   if (!first?.passedClosest) return null;
   const t = dt * first.fraction;
-  const xSafe = TABLE_L / 2 - BALL_R - 0.004;
-  const zSafe = TABLE_W / 2 - BALL_R - 0.004;
+  const xRail = TABLE_L / 2 - BALL_R, zRail = TABLE_W / 2 - BALL_R;
+  const xSafe = xRail - 0.004, zSafe = zRail - 0.004;
   for (const b of balls) {
     if (b.potted) continue;
     if (Math.max(Math.abs(b.x), Math.abs(b.x + b.vx * t)) >= xSafe ||
-        Math.max(Math.abs(b.z), Math.abs(b.z + b.vz * t)) >= zSafe) return null;
+        Math.max(Math.abs(b.z), Math.abs(b.z + b.vz * t)) >= zSafe) {
+      // A settled spectator on the playable side of a solid rail cannot
+      // hit that rail before the first pair contact. Retain the conservative
+      // fallback for participants, moving balls, jaws and off-table centers.
+      if (b === first.a || b === first.b || b.vx !== 0 || b.vz !== 0 ||
+          Math.abs(b.x) > xRail || Math.abs(b.z) > zRail || inJaw(b.x, b.z)) return null;
+    }
   }
   return first;
 }

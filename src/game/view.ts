@@ -608,8 +608,10 @@ export function startTable(
   });
   mo.observe(surface,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","hidden","style","data-camera-occluder"]});
   function refreshLayout(force = false, restoring = false) {
-    if (dead || renderer.getContext().isContextLost() || (!graphics.running && !restoring)) return;
-    if (!force && !layoutDirty) return;
+    // The frame polls native context loss before and after rendering. A clean
+    // layout has no work; only query WebGL when a layout pass is necessary.
+    if (dead || (!force && !layoutDirty) || (!graphics.running && !restoring)) return;
+    if (renderer.getContext().isContextLost()) return;
     layoutDirty = false;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
