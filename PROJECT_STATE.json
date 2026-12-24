@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "024",
-  "cycle": "024",
+  "stage": "025",
+  "cycle": "025",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C24 locally integrated; hosted tests and combined native browser pending",
+  "public_import": "C25 combined locally; hosted CI and combined native browser pending",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-024-cycle-024",
+  "candidate_branch": "petro/stage-025-cycle-025",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -34,22 +34,22 @@
     "scope": "isolated Context Mode 2.2.24 wire bytes; no billing claim"
   },
   "integrated_tests": {
-    "pass": 545,
+    "pass": 547,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C23 fresh browser 18/18 core and 8/8 C22→C23 update; individual C24 candidates passed narrow browser tests, combined C24 browser pending",
-  "base_commit": "01ae4580b881e67e6456161d6a553ce0e6a751d2",
+  "browser": "C24 exact native core18/18 + context restore2/2; separate C25 trim8/8 + restoration2/2 + core18/18, R3 HUD67/67 and SpinPad24/24 scoped. Combined C25 pending.",
+  "base_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "af4eac5f6cdac916a3fbcd8aa80a4374aaabfa5b98e4ba87822f1904c4156930",
+  "offline_asset_version": "2379574cc5fdb6e8ceb9ef0b9cb6271324a22a3f7bd473b2a0a36991ee72fc4a",
   "ui_ssr_handler_tests": {
-    "pass": 45,
+    "pass": 48,
     "fail": 0
   },
   "pwa_policy_source_tests": {
@@ -61,7 +61,7 @@
     "fail": 0,
     "skipped": 0
   },
-  "build_reproducibility": "PASS exact asset manifest after unrelated synthetic docs change; prior automatic scan RED",
+  "build_reproducibility": "C24 exact repeat match; C25 separate Blender candidate repeat match; combined repetition pending",
   "qa_tools_tests": {
     "pass": 12,
     "fail": 0
@@ -70,7 +70,7 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "C22 camera HUD glyph and Info target 320x568/200% fixed; scoped normal/short portrait and landscape native4/4. Separate 320/200 table playability HOLD: ball apparent diameter3.142px (<6px), no full accessibility claim.",
+  "browser_font_exact": "C25 isolated HUD fix 67/67 scoped native gates; SpinPad24/24. Overall 200% playability and physical Android HOLD.",
   "independent_cross_tab": {
     "pass": 5,
     "fail": 0
@@ -88,19 +88,19 @@
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
   "pwa_upgrade": "C20 to C21 8/8 native; C21 to C22 pending",
   "automatic_total": {
-    "pass": 637,
+    "pass": 642,
     "fail": 0,
     "skipped": 0
   },
-  "latest_verified_commit": "01ae4580b881e67e6456161d6a553ce0e6a751d2",
-  "latest_hosted_run": "51515902913",
-  "latest_verified_web_checkpoint_sha256": "c632e3fc892dd0eb79340ab31ba0f3b7c1bd723e9814dbbebb91a6a22c62ab02",
-  "android_dependency_gate": "Runtime 60/60, compile 50/50, androidTest compile44/50 associated independently verified; full build102/556. NOT_APPROVED globally.",
+  "latest_verified_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
+  "latest_hosted_run": "51652331098",
+  "latest_verified_web_checkpoint_sha256": "c22998dead51830612aa2dd7b46a46aae73f5efc2c666532b8e796c1c79c8499",
+  "android_dependency_gate": "110/556 independent exact dependencies, 446 pending; associated test compile50/50. Full strict replay and Windows graph not approved; latest APK not built.",
   "logical_roles": 24,
   "confirmed_concurrent_agents_at_checkpoint": 6,
   "active_lane_note": "Owner resumed Billiard 24 Dec 22:14 MSK; six built-in GPT-6.2 Astra Ultra requested; GPT-6.3 Persistent rejected; no external tasks",
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C24 working branch candidate. Original C23 unchanged. Existing C16 Android debug APK NOT current; full dependency gate pending."
+  "checkpoint_note": "C25 combined candidate: original Blender trim, power rail and Info modal, native SpinPad keyboard. Main unchanged. C24 remains latest verified; no current APK."
 }

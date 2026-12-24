@@ -15,7 +15,7 @@
     "test": "node scripts/test-game.mjs",
     "test:pwa": "node --test scripts/test-pwa.mjs scripts/test-install-manifest.mjs",
     "test:pwa-dist": "node scripts/test-install-manifest.mjs --dist && node --test scripts/test-renderer-bundle.mjs",
-    "test:ui": "node --test scripts/test-foul-notice.mjs"
+    "test:ui": "node --test scripts/test-foul-notice.mjs scripts/test-spin-pad.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

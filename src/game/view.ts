@@ -1,5 +1,6 @@
 import { updateGuideData } from "./guide-distance";
 import * as THREE from "three";
+import { createTableTrim } from "./table-trim";
 import { GraphicsPause, guardControls, pauseDecision, type GraphicsState } from "./context-pause";
 import { FALLBACK_TABLE_FONTS, type TableFontFamilies } from "./table-fonts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -172,35 +173,11 @@ export function startTable(
   felt.receiveShadow = true;
   scene.add(felt);
 
-  const wood = new THREE.MeshStandardMaterial({ color: "#4a2e1c", roughness: 0.55, metalness: 0.08 });
-  const woodDark = new THREE.MeshStandardMaterial({ color: "#2a1a12", roughness: 0.7, metalness: 0.05 });
-  const brass = new THREE.MeshStandardMaterial({ color: "#c6a15b", roughness: 0.32, metalness: 0.72 });
+  // Original Blender-authored decorative trim (three static batches).
+  // Match the exact physics envelope; pocket holes and dynamic effects stay separate.
+  const tableTrim = createTableTrim();
+  scene.add(...tableTrim);
   const pocketMat = new THREE.MeshStandardMaterial({ color: "#020202", roughness: 0.9, metalness: 0 });
-
-  function addBox(w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    scene.add(m);
-    return m;
-  }
-
-  const railH = 0.064;
-  const railY = railH / 2;
-  const railT = 0.085;
-  const mouth = 0.15;
-  const segL = (TABLE_L - mouth) / 2 - 0.01;
-  const segX = mouth / 2 + segL / 2;
-  for (const s of [1, -1]) {
-    addBox(segL, railH, railT, -segX, railY, s * (TABLE_W / 2 + railT / 2), wood);
-    addBox(segL, railH, railT, segX, railY, s * (TABLE_W / 2 + railT / 2), wood);
-  }
-  const shortL = TABLE_W - 0.2;
-  for (const s of [1, -1]) {
-    addBox(railT, railH, shortL, s * (TABLE_L / 2 + railT / 2), railY, 0, wood);
-  }
-  addBox(TABLE_L + 0.36, 0.08, TABLE_W + 0.36, 0, -0.07, 0, woodDark);
 
   const mark = new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0.65, toneMapped: false });
   const kitchen = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0012, TABLE_W - 0.05), mark);
@@ -235,10 +212,6 @@ export function startTable(
     const hole = new THREE.Mesh(new THREE.CylinderGeometry(r!, r! * 0.86, 0.06, 28), pocketMat);
     hole.position.set(x!, -0.02, z!);
     scene.add(hole);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r! + 0.004, 0.006, 8, 28), brass);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(x!, 0.008, z!);
-    scene.add(ring);
     const flash = new THREE.Mesh(
       new THREE.RingGeometry(r! * 0.5, r! * 1.35, 28),
       new THREE.MeshBasicMaterial({
@@ -255,16 +228,6 @@ export function startTable(
     flash.visible = false;
     scene.add(flash);
     flashes.push({ mesh: flash, life: 0 });
-  }
-
-  const dia = new THREE.OctahedronGeometry(0.014, 0);
-  for (const z of [1, -1]) {
-    for (const x of [-0.96, -0.62, -0.3, 0.3, 0.62, 0.96]) {
-      const m = new THREE.Mesh(dia, brass);
-      m.position.set(x, railH + 0.004, z * (TABLE_W / 2 + railT * 0.55));
-      m.scale.y = 0.35;
-      scene.add(m);
-    }
   }
 
   const plaqueCanvas = document.createElement("canvas");
@@ -1760,6 +1723,7 @@ export function startTable(
     guideGeo.dispose();
     for (const geo of trailGeos) geo.dispose();
     felt.geometry.dispose();
+    for (const mesh of tableTrim) mesh.geometry.dispose();
   }
 
   function pauseGraphics() {
@@ -2034,6 +1998,7 @@ export function startTable(
     tableApi.current = null;
     if (useGame.getState().graphicsPaused) useGame.getState().patch({ graphicsPaused: false });
     disposeExplicitGeometries();
+    for (const mesh of tableTrim) mesh.material.dispose();
     releaseEnvironment();
     renderer.dispose();
   }, { resumeGraphics });

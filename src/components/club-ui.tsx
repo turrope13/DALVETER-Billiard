@@ -169,6 +169,7 @@ export function ClubChrome() {
   const [note, setNote] = useState("");
   const [spin, setSpin] = useState({ x: 0, y: 0 });
   const [infoOpen, setInfoOpen] = useState(false);
+  const [largeTextInfo, setLargeTextInfo] = useState(false);
   const menuHeading = useRef<HTMLParagraphElement>(null);
   const hudHeading = useRef<HTMLParagraphElement>(null);
   const decisionActive = screen === "table" && (phase === "pass" || !!result);
@@ -198,7 +199,19 @@ export function ClubChrome() {
     useGame.getState().patch({screen:"menu"});
   };
   const shortLayout=useMediaQuery(SHORT_TABLE), constrainedLayout=useMediaQuery(CONSTRAINED_TABLE);
-  const modalBlocking=constrainedLayout || (shortLayout && infoOpen);
+  // At large text sizes a narrow inline ball/status panel can cover the
+  // table and the shooting controls. Reuse the native Info dialog; the
+  // ordinary compact portrait keeps its existing inline score panel.
+  const modalInfo=shortLayout || (infoOpen && largeTextInfo);
+  const inlineInfo=infoOpen && !modalInfo;
+  const modalBlocking=constrainedLayout || (modalInfo && infoOpen);
+  const toggleInfo=()=>{
+    cancelPowerPull.current?.();
+    if(infoOpen){setInfoOpen(false);return;}
+    setLargeTextInfo(window.matchMedia("(orientation: portrait) and (max-width: 430px)").matches &&
+      parseFloat(getComputedStyle(document.documentElement).fontSize)>=24);
+    setInfoOpen(true);
+  };
   useEffect(() => { setInfoOpen(false); }, [screen, mode, shortLayout, constrainedLayout, graphicsPaused]);
   useEffect(() => { if(phase==="pass" || phase==="over")setInfoOpen(false); }, [phase]);
   const cancelPowerPull = useRef<(() => void) | null>(null);
@@ -241,7 +254,7 @@ export function ClubChrome() {
             )}</>;
   const toolAction=(fn:()=>void)=>{
     cancelPowerPull.current?.();
-    if(shortLayout)setInfoOpen(false);
+    if(modalInfo)setInfoOpen(false);
     fn();
   };
   const tableToolButtons=<>{(mode === "practice" || mode === "daily") && (
@@ -262,7 +275,7 @@ export function ClubChrome() {
               <button
                 className="h-12 shrink-0 rounded-xl border border-brass-dim bg-ink/80 px-1.5 text-sm text-ivory"
                 onFocus={e => {
-                  if (!shortLayout && e.currentTarget.matches(":focus-visible")) {
+                  if (!modalInfo && e.currentTarget.matches(":focus-visible")) {
                     e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
                   }
                 }}
@@ -555,7 +568,7 @@ export function ClubChrome() {
       {screen === "table" && (
         <>
           <div inert={decisionActive} className="club-hud-shell pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
-            <div data-camera-occluder className={"club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2" + (infoOpen ? " club-info-open" : "")}>
+            <div data-camera-occluder className={"club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2" + (inlineInfo ? " club-info-open" : "")}>
               <div className="club-hud-copy min-w-0">
                 <div className="club-hud-title-row">
                   <p ref={hudHeading} tabIndex={-1} className="club-hud-title font-display text-xl leading-tight text-ivory">{hud}</p>
@@ -595,15 +608,15 @@ export function ClubChrome() {
                   aria-expanded={infoOpen}
                   aria-controls="club-score-details"
                   aria-label="Информация о ходе и шарах"
-                  onClick={() => { cancelPowerPull.current?.(); setInfoOpen(open => !open); }}
+                  onClick={toggleInfo}
                 >
                   {infoOpen ? "Скрыть" : "Инфо"}
                 </button>
               </div>
             </div>
           </div>
-          {shortLayout && (!infoOpen || graphicsPaused || constrainedLayout || phase==="pass" || phase==="over" || !!result) && <div id="club-score-details" hidden />}
-          {!shortLayout && <div id="club-score-details" className={"club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24" + (infoOpen ? " club-info-open" : "")}>
+          {modalInfo && (!infoOpen || graphicsPaused || constrainedLayout || phase==="pass" || phase==="over" || !!result) && <div id="club-score-details" hidden />}
+          {!modalInfo && <div id="club-score-details" className={"club-pips mt-1 flex justify-between gap-2 px-3 pr-20 sm:px-6 sm:pr-24" + (inlineInfo ? " club-info-open" : "")}>
             {scoreGroups}
           </div>}
           <PowerPull disabled={graphicsPaused || modalBlocking || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
@@ -619,7 +632,7 @@ export function ClubChrome() {
               Меню
             </button>
             <div className="club-footer-actions flex h-12 min-w-0 gap-2 overflow-x-auto" role="group" aria-label="Дополнительные инструменты стола">
-              {!shortLayout && tableToolButtons}
+              {!modalInfo && tableToolButtons}
             </div>
             <div className="club-footer-spin shrink-0">
               <SpinPad
@@ -646,7 +659,7 @@ export function ClubChrome() {
               {result && <p>{result.detail}</p>}
             </TableDetailsDialog>
           )}
-          {!graphicsPaused && !constrainedLayout && shortLayout && infoOpen && phase!=="pass" && phase!=="over" && !result && (
+          {!graphicsPaused && !constrainedLayout && modalInfo && infoOpen && phase!=="pass" && phase!=="over" && !result && (
             <TableDetailsDialog limited={false} close={()=>setInfoOpen(false)} returnFocus={infoButton}>
               <div className="club-details-top">
                 <h2 id="club-details-heading">Информация и инструменты</h2>
@@ -882,7 +895,7 @@ function SpinPad({
   disabled: boolean;
   onChange: (x: number, y: number) => void;
 }) {
-  const capture=useRef<{el:HTMLDivElement;id:number}|null>(null);
+  const capture=useRef<{el:HTMLButtonElement;id:number}|null>(null);
   const release=useCallback(()=>{
     const owned=capture.current;capture.current=null;
     try { if(owned?.el.hasPointerCapture(owned.id))owned.el.releasePointerCapture(owned.id); } catch { /* native pointer ended */ }
@@ -893,15 +906,43 @@ function SpinPad({
     return ()=>{window.removeEventListener("resize",release);window.removeEventListener("dv-camera-layout",release);release();};
   },[release]);
   useEffect(()=>{if(disabled)release();},[disabled,release]);
-  function setFrom(el: HTMLDivElement, clientX: number, clientY: number) {
+  function setFrom(el: HTMLButtonElement, clientX: number, clientY: number) {
     const r = el.getBoundingClientRect();
     const nx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width) * 2 - 1));
     const ny = Math.max(-1, Math.min(1, -(((clientY - r.top) / r.height) * 2 - 1)));
     onChange(nx, ny);
   }
-  return (
-    <div
-      className="club-spin-pad relative size-20 max-h-[80px] max-w-[80px] rounded-full border border-brass bg-ivory/90"
+  function enabledNow() {
+    const s=useGame.getState();
+    return !disabled && !tableModalOpen() && !s.graphicsPaused && s.screen==="table" && s.phase==="aim" && s.turn==="you";
+  }
+  const step=(v:number,delta:number)=>Math.max(-1,Math.min(1,Number((v+delta).toFixed(10))));
+  const description=(v:number,negative:string,positive:string)=>{
+    const pct=Math.round(Math.abs(v)*100);
+    return pct===0?"0%":`${v<0?negative:positive} ${pct}%`;
+  };
+  return (<>
+    <button
+      type="button"
+      disabled={disabled}
+      className="club-spin-pad relative size-20 max-h-[80px] max-w-[80px] touch-none select-none rounded-full border border-brass bg-ivory/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+      onKeyDown={(e)=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;
+        e.preventDefault();e.stopPropagation();
+        if(!enabledNow()||capture.current)return;
+        switch(e.key){
+          case "ArrowLeft":onChange(step(x,-.1),y);break;
+          case "ArrowRight":onChange(step(x,.1),y);break;
+          case "ArrowUp":onChange(x,step(y,.1));break;
+          case "ArrowDown":onChange(x,step(y,-.1));break;
+          case "Home":onChange(0,0);break;
+        }
+      }}
+      onClick={(e)=>{
+        // Pointer/touch already set the coordinates on down and on drag.
+        // Native keyboard or assistive activation has no pointer click count.
+        if(e.detail===0 && enabledNow() && !capture.current)onChange(0,0);
+      }}
       onPointerDown={(e) => {
         if (disabled || tableModalOpen()) return;
         release();
@@ -917,12 +958,18 @@ function SpinPad({
       onPointerCancel={e=>{if(capture.current?.id===e.pointerId)release();}}
       onLostPointerCapture={e=>{if(capture.current?.id===e.pointerId)release();}}
       aria-label="Винт и оттяжка"
+      aria-describedby="club-spin-help club-spin-values"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home Enter Space"
+      title="Стрелки меняют винт и оттяжку; Enter, пробел или Home — по центру"
     >
-      <span className="absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass-dim" />
+      <span aria-hidden="true" className="absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass-dim" />
       <span
+        aria-hidden="true"
         className="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink"
         style={{ left: `${50 + x * 36}%`, top: `${50 - y * 36}%` }}
       />
-    </div>
-  );
+    </button>
+    <span id="club-spin-help" className="sr-only">Стрелки влево и вправо меняют боковой винт, вверх и вниз — накат и оттяжку с шагом 10%. Enter, пробел или Home возвращают в центр. Можно нажать или перетащить метку указателем.</span>
+    <span id="club-spin-values" className="sr-only" aria-live="polite" aria-atomic="true">Боковой винт: {description(x,"левый","правый")}. Вертикальный винт: {description(y,"оттяжка","накат")}.</span>
+  </>);
 }
