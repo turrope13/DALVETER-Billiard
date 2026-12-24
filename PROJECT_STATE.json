@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "021",
-  "cycle": "021",
+  "stage": "022",
+  "cycle": "022",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C21 reduced motion exact host and native scoped browser PASS; hosted and wider current matrix pending",
-  "apk": "Separate C9-based compile-only Debug app AND instrumentation APK PASS 51507793121; no upload/install/runtime/trust promotion",
-  "real_device": "NOT RUN",
+  "public_import": "C22 exact local full automatic619/619, focused native4/4 (36 checks), wide C22 pending; base C21 hosted616/616",
+  "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
+  "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-021-cycle-021",
+  "candidate_branch": "petro/stage-022-cycle-022",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -29,25 +29,25 @@
     "hint_currency": 1
   },
   "context_real_log": {
-    "raw_bytes": 104409,
-    "index_search_reply_bytes": 4533,
-    "scope": "isolated local Context Mode wire bytes, not token or subscription savings"
+    "raw_bytes": 111309,
+    "index_search_reply_bytes": 4274,
+    "scope": "isolated Context Mode 2.2.24 wire bytes; no token or subscription claim"
   },
   "integrated_tests": {
-    "pass": 526,
     "fail": 0,
-    "skipped": 0
+    "skipped": 0,
+    "pass": 529
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "Exact native C20 RED actual orbit on reduced mode; exact C21 native GREEN5/5 live preference and GL restore",
-  "base_commit": "33210803fa75737f2e3438253162e990c2e75a50",
+  "browser": "C22 exact native scoped4/4, 36 checks; C21 wide in progress; C20 wide57/57",
+  "base_commit": "7329caddf980c51c1ecd955e0e2a584883383f0d",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "45c75989b8b40263d501f4945dd150fcbe42bb6a328626814dd4b6e8b917cfba",
+  "offline_asset_version": "00f07db0da14cc2167e9611033b07844759aef630323fd30b3005aab07478235",
   "ui_ssr_handler_tests": {
     "pass": 45,
     "fail": 0
@@ -69,12 +69,12 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "C15 focused 320px root200 both export targets actual hit PASS; full screen matrix pending",
+  "browser_font_exact": "C22 camera HUD glyph and Info target 320x568/200% fixed; scoped normal/short portrait and landscape native4/4. Separate 320/200 table playability HOLD: ball apparent diameter3.142px (<6px), no full accessibility claim.",
   "independent_cross_tab": {
     "pass": 5,
     "fail": 0
   },
-  "browser_profile_exact": "C15 focused 12 previous PASS; C16 wider exact pending",
+  "browser_profile_exact": "C20 profile23/23, zero implicit IDB opens observed",
   "context_tools_tests": {
     "pass": 8,
     "fail": 0
@@ -85,10 +85,19 @@
   },
   "browser_tiny_layout": "Exact C14 core/modal18 PASS incl short layouts and constrained422x195",
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
-  "pwa_upgrade": "C11 to C12 PASS8, C12 to C13 NOT_RUN",
+  "pwa_upgrade": "C19 to C20 8/8 actual; C20 to C21 pending",
   "automatic_total": {
-    "pass": 616,
+    "pass": 619,
     "fail": 0,
     "skipped": 0
-  }
+  },
+  "latest_verified_commit": "7329caddf980c51c1ecd955e0e2a584883383f0d",
+  "latest_hosted_run": "51513624933",
+  "latest_verified_web_checkpoint_sha256": "388b125e53dabf483cc982dee656ed04b0dd1dc49bd84f0747077450b6984019",
+  "android_dependency_gate": "Runtime 60/60, compile 50/50, androidTest compile44/50 associated independently verified; full build102/556. NOT_APPROVED globally.",
+  "logical_roles": 24,
+  "confirmed_concurrent_agents_at_checkpoint": 6,
+  "active_lane_note": "Six actual internal agents; QA agent also carries independent physics lane. Registry is logical 24-role map, not 24 concurrent agents.",
+  "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
+  "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim"
 }

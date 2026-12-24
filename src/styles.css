@@ -405,3 +405,39 @@
   padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 .club-decision-layout > * { margin: auto; }
+
+/* Tall compact portrait: retain the user's text scale and keep the three
+   camera/Info targets readable. In very large text, Info may take a new row;
+   short/constrained layouts retain their dedicated existing compact rules. */
+@media (orientation: portrait) and (max-width: 430px) and (min-height: 501px) {
+  .club-hud-panel {
+    /* Keep padding/gap at the ordinary compact values instead of doubling
+       empty space along with readable text; offset the wrapped Info row. */
+    padding-block: min(.25rem, 4px);
+    gap: min(.125rem, 2px);
+  }
+  .club-hud-control-row {
+    flex-wrap: wrap;
+    min-width: 0;
+    row-gap: min(.125rem, 2px);
+    column-gap: min(.25rem, 4px);
+  }
+  .club-camera-controls {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .club-camera-controls button {
+    height: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: min(.625rem, 10px);
+    overflow-wrap: anywhere;
+  }
+  .club-info-toggle {
+    height: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: min(.5rem, 8px);
+    overflow-wrap: anywhere;
+  }
+}
