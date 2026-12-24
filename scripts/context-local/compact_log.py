@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compact one already-sanitized plain-text test log locally, never a project tree."""
-import argparse, ctypes as C, errno, hashlib, json, os, re, shutil, signal, stat, subprocess as sp, tempfile
+import argparse, ctypes as C, errno, hashlib, json, os, re, shutil, signal, stat, subprocess as sp, tempfile, sys
 from pathlib import Path
 from contextlib import contextmanager
 from context_index import directory_fd, SENSITIVE
@@ -8,6 +8,9 @@ PACKAGED_SHA256='8624f097110d1ef566e19b02e30a6861e9f3b5faff432e5fa8e29225b903f80
 SUMS_SHA256='04b0abad31ff8b2b176c29e64640a75faceab0957a552c63650c8112afc6bda2'
 
 def pinned_read(path, maximum):
+    if os.name == "nt":
+        from context_windows import pinned_read as windows_read
+        return windows_read(path, maximum)
     with directory_fd(path.parent) as parent:
         with os.fdopen(os.open(path.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent),'rb') as f:
             st=os.fstat(f.fileno())
@@ -49,6 +52,8 @@ def no_sockets():
     finally:
         sec.seccomp_release(ctx);os.close(fd)
 def run(log,query,pkg):
+    if sys.platform != "linux":
+        raise ValueError("isolated Context Mode subprocess requires Linux; use local SQLite FTS5 instead")
     # Caller must pre-redact. Obvious secrets/credential filenames are rejected as a backstop, not a guarantee.
     if log.suffix.lower() not in {'.txt','.log'} or len(query)>120 or not query.strip():raise ValueError('expect a pre-redacted .txt/.log file and short nonempty query')
     raw=pinned_read(log,2*1024*1024)

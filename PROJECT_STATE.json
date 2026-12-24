@@ -13,7 +13,7 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C26 Night Lodge material CI653/653+native38 PASS/1 NOT_RUN; P0 startup protection locally663/663+native5/5; hosted combined pending.",
+  "public_import": "C26 P0 profile hosted663/663, scoped native5/5; Context V2 code-only adoption local context15 PASS/5 Windows-only SKIP, same web shell. Full adoption CI pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
@@ -77,23 +77,24 @@
   },
   "browser_profile_exact": "C20 profile23/23, zero implicit IDB opens observed",
   "context_tools_tests": {
-    "pass": 8,
-    "fail": 0
+    "pass": 15,
+    "fail": 0,
+    "skipped_windows_only": 5
   },
   "deterministic_matches": {
     "completed": 28,
     "shots": 656
   },
   "browser_tiny_layout": "Exact C14 core/modal18 PASS incl short layouts and constrained422x195",
-  "context_tools_audit": "Windows V2 diagnostic exact 20/20 synthetic safety tests on home PC run51657763522, 15/15 POSIX with 5 explicit Windows skips; not integrated nor native MCP registration.",
+  "context_tools_audit": "Windows V2 diagnostic 20/20 actual home run51657763522, exact same production/test SHA in this adoption. Strict real public C26 tree indexed121/122 tracked (one policy skip),477 chunks, 3 query digest parity with Linux, two DBs equal, owner-only DACL, read-only/no overwrite run51659936514. Three replies 6425 bytes vs indexed670684 bytes not billed tokens. Not native MCP registration or all-files guarantee.",
   "pwa_upgrade": "C20 to C21 8/8 native; C21 to C22 pending",
   "automatic_total": {
     "pass": 663,
     "fail": 0,
     "skipped": 0
   },
-  "latest_verified_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
-  "latest_hosted_run": "51652331098",
+  "latest_verified_commit": "abd72f9b1d714805c7da87ed24e9808a94055fd3",
+  "latest_hosted_run": "51660666722",
   "latest_verified_web_checkpoint_sha256": "c22998dead51830612aa2dd7b46a46aae73f5efc2c666532b8e796c1c79c8499",
   "android_dependency_gate": "114/556 historical independent dependencies; 442 pending. R4 Android host37/37+Java43/43; staged update18/18+34 Java. No C26 Android host/Gradle/APK/runtime acceptance yet.",
   "logical_roles": 24,
@@ -102,5 +103,5 @@
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C26 P0 protects unknown top-level and malformed/duplicate startup records, preserves exact raw in primary store; raw recovery download <=64Ki code units, unknown known-root future enum values and downgrade remain limits, no CAS. Hero prototype separate, no current APK/main merge."
+  "checkpoint_note": "C26 Context V2 local opt-in tooling only; web build exactly byte-identical to protected profile parent. Linux 5 explicitly platform-specific Windows tests skipped, not counted as passed. Full hosted integration pending."
 }
