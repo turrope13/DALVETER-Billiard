@@ -103,3 +103,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Release only table-owned ball/guide/trail/felt BufferGeometry through public Three dispose while the native context is genuinely lost, before restored generation allocates buffers. Normal cleanup uses same explicit ownership list. Preserve CPU state and game/pause/generation; shared Sprite geometry and other renderer-managed resources not traversed.
 - Actual previous native 0/1/2 restores RED stale deletion0/17/34 with INVALID_OPERATION on restored unmount; scoped GREEN0/0/0. Exact C18 actual QA-only native3/3 sequences no stale deletion or errors, 48 diagnostic assertions and nine real shots/trails including freshly remounted canvases. No full cache/leak/physical GPU proof.
 - Exact local 587/587 automatic, TS/Vite, 28 callback matches/656 strikes. Hosted and broader browser pending.
+
+## CYCLE 019 candidate
+- Hotseat pass and terminal result use named native phase decisions; inert HUD/footer blocks covered keyboard actions, explicit focus returns safely, Escape does not silently abandon, modal closes on graphics pause and constrained modal remains exclusive. No game/coin/rule/store or renderer changes.
+- Actual previous Hotseat pass after trusted first foul, Tab focused covered Menu and Enter abandoned match, 260 virtual points unchanged. Host RED0/4→4/4, independent SSR21 and hook4. Exact 591/591 automation, TS/Vite, 28 matches/656 strikes. Exact native Hotseat15/15 GREEN R2 and hosted CI pending, terminal real match/focus browser separately.

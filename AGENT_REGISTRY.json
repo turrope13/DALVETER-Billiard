@@ -66,9 +66,9 @@
     "name": "3D Rendering Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "018",
-    "result": "Exact C18 normal15/15 parity native QA 0/1/2 restores3/3 and no GL errors",
-    "lane": "Owned GL teardown"
+    "cycle": "019",
+    "result": "Exact normal Chromium57/57 and separate QA-only native3/3 after 0/1/2 restore; no leak claim",
+    "lane": "C18 teardown"
   },
   {
     "role": 9,
@@ -83,9 +83,9 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Exact C17 hosted586/586 and 45 scoped browser; overlay RED planned",
-    "cycle": "018",
-    "lane": "Menu accessibility"
+    "result": "Actual Hotseat keyboard RED, named native dialog/inert and host591; native GREEN running",
+    "cycle": "019",
+    "lane": "Phase decision focus"
   },
   {
     "role": 11,
@@ -137,9 +137,9 @@
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "018",
-    "lane": "Separate IDB checkpoint vault",
-    "result": "Native two-document diagnostic queued, not production"
+    "cycle": "019",
+    "lane": "Optional local checkpoint vault",
+    "result": "Actual IDB prototype8/8, separate production candidate focused18+host subset, native full UI pending; not migration"
   },
   {
     "role": 18,
@@ -154,9 +154,9 @@
     "name": "Android & PWA Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "018",
-    "lane": "Android compile and local lab",
-    "result": "Actual compile-only PASS; isolated local JDK/SDK/Gradle and AGP help PASS, owner SDK license pending"
+    "cycle": "019",
+    "lane": "Android source port",
+    "result": "Independent C16 current native host port GO, dedicated compile controller separate; local SDK license pending"
   },
   {
     "role": 20,
@@ -172,9 +172,9 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "018",
-    "lane": "C18 exact native gate",
-    "result": "3/3 QA restore-teardown and 48 diagnostic assertions,9 real shots"
+    "cycle": "019",
+    "lane": "C18 regular browser",
+    "result": "57/57 exact browser, no unexpected errors or requests"
   },
   {
     "role": 22,
@@ -199,8 +199,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "018",
-    "lane": "Independent GL ownership audit",
-    "result": "Actual Three host generations and 103 focused,501 game; no blocker in narrow scope"
+    "cycle": "019",
+    "lane": "Independent phase audit",
+    "result": "21 SSR structures and extracted hook lifecycle4/4; terminal native acceptance separate"
   }
 ]

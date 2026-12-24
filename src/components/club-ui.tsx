@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject, type ReactNode } from "react";
 import { transitionPowerPull, type PowerDrag, type PullTransition } from "@/game/power-pull";
 import { canReplayFrom } from "@/game/replay";
 import { isMenuQuality } from "@/game/menu-quality";
@@ -91,6 +91,48 @@ function TableDetailsDialog({ limited, close, children, returnFocus }: { limited
   </dialog>;
 }
 
+/** Modal phase decisions are never dismissible through an obscured table action. */
+function PhaseDecisionDialog({ kind, children }: { kind: "pass" | "result"; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const title = kind === "pass" ? "club-pass-title" : "club-result-title";
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const initialFocus = () => dialog.querySelector<HTMLElement>("[data-decision-focus]")?.focus({ preventScroll: true });
+    const allowed = (state = useGame.getState()) => state.screen === "table" && !state.graphicsPaused &&
+      (kind === "pass" ? state.phase === "pass" && !state.result : !!state.result);
+    function synchronize(state = useGame.getState()) {
+      if (!allowed(state)) {
+        // A modal escapes ancestor inert. Close synchronously on loss/phase
+        // change, so the existing graphics-recovery overlay can own focus.
+        if (dialog!.open) dialog!.close();
+      } else if (dialog!.isConnected && !dialog!.open) {
+        dialog!.showModal();
+        initialFocus();
+      }
+    }
+    const unsubscribe = useGame.subscribe(next => synchronize(next));
+    synchronize();
+    return () => { unsubscribe(); if (dialog.open) dialog.close(); };
+  }, [kind]);
+  useLayoutEffect(() => {
+    // A result action (e.g. refund) may remove its own focused button while
+    // retaining the terminal result. Keep focus in the same decision.
+    const dialog = ref.current;
+    if (dialog?.open && !dialog.contains(document.activeElement))
+      dialog.querySelector<HTMLElement>("[data-decision-focus]")?.focus({ preventScroll: true });
+  });
+  return (
+    <dialog ref={ref} id={kind === "pass" ? "club-pass-decision" : "club-result-decision"}
+      aria-labelledby={title} aria-modal="true" className="club-decision-dialog pointer-events-auto"
+      onCancel={event => event.preventDefault()}>
+      <div className={"club-decision-layout " + (kind === "pass" ? "px-[min(1.5rem,24px)]" : "px-[min(1rem,16px)]")}>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
 export function ClubChrome() {
   const screen = useGame((s) => s.screen);
   const coins = useGame((s) => s.coins);
@@ -127,6 +169,18 @@ export function ClubChrome() {
   const [note, setNote] = useState("");
   const [spin, setSpin] = useState({ x: 0, y: 0 });
   const [infoOpen, setInfoOpen] = useState(false);
+  const menuHeading = useRef<HTMLParagraphElement>(null);
+  const hudHeading = useRef<HTMLParagraphElement>(null);
+  const decisionActive = screen === "table" && (phase === "pass" || !!result);
+  const previousDecision = useRef(decisionActive);
+  useLayoutEffect(() => {
+    const exited = previousDecision.current && !decisionActive;
+    previousDecision.current = decisionActive;
+    if (!exited || graphicsPaused || document.querySelector("dialog:modal")) return;
+    const target = screen === "menu" ? menuHeading.current : screen === "table" ? hudHeading.current : null;
+    if (target?.isConnected && !target.closest("[inert]") && target.getClientRects().length)
+      target.focus({ preventScroll: true });
+  }, [decisionActive, graphicsPaused, screen]);
   const infoButton=useRef<HTMLButtonElement>(null);
   const rulesMenuButton=useRef<HTMLButtonElement>(null);
   const rulesHeading=useRef<HTMLHeadingElement>(null);
@@ -257,7 +311,7 @@ export function ClubChrome() {
       {screen === "menu" && (
         <div className="mt-auto px-[min(1rem,16px)] pb-6 sm:px-[min(1.5rem,24px)]">
           <div className="rise pointer-events-auto mx-auto max-h-[70vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brass-dim bg-ink/88 px-[min(1.25rem,20px)] py-5 shadow-2xl backdrop-blur-md">
-            <p className="font-display text-2xl text-ivory">Частный стол</p>
+            <p ref={menuHeading} tabIndex={-1} className="font-display text-2xl text-ivory">Частный стол</p>
             <p className="mt-1 text-sm text-muted">
               Восьмёрка против клуба. Сукно, борта и кий — ваши. Победы {wins} · поражения {losses}
               {streak > 1 ? ` · серия ${streak}` : ""}
@@ -500,11 +554,11 @@ export function ClubChrome() {
 
       {screen === "table" && (
         <>
-          <div className="club-hud-shell pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
+          <div inert={decisionActive} className="club-hud-shell pointer-events-none px-3 pt-1.5 pr-20 sm:px-6 sm:pr-24">
             <div data-camera-occluder className={"club-hud-panel flex w-fit flex-col items-start rounded-xl bg-ink px-3 py-2" + (infoOpen ? " club-info-open" : "")}>
               <div className="club-hud-copy min-w-0">
                 <div className="club-hud-title-row">
-                  <p className="club-hud-title font-display text-xl leading-tight text-ivory">{hud}</p>
+                  <p ref={hudHeading} tabIndex={-1} className="club-hud-title font-display text-xl leading-tight text-ivory">{hud}</p>
                   <span className="club-compact-coins hidden text-xs text-brass">{coinsLabel(coins)}</span>
                 </div>
                 <p className={"club-hud-sub max-w-sm text-sm leading-snug text-muted" + (phase === "hand" ? " club-hud-essential" : "")}>{sub}</p>
@@ -553,7 +607,7 @@ export function ClubChrome() {
             {scoreGroups}
           </div>}
           <PowerPull disabled={graphicsPaused || modalBlocking || phase !== "aim" || turn !== "you"} cancelRef={cancelPowerPull} />
-          <div data-camera-occluder className="club-footer pointer-events-auto gap-[min(.5rem,8px)] px-[min(1rem,16px)] pb-[min(1rem,16px)] sm:px-[min(1.5rem,24px)]">
+          <div inert={decisionActive} data-camera-occluder className="club-footer pointer-events-auto gap-[min(.5rem,8px)] px-[min(1rem,16px)] pb-[min(1rem,16px)] sm:px-[min(1.5rem,24px)]">
             <div className="flex shrink-0 gap-[min(.5rem,8px)]">
               <HoldNudge dir={-1} label="Прицел левее" disabled={modalBlocking} />
               <HoldNudge dir={1} label="Прицел правее" disabled={modalBlocking} />
@@ -606,26 +660,26 @@ export function ClubChrome() {
               <div className="club-details-tools" role="group" aria-label="Дополнительные инструменты стола">{tableToolButtons}</div>
             </TableDetailsDialog>
           )}
-          {phase === "pass" && (
-            <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-6">
-              <button className="w-full max-w-sm rounded-2xl bg-brass px-6 py-8 text-ink" onClick={() => tableApi.current?.ready()}>
-                <span className="block font-display text-3xl">{hud}</span>
+          {!graphicsPaused && !constrainedLayout && phase === "pass" && !result && (
+            <PhaseDecisionDialog kind="pass">
+              <button data-decision-focus className="w-full max-w-sm rounded-2xl bg-brass px-[min(1.5rem,24px)] py-[min(2rem,32px)] text-ink [overflow-wrap:anywhere]" onClick={() => tableApi.current?.ready()}>
+                <span id="club-pass-title" className="block font-display text-3xl">{hud}</span>
                 {foulNotice && <span className="mt-2 block text-sm">Фол: {foulNotice}</span>}
                 <span className="mt-2 block text-sm">Нажмите, когда телефон у соперника</span>
               </button>
-            </div>
+            </PhaseDecisionDialog>
           )}
-          {result && (
-            <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/55 px-4">
-              <div className="rise w-full max-w-sm rounded-2xl border border-brass bg-ink p-5">
-                <p className="font-display text-4xl text-brass">{result.title}</p>
+          {!graphicsPaused && !constrainedLayout && result && (
+            <PhaseDecisionDialog kind="result">
+              <div className="rise w-full max-w-sm rounded-2xl border border-brass bg-ink p-[min(1.25rem,20px)] [overflow-wrap:anywhere]">
+                <h2 id="club-result-title" data-decision-focus tabIndex={-1} className="font-display text-4xl text-brass">{result.title}</h2>
                 <p className="mt-2 text-sm text-ivory">{result.detail}</p>
                 <p className="mt-2 text-sm text-muted">
                   {result.delta > 0 ? `+${result.delta} очков` : result.delta < 0 ? `${result.delta} очков` : "Без игрового взноса"}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <button
-                    className="h-12 rounded-xl bg-brass font-semibold text-ink"
+                    className="min-h-12 rounded-xl bg-brass px-1 py-1 font-semibold text-ink"
                     onClick={() => {
                       if (mode === "nine") tableApi.current?.startNine();
                       else if (mode === "daily") tableApi.current?.startDaily();
@@ -637,7 +691,7 @@ export function ClubChrome() {
                     Ещё стол
                   </button>
                   <button
-                    className="h-12 rounded-xl border border-brass text-ivory"
+                    className="min-h-12 rounded-xl border border-brass px-1 py-1 text-ivory"
                     onClick={() => { cancelPowerPull.current?.(); tableApi.current?.backToMenu(); }}
                   >
                     В клуб
@@ -645,14 +699,14 @@ export function ClubChrome() {
                 </div>
                 {!result.win && stakeOn && !comebackUsed ? (
                   <button
-                    className="mt-2 h-12 w-full rounded-xl border border-brass text-sm text-ivory"
+                    className="mt-2 min-h-12 w-full rounded-xl border border-brass px-1 py-1 text-sm text-ivory"
                     onClick={() => tableApi.current?.comeback()}
                   >
                     Отыграться — вернуть очки
                   </button>
                 ) : null}
               </div>
-            </div>
+            </PhaseDecisionDialog>
           )}
         </>
       )}
