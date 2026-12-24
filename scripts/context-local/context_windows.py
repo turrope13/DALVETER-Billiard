@@ -41,6 +41,32 @@ def absolute(path):
     path_parts(p)
     return p
 
+# Fixed-width native ABI structures are platform-independent for the same
+# pointer width. Keeping these two available on Linux permits marshalling tests;
+# native functions themselves are still loaded only on Windows.
+class IO_STATUS_BLOCK(C.Structure):
+    _fields_ = [("StatusOrPointer", C.c_void_p), ("Information", C.c_size_t)]
+
+class RENAME_INFO(C.Structure):
+    # Native FILE_RENAME_INFORMATION: the first field is the
+    # ReplaceIfExists BOOLEAN / Flags ULONG union; zero disables replacement.
+    _fields_ = [("Flags", C.c_uint32), ("RootDirectory", C.c_void_p),
+                ("FileNameLength", C.c_uint32), ("FileName", C.c_uint16*1)]
+
+def _same_parent_rename_buffer(name):
+    check_name(name)
+    encoded = name.encode("utf-16-le")
+    offset = RENAME_INFO.FileName.offset
+    # Native API's documented size requirement is sizeof(struct) plus
+    # FileNameLength, not merely FIELD_OFFSET + bytes. Zero-filled padding.
+    buf = C.create_string_buffer(C.sizeof(RENAME_INFO) + len(encoded))
+    info = RENAME_INFO.from_buffer(buf)
+    info.Flags = 0
+    info.RootDirectory = None
+    info.FileNameLength = len(encoded)
+    C.memmove(C.addressof(buf)+offset, encoded, len(encoded))
+    return buf
+
 if os.name == "nt":
     K = C.WinDLL("kernel32", use_last_error=True)
     N = C.WinDLL("ntdll", use_last_error=True)
@@ -53,15 +79,10 @@ if os.name == "nt":
         _fields_ = [("Length", U32), ("RootDirectory", P),
                     ("ObjectName", C.POINTER(UNICODE_STRING)), ("Attributes", U32),
                     ("SecurityDescriptor", P), ("SecurityQualityOfService", P)]
-    class IO_STATUS_BLOCK(C.Structure):
-        _fields_ = [("StatusOrPointer", P), ("Information", C.c_size_t)]
     class BY_HANDLE_FILE_INFORMATION(C.Structure):
         _fields_ = [("Attributes", U32), ("Times", U32*6), ("Volume", U32),
                     ("SizeHigh", U32), ("SizeLow", U32), ("Links", U32),
                     ("IndexHigh", U32), ("IndexLow", U32)]
-    class RENAME_INFO(C.Structure):
-        _fields_ = [("Flags", U32), ("RootDirectory", P), ("FileNameLength", U32),
-                    ("FileName", U16*1)]
     def bind(dll, name, args, restype=I32):
         fn = getattr(dll, name)
         fn.argtypes = args
@@ -69,6 +90,7 @@ if os.name == "nt":
         return fn
     nt_create = bind(N, "NtCreateFile", [C.POINTER(P), U32, C.POINTER(OBJECT_ATTRIBUTES),
                      C.POINTER(IO_STATUS_BLOCK), P, U32, U32, U32, U32, P, U32])
+    nt_set_info = bind(N, "NtSetInformationFile", [P, C.POINTER(IO_STATUS_BLOCK), P, U32, I32])
     nt_error = bind(N, "RtlNtStatusToDosError", [I32], U32)
     close_handle = bind(K, "CloseHandle", [P])
     read_file = bind(K, "ReadFile", [P, P, U32, C.POINTER(U32), P])
@@ -260,17 +282,21 @@ def private_descriptor():
         close_handle(token)
 
 def _rename_no_replace(handle,parent,name):
-    check_name(name)
-    _info(parent,True)
-    encoded=name.encode("utf-16-le")
-    offset=RENAME_INFO.FileName.offset
-    buf=C.create_string_buffer(max(C.sizeof(RENAME_INFO),offset+len(encoded)+2))
-    info=RENAME_INFO.from_buffer(buf)
-    info.Flags=0
-    info.RootDirectory=parent
-    info.FileNameLength=len(encoded)
-    C.memmove(C.addressof(buf)+offset,encoded,len(encoded))
-    _wincheck(set_info(handle,3,buf,len(buf)))
+    buf = _same_parent_rename_buffer(name)
+    _info(parent, True)
+    _info(handle, False)
+    # V1 failed Windows runner at SetFileInformationByHandle(FileRenameInfo)
+    # with a non-NULL destination directory (WinError 87). The documented
+    # native FileRenameInformation contract instead supports same-directory
+    # rename by a simple basename and NULL RootDirectory. In this API that
+    # means the source file's parent, NOT the process working directory.
+    # publish() exclusively created this very handle relative to the still
+    # held parent; neither has delete sharing. ReplaceIfExists stays FALSE.
+    # Never resolve an absolute path or retry with a weaker/Win32 operation.
+    io = IO_STATUS_BLOCK()
+    status = nt_set_info(handle, C.byref(io), buf, len(buf), 10)
+    if status != 0:
+        raise C.WinError(nt_error(status))
 
 def publish(parent,name,payload):
     # Exclusively create a private temporary file relative to the already

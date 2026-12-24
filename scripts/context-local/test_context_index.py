@@ -208,5 +208,105 @@ class IndexTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(self.root/"raw.log","impulse",self.root/"pkg")
 
+    @unittest.skipUnless(os.name=="nt","requires real Windows")
+    def test_windows_native_same_parent_rename_not_cwd(self):
+        # The native NULL-root basename operation is same-parent, not a CWD
+        # relative Win32 path. A synthetic victim in a different CWD survives.
+        other=self.root/"wrong-cwd";other.mkdir()
+        victim=other/self.db.name;victim.write_bytes(b"synthetic cwd victim")
+        (self.root/"src/game/safe.ts").write_text("impulse")
+        previous=Path.cwd()
+        try:
+            os.chdir(other)
+            self.assertEqual(index(self.root,self.db)["files"],1)
+        finally:
+            os.chdir(previous)
+        self.assertEqual(victim.read_bytes(),b"synthetic cwd victim")
+        self.assertEqual([r["path"] for r in search(self.db,"impulse")],["src/game/safe.ts"])
+        self.assertEqual(list(self.root.glob(".context-*")),[])
+
+    @unittest.skipUnless(os.name=="nt","requires real Windows")
+    def test_windows_destination_junction_race_refuses_replacement(self):
+        import context_windows as w
+        private=self.root/"private";private.mkdir()
+        marker=private/"marker";marker.write_text("synthetic untouched")
+        (self.root/"src/game/safe.ts").write_text("impulse")
+        original=w._rename_no_replace
+        raced=[]
+        def race(handle,parent,name):
+            self.directory_link(self.db,private)
+            raced.append(True)
+            return original(handle,parent,name)
+        with patch("context_windows._rename_no_replace",side_effect=race):
+            with self.assertRaises(OSError):
+                index(self.root,self.db)
+        self.assertEqual(raced,[True])
+        self.assertTrue(self.db.is_junction())
+        self.assertEqual(marker.read_text(),"synthetic untouched")
+        self.assertEqual(sorted(p.name for p in private.iterdir()),["marker"])
+        self.assertEqual(list(self.root.glob(".context-*")),[])
+
+class NativeRenameMarshallingTests(unittest.TestCase):
+    """Portable boundary tests: not a claim that Windows syscalls ran."""
+    def test_native_rename_buffer_layout_basename_and_unicode(self):
+        import ctypes as C
+        import context_windows as w
+        width=C.sizeof(C.c_void_p)
+        self.assertEqual(w.RENAME_INFO.RootDirectory.offset,width)
+        self.assertEqual(w.RENAME_INFO.FileNameLength.offset,width*2)
+        self.assertEqual(w.RENAME_INFO.FileName.offset,width*2+4)
+        self.assertEqual(C.sizeof(w.IO_STATUS_BLOCK),width*2)
+        for name in ("source.sqlite","бильярд-🎱.sqlite"):
+            with self.subTest(name=name):
+                data=name.encode("utf-16-le")
+                buf=w._same_parent_rename_buffer(name)
+                header=w.RENAME_INFO.from_buffer(buf)
+                self.assertEqual(header.Flags,0)
+                self.assertIsNone(header.RootDirectory)
+                self.assertEqual(header.FileNameLength,len(data))
+                offset=w.RENAME_INFO.FileName.offset
+                self.assertEqual(buf.raw[offset:offset+len(data)],data)
+                self.assertGreaterEqual(len(buf),C.sizeof(w.RENAME_INFO)+len(data))
+                self.assertTrue(all(b==0 for b in buf.raw[offset+len(data):]))
+
+    def test_native_rename_rejects_path_before_handle_calls(self):
+        import context_windows as w
+        with patch.object(w,"_info") as info, patch.object(w,"nt_set_info",create=True) as native:
+            for name in ("../victim","..",r"C:\victim",r"\\host\share","a/b","a:stream","CON","x."):
+                with self.subTest(name=name),self.assertRaises(ValueError):
+                    w._rename_no_replace(123,456,name)
+            info.assert_not_called();native.assert_not_called()
+
+    def test_native_rename_dispatch_and_collision_no_fallback(self):
+        import ctypes as C
+        import context_windows as w
+        seen=[]
+        def call_native(handle,io,buf,byte_count,class_id):
+            self.assertEqual(handle,123)
+            self.assertEqual(class_id,10)
+            self.assertEqual(byte_count,len(buf))
+            header=w.RENAME_INFO.from_buffer(buf)
+            self.assertEqual((header.Flags,header.RootDirectory),(0,None))
+            offset=w.RENAME_INFO.FileName.offset
+            self.assertEqual(buf.raw[offset:offset+header.FileNameLength].decode("utf-16-le"),"target.sqlite")
+            seen.append(True)
+            return 0 if len(seen)==1 else C.c_int32(0xC0000035).value
+        def winerror(code):
+            self.assertEqual(code,183)
+            return FileExistsError("synthetic collision")
+        with patch.object(w,"_info") as info, patch.object(w,"nt_set_info",side_effect=call_native,create=True) as native, \
+             patch.object(w,"nt_error",return_value=183,create=True) as nt_error, \
+             patch.object(w.C,"WinError",side_effect=winerror,create=True), \
+             patch.object(w,"set_info",create=True) as win32, patch("os.rename") as rename, patch("os.replace") as replace:
+            w._rename_no_replace(123,456,"target.sqlite")
+            with self.assertRaises(FileExistsError):
+                w._rename_no_replace(123,456,"target.sqlite")
+            self.assertEqual(native.call_count,2);self.assertEqual(seen,[True,True])
+            nt_error.assert_called_once_with(C.c_int32(0xC0000035).value)
+            self.assertEqual(info.call_args_list,[
+                unittest.mock.call(456,True),unittest.mock.call(123,False),
+                unittest.mock.call(456,True),unittest.mock.call(123,False)])
+            win32.assert_not_called();rename.assert_not_called();replace.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
