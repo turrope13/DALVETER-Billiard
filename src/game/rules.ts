@@ -101,6 +101,7 @@ export function judge(input: {
     if (legalEight) return { ...base, win: true, message: "Восьмёрка" };
     return {
       ...base,
+      foul,
       loss: true,
       message: foul || input.cuePotted ? "Восьмёрка и фол" : "Восьмёрка раньше времени",
     };

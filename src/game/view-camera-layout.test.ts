@@ -15,10 +15,10 @@ const methods=stripTypeScriptTypes(src.slice(first,last));
 function fixture() {
   const script=`
     let dead=false,geometryKey="",layoutDirty=true,layoutPending=true,screenW=0,screenH=0,lastDpr=0,lensKey="",area,eyeOffset;
-    let physicalLost=false,readCount=0,cancels=0,keyCancels=0,dispatches=0,pauseCalls=0;
+    let physicalLost=false,contextChecks=0,readCount=0,cancels=0,keyCancels=0,dispatches=0,pauseCalls=0;
     let hudBottom=90;
     const sizes=[],pixelRatios=[],camera={fov:0},lens=[],graphics={running:true,state:"running"};
-    const renderer={getContext:()=>({isContextLost:()=>physicalLost}),setPixelRatio:r=>pixelRatios.push(r),setSize:(w,h)=>sizes.push([w,h])};
+    const renderer={getContext:()=>({isContextLost:()=>{contextChecks++;return physicalLost}}),setPixelRatio:r=>pixelRatios.push(r),setSize:(w,h)=>sizes.push([w,h])};
     const canvas={clientWidth:390,clientHeight:844,getBoundingClientRect:()=>{readCount++;return {left:0,top:0,right:canvas.clientWidth,bottom:canvas.clientHeight}}};
     const hud={getBoundingClientRect:()=>{readCount++;return {left:8,right:382,top:4,bottom:hudBottom,width:374,height:hudBottom-4}}};
     const navigator={hardwareConcurrency:8},window={devicePixelRatio:1};
@@ -30,7 +30,7 @@ function fixture() {
     const cancelCanvasGesture=()=>cancels++,resetKeyboard=()=>keyCancels++,pauseGraphics=()=>{pauseCalls++;graphics.running=false};const isUiTarget=()=>false;
     const KeyboardEvent=class {};
     ${methods}
-    return {read:()=>({readCount,sizes:[...sizes],pixelRatios:[...pixelRatios],cancels,keyCancels,dispatches,layoutDirty,layoutPending,pauseCalls,screenW,screenH,area,lens:[...lens]}),
+    return {read:()=>({contextChecks,readCount,sizes:[...sizes],pixelRatios:[...pixelRatios],cancels,keyCancels,dispatches,layoutDirty,layoutPending,pauseCalls,screenW,screenH,area,lens:[...lens]}),
       refreshLayout,setLens,inputGeometry,resize:(w,h)=>{canvas.clientWidth=w;canvas.clientHeight=h;layoutDirty=true},hud:(b)=>{hudBottom=b;layoutDirty=true},
       pause:(lost)=>{graphics.running=false;graphics.state=lost?"lost":"restore-ready";physicalLost=lost},
       resume:()=>{graphics.running=true;graphics.state="running";layoutPending=false},physicalLoss:()=>{physicalLost=true}};
@@ -57,4 +57,15 @@ test("ordinary changed HUD rolls back all accepted input, repeated geometry and 
 test("native context loss detected synchronously on trusted input invalidates graphics before any geometry access",()=>{
   const f=fixture();f.refreshLayout();f.resume();const before=f.read();f.physicalLoss();f.inputGeometry({type:"pointerup"});
   assert.equal(f.read().readCount,before.readCount);assert.equal(f.read().pauseCalls,1);assert.equal(f.read().cancels,0);
+});
+
+test("two clean layout refreshes per frame do not poll native WebGL; dirty lost layout remains pending",()=>{
+  const f=fixture();f.refreshLayout();const initial=f.read();
+  for(let frame=0;frame<24;frame++){f.refreshLayout();f.refreshLayout();}
+  assert.equal(f.read().contextChecks,initial.contextChecks);
+  assert.equal(f.read().readCount,initial.readCount);
+  f.physicalLoss();f.resize(568,320);f.refreshLayout();
+  assert.equal(f.read().contextChecks,initial.contextChecks+1);
+  assert.equal(f.read().readCount,initial.readCount);
+  assert.equal(f.read().layoutDirty,true);
 });

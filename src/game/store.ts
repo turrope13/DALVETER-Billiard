@@ -159,8 +159,11 @@ function persist(s: State) {
     } else {
       // As for import, this rejects observed changes; localStorage has no atomic cross-tab CAS.
       const raw = JSON.stringify(profileSnapshot(s));
-      initial.storage.setItem(KEY, raw);
-      lastKnownRaw = raw;
+      // An unchanged autosave must not replace another tab's later mutation.
+      if (raw !== lastKnownRaw) {
+        initial.storage.setItem(KEY, raw);
+        lastKnownRaw = raw;
+      }
     }
   }
   catch { status = "write-failed"; }
@@ -206,7 +209,7 @@ export const useGame = create<State>((set, get) => ({
     const s = get();
     if (s.ownedCues.includes(id)) {
       set({ cue: id });
-      persist({ ...s, cue: id });
+      persist(get());
       return true;
     }
     const item = CUES.find((c) => c.id === id);

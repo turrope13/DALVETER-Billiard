@@ -29,13 +29,18 @@ function fixture(t:TestContext,hasInitial=true){
  const queue:{tab:Tab;event:Change}[]=[];
  const writes:{label:string;key:string|null;oldValue:string|null;newValue:string|null}[]=[];
  let hook:null|(()=>void)=null;
+ let afterRead:null|{tab:Tab;fn:()=>void}=null;
  const dispatch=(author:Tab,key:string|null,oldValue:string|null,newValue:string|null)=>{
    for(const tab of tabs)if(tab!==author)queue.push({tab,event:{key,oldValue,newValue,storageArea:tab.storage,isTrusted:true}});
  };
  async function tab(label:string):Promise<Tab>{
    const listeners:Listener[]=[];
    const storage={
-     getItem(k:string){return shared.get(k)??null;},
+     getItem(k:string){
+       const observed=shared.get(k)??null;
+       if(afterRead&&afterRead.tab===owner&&k===KEY){const {fn}=afterRead;afterRead=null;fn();}
+       return observed;
+     },
      setItem(k:string,v:string){
        // A store's actual read/compare already succeeded when entering setItem.
        if(hook){const run=hook;hook=null;run();}
@@ -63,6 +68,7 @@ function fixture(t:TestContext,hasInitial=true){
  return {tab,raw:()=>shared.get(KEY)??null,profile:()=>JSON.parse(shared.get(KEY)!),writes,
    pending:()=>queue.length,
    deliver(){while(queue.length){const next=queue.shift()!;next.tab.emit(next.event);}},
+   afterNextRead(tab:Tab,fn:()=>void){assert.equal(afterRead,null);afterRead={tab,fn};},
    duringNextSet(fn:()=>void){assert.equal(hook,null);hook=fn;},
  };
 }
@@ -154,4 +160,25 @@ test("if an external mutation is not delivered, existing per-write snapshot guar
  state(b).setVolume(0.4);const saved=f.raw();
  state(a).setShake(false);
  assert.equal(state(a).storageStatus,"conflict");assert.equal(f.raw(),saved);assert.equal(f.writes.length,1);
+});
+
+test("unchanged autosave cannot overwrite a competing update after its snapshot read",async t=>{
+ const f=fixture(t),a=await f.tab("A"),b=await f.tab("B");
+ f.afterNextRead(a,()=>state(b).setShake(false));
+ state(a).setVolume(initial.volume);
+ assert.deepEqual(f.writes.map(w=>w.label),["B"]);
+ assert.equal(f.profile().shake,false);
+ f.deliver();
+ assert.equal(state(a).storageStatus,"conflict");
+ assert.equal(state(b).storageStatus,"ready");
+ assert.deepEqual(exported(a),initial);
+});
+
+test("reselecting an owned cue retains a synchronous subscriber's newly persisted reward",async t=>{
+ const f=fixture(t),a=await f.tab("A");
+ const off=a.store.useGame.subscribe(()=>{off();state(a).grantCoins(9);});
+ assert.equal(state(a).buyCue("ash"),true);
+ assert.equal(state(a).coins,initial.coins+9);
+ assert.equal(f.profile().coins,state(a).coins);
+ assert.deepEqual(exported(a),f.profile());
 });
