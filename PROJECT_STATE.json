@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "014",
-  "cycle": "014",
+  "stage": "015",
+  "cycle": "015",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C14 compact accessibility and guide buffer optimization candidate; host, native scoped GL, core/modal and targeted font PASS; CI and wider browser pending",
+  "public_import": "C15 observed profile conflict and explicit memory/durable export candidate; exact host and scoped real Chromium PASS; CI/full browser matrix pending",
   "apk": "Separate diagnostic C9-based Android shell CI PASS: 2799650-byte signed Debug APK not retained/uploaded; no native runtime acceptance",
   "real_device": "NOT RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-014-cycle-014",
+  "candidate_branch": "petro/stage-015-cycle-015",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -34,23 +34,24 @@
     "scope": "isolated local Context Mode wire bytes, not token or subscription savings"
   },
   "integrated_tests": {
-    "pass": 461,
+    "pass": 478,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C14 exact 18/18 core/modal, targeted font100/200 two 9/9 rows, 12/12 native guide/restore and 48 stationary aim frames",
-  "base_commit": "ff74f9d37fe43406b727c5b026a1011abe501a26",
+  "browser": "Exact C15 12/12 focused real browser, 12 staged two-doc races and six actual JSON downloads; not CAS",
+  "base_commit": "7e0f7672d730a32f351cb9389c480fb730124f44",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "009500ab60ea46f57dc23bf9d57cdfb38337e87676bf458487a7f0c653bdfd94",
+  "offline_asset_version": "0bdff3c12e18ddd53565e2e670f32016fc3f26ca4b4b2e7d741c7fc55f2d1f08",
   "ui_ssr_handler_tests": {
-    "pass": 26,
-    "fail": 0
+    "pass": 34,
+    "fail": 0,
+    "skipped": 0
   },
   "pwa_policy_source_tests": {
     "pass": 9,
@@ -69,12 +70,12 @@
     "pass": 6,
     "fail": 0
   },
-  "browser_font_exact": "Exact C14 320px font100/200 9/9 each, actual Menu hit returns to attract from 200%, no virtual-point debit",
+  "browser_font_exact": "C15 focused 320px root200 both export targets actual hit PASS; full screen matrix pending",
   "independent_cross_tab": {
     "pass": 5,
     "fail": 0
   },
-  "browser_profile_exact": "C13 profile/context31 previous PASS; full exact C14 profile pending",
+  "browser_profile_exact": "12 focus checks incl actual separate memory/durable downloads, no automatic read/write; observed conflict only",
   "context_tools_tests": {
     "pass": 8,
     "fail": 0
@@ -87,7 +88,7 @@
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
   "pwa_upgrade": "C11 to C12 PASS8, C12 to C13 NOT_RUN",
   "automatic_total": {
-    "pass": 532,
+    "pass": 557,
     "fail": 0,
     "skipped": 0
   }

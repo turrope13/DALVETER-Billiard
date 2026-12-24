@@ -84,3 +84,7 @@
 - Training/Menu high text clipping corrected in scoped actual UI test; wider 200% controls/very small sizes still require independent tests.
 - Fixed steady guide attribute allocations and uploads in Chromium. Other render loops and physical GPU/thermal/performance/complete teardown after context loss remain unverified.
 - C15 observed storage conflict and explicit durable/memory export candidate separate. Nine Sharp guard R2 still awaiting independent and native tests; Android CI candidate separate.
+
+## CYCLE 015 follow-ups
+- Actual staged 12/12 two-document localStorage races demonstrate both writes can be acknowledged but only one durable winner remains. Observing later trusted storage events stops subsequent writes and preserves open-tab memory export; recovery UI offers separately read-only current and durable copies where present. Delayed/missed events may still permit lost updates; not CAS, no automatic recovery of closed-tab lost memory. Future storage migration needs explicit carefully tested mixed-version strategy.
+- Actual Android compile-only attempt failed pre-Gradle SOURCE_TOOLCHAIN gate, exact reason not yet distinguished. No install or runtime claim.

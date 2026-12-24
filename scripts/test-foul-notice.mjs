@@ -60,3 +60,5 @@ test('real foul notice still inline in hand, visible instructions',()=>{const h=
 test('turn and pass reason remain',()=>{const h=compactHtml({mode:'hotseat',phase:'pass',hud:'Ход: Игрок 2',sub:reason,foulNotice:reason});assert.match(h,/Ход: Игрок 2/);assert.match(h,/Нажмите, когда телефон у соперника/);assert.match(h,/<span class="mt-2 block text-sm">Фол: Биток не коснулся шара<\/span>/)});
 test('Menu pinned, power accessible, occluders identified',()=>{const h=compactHtml();assert.equal((h.match(/>Меню<\/button>/g)||[]).length,1);assert.ok(h.indexOf('club-menu')<h.indexOf('club-footer-actions'));assert.match(h,/data-camera-occluder="true"[^>]*class="club-hud-panel|data-camera-occluder=""[^>]*class="club-hud-panel/);assert.match(h,/aria-label="Сила удара" aria-disabled="false"/)});
 test('storage warning remains visible and marked occluder',()=>{const h=compactHtml({storageStatus:'session-only'});assert.match(h,/Хранилище недоступно: прогресс этой сессии не сохранится/);assert.match(h,/data-camera-occluder[^>]*role="status"/)});
+
+import "./test-profile-recovery.mjs";

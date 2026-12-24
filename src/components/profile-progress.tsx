@@ -134,9 +134,9 @@ export function ProfileProgress() {
             <p className="text-xs leading-relaxed text-muted">По данным текущего локального профиля. Учитываются записанные результаты, не все сыгранные матчи. За достижения очки не начисляются.</p>
             {storageStatus !== "ready" && <div role="status" className="rounded-lg border border-brass-dim bg-ink-2 p-[8px] text-xs text-brass">
               <p>Прогресс этой сессии пока не сохранён.</p>
-              {storageStatus === "conflict" ? <p>Профиль изменён в другой вкладке. Скачайте эту копию из меню перед обновлением.</p>
+              {storageStatus === "conflict" ? <p>Профиль изменён в другой вкладке. В меню скачайте профиль сессии и сохранённую копию. Проверьте файлы до обновления.</p>
                 : storageStatus === "session-only" ? <p>Хранилище недоступно. Текущий профиль можно скачать из меню.</p>
-                : <p>Не удалось записать профиль. Текущую копию можно скачать из меню.</p>}
+                : <p>Не удалось записать профиль. В меню можно скачать копию этой сессии и сохранённую копию.</p>}
             </div>}
             <section aria-labelledby="profile-progress-stats-heading">
               <h3 id="profile-progress-stats-heading" className="mb-[6px] font-semibold text-brass">Статистика</h3>

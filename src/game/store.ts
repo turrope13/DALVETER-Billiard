@@ -1,6 +1,6 @@
 import type { MenuQuality } from "./menu-quality";
 import { create } from "zustand";
-import { decodeProfile, encodeProfile, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
+import { decodeProfile, encodeProfile, MAX_PROFILE_BYTES, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
 
 export type CueId = "ash" | "brass" | "ebony" | "ivory";
 export type FeltId = "club" | "tournament" | "burgundy" | "midnight";
@@ -325,10 +325,62 @@ export const useGame = create<State>((set, get) => ({
   },
 }));
 
+/**
+ * A genuine other-document change is evidence of lost exclusive ownership, even if
+ * the key now has identical bytes (ABA) or our own last write came after the other
+ * document's write. Keep the memory branch exportable and stop subsequent writes.
+ * Storage events may be delayed or missed while suspended. This is observation,
+ * not mutual exclusion or an atomic compare-and-swap around localStorage.
+ */
+if (initial.storage && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", event => {
+    if (!event.isTrusted || event.storageArea !== initial.storage) return;
+    if (event.key === null) {
+      // clear() is relevant if this session had a known profile. No profile
+      // existed for a fresh empty session; a separate key event would observe creation.
+      if (lastKnownRaw === null) return;
+    } else if (event.key !== KEY || event.oldValue === event.newValue) return;
+    observedStorageConflict = true;
+    if (useGame.getState().storageStatus !== "conflict") useGame.setState({ storageStatus: "conflict" });
+  });
+}
+
 /** Snapshot the current in-memory profile, even if persistence is unavailable. */
 export function exportProfileBytes(): Uint8Array {
   return encodeProfile(profileSnapshot(useGame.getState()), Date.now());
 }
+export type SavedProfileExport =
+  | { ok: true; bytes: Uint8Array }
+  | { ok: false; reason: "missing" | "storage-unavailable" }
+  | { ok: false; reason: "invalid-profile"; code: ProfileCodecError["code"] };
+
+/** Read the persisted branch once, explicitly, for a separate portable backup.
+ * Does not acknowledge ownership, change either branch, or replace the session.
+ * The other document may write again after this point-in-time read.
+ */
+export function exportSavedProfileBytes(): SavedProfileExport {
+  if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
+  let raw: string | null;
+  try { raw = initial.storage.getItem(KEY); }
+  catch { return { ok: false, reason: "storage-unavailable" }; }
+  if (raw === null) return { ok: false, reason: "missing" };
+  // UTF-16 code units never exceed the eventual UTF-8 bytes for valid text.
+  // Bound allocation before encoding; decodeProfile independently bounds actual bytes.
+  if (!raw.length || raw.length > MAX_PROFILE_BYTES) return { ok: false, reason: "invalid-profile", code: "size" };
+  try {
+    const bytes = new TextEncoder().encode(raw);
+    if (bytes.byteLength > MAX_PROFILE_BYTES) return { ok: false, reason: "invalid-profile", code: "size" };
+    // A raw localStorage JS string can contain isolated surrogate units. Do not silently
+    // substitute U+FFFD before validating. Preserve a possible BOM for this round-trip check.
+    if (new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) !== raw)
+      return { ok: false, reason: "invalid-profile", code: "encoding" };
+    const now = Date.now(), decoded = decodeProfile(bytes, { nowMs: now, allowLegacyV1: true });
+    return { ok: true, bytes: encodeProfile(decoded.profile, now) };
+  } catch (error) {
+    return { ok: false, reason: "invalid-profile", code: error instanceof ProfileCodecError ? error.code : "schema" };
+  }
+}
+
 export type ProfileImportFailure =
   | { ok: false; reason: "active-match" | "storage-unavailable" | "stale" | "write-failed" | "no-preview" }
   | { ok: false; reason: "invalid-profile"; code: ProfileCodecError["code"] };
@@ -363,7 +415,10 @@ export function prepareProfileImport(bytes: Uint8Array, allowLegacyV1 = false): 
   let raw: string | null;
   try { raw = initial.storage.getItem(KEY); }
   catch { return { ok: false, reason: "storage-unavailable" }; }
-  if (!stillOwnsSnapshot(raw)) return { ok: false, reason: "stale" };
+  if (!stillOwnsSnapshot(raw)) {
+    if (useGame.getState().storageStatus !== "conflict") useGame.setState({ storageStatus: "conflict" });
+    return { ok: false, reason: "stale" };
+  }
   const current = profileSnapshot(s);
   const token = ++importSequence;
   pendingImport = { token, bytes: canonical, expectedMemory: JSON.stringify(current), expectedRaw: raw };
@@ -392,7 +447,11 @@ export function commitProfileImport(token: number): ProfileImportCommit {
   try { currentRaw = initial.storage.getItem(KEY); }
   catch { return { ok: false, reason: "storage-unavailable" }; }
   // localStorage has no atomic cross-tab compare-and-swap.
-  if (!stillOwnsSnapshot(currentRaw) || currentRaw !== plan.expectedRaw) return { ok: false, reason: "stale" };
+  if (!stillOwnsSnapshot(currentRaw)) {
+    if (useGame.getState().storageStatus !== "conflict") useGame.setState({ storageStatus: "conflict" });
+    return { ok: false, reason: "stale" };
+  }
+  if (currentRaw !== plan.expectedRaw) return { ok: false, reason: "stale" };
   try { initial.storage.setItem(KEY, raw); }
   catch { return { ok: false, reason: "write-failed" }; }
   lastKnownRaw = raw;

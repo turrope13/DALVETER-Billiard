@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { MAX_PROFILE_BYTES, ProfileCodecError, type ProfileV1 } from "@/game/profile-codec";
-import { CUES, FELTS, cancelProfileImport, commitProfileImport, exportProfileBytes, prepareProfileImport, useGame,
+import { CUES, FELTS, cancelProfileImport, commitProfileImport, exportProfileBytes, exportSavedProfileBytes, prepareProfileImport, useGame,
   type ProfileImportFailure, type ProfileImportPreview } from "@/game/store";
 
 const action = "block min-h-11 w-full rounded-xl border border-brass-dim px-2 py-2 text-sm text-ivory";
@@ -16,7 +16,7 @@ function message(error: ProfileImportFailure): string {
   return {
     "active-match":"Перенос доступен только в главном меню.",
     "storage-unavailable":"Хранилище недоступно. Импорт невозможен; текущий профиль можно скачать.",
-    "stale":"Профиль изменился. Если он открыт в другой вкладке, сначала скачайте нужную копию и обновите страницу.",
+    "stale":"Профиль изменился. Выберите файл заново. Если сохранение остановлено, скачайте профиль сессии и сохранённую копию. Проверьте файлы до обновления.",
     "write-failed":"Не удалось записать профиль. Прежние данные не заменены. Проверьте свободное место.",
     "no-preview":"Предпросмотр устарел. Выберите файл заново.",
   }[error.reason];
@@ -50,11 +50,13 @@ function inMenu({screen,phase,graphicsPaused} = useGame.getState()) {
 }
 
 type View = {kind:"idle"} | {kind:"reading"} | {kind:"legacy"; bytes:Uint8Array; generation:number}
-  | {kind:"preview"; preview:ProfileImportPreview} | {kind:"notice"; text:string};
+  | {kind:"preview"; preview:ProfileImportPreview} | {kind:"notice"; text:string} | {kind:"confirmed"};
 export function ProfileTransfer() {
   const [open,setOpen] = useState(false);
   const [view,setView] = useState<View>({kind:"idle"});
   const [exportNote,setExportNote] = useState("");
+  const storageStatus = useGame(s => s.storageStatus);
+  const showSaved = storageStatus === "conflict" || storageStatus === "write-failed";
   const input = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
@@ -129,18 +131,26 @@ export function ProfileTransfer() {
     if (!active(generation.current) || pendingToken.current !== token) return;
     const result = commitProfileImport(token);
     invalidate(); setExportNote("");
-    setView({kind:"notice",text:result.ok ? "Профиль заменён и сохранён." : message(result)});
+    setView(result.ok ? {kind:"confirmed"} : {kind:"notice",text:message(result)});
     picker.current?.focus();
   }
-  function download() {
-    if (!mounted.current || !inMenu()) return;
+  function offerDownload(bytes:Uint8Array, filename:string) {
     let url: string|undefined;
     const link = document.createElement("a");
     try {
-      const bytes = exportProfileBytes();
       url = URL.createObjectURL(new Blob([Uint8Array.from(bytes)],{type:"application/json"}));
-      link.href = url; link.download = "dalveter-billiard-profile.json"; link.hidden = true;
+      link.href = url; link.download = filename; link.hidden = true;
       document.body.append(link); link.click();
+    } finally {
+      link.remove();
+      // Keep the Blob alive while the browser starts saving it. The document releases URLs on unload.
+      if (url !== undefined) { const issued = url; window.setTimeout(() => URL.revokeObjectURL(issued),30_000); }
+    }
+  }
+  function download() {
+    if (!mounted.current || !inMenu()) return;
+    try {
+      offerDownload(exportProfileBytes(),"dalveter-billiard-profile.json");
       setExportNote("Файл передан браузеру для скачивания.");
     } catch (error) {
       const clock = error instanceof ProfileCodecError && (error.code === "reference-time" ||
@@ -148,10 +158,23 @@ export function ProfileTransfer() {
       setExportNote(clock ? "Файл не создан. Проверьте дату и время устройства: время сбора мела не должно быть в будущем. Профиль не изменён."
         : "Не удалось подготовить файл профиля.");
     }
-    finally {
-      link.remove();
-      // Keep the Blob alive while the browser starts saving it. The document releases URLs on unload.
-      if (url !== undefined) { const issued = url; window.setTimeout(() => URL.revokeObjectURL(issued),30_000); }
+  }
+  function downloadSaved() {
+    if (!mounted.current || !inMenu()) return;
+    const status = useGame.getState().storageStatus;
+    if (status !== "conflict" && status !== "write-failed") return;
+    const result = exportSavedProfileBytes();
+    if (!result.ok) {
+      setExportNote(result.reason === "missing" ? "Файл не создан: сохранённой копии сейчас нет."
+        : result.reason === "storage-unavailable" ? "Файл не создан: хранилище недоступно."
+        : "Файл не создан: сохранённая копия не прошла проверку формата. Данные не изменены.");
+      return;
+    }
+    try {
+      offerDownload(result.bytes,"dalveter-billiard-saved-profile.json");
+      setExportNote("Сохранённая копия передана браузеру для скачивания. Проверьте файл до обновления.");
+    } catch {
+      setExportNote("Не удалось передать сохранённую копию браузеру. Данные не изменены.");
     }
   }
   const busy = view.kind === "reading" || view.kind === "legacy" || view.kind === "preview";
@@ -159,8 +182,12 @@ export function ProfileTransfer() {
     <button type="button" className={action} aria-expanded={open} aria-controls="profile-transfer"
       onClick={() => {if (!inMenu()) return; reset(); setOpen(!open);}}>Перенос профиля</button>
     <div id="profile-transfer" hidden={!open} className="mt-2 space-y-2 text-sm">
-      <p className="text-muted">Скачайте очки, инвентарь и настройки в файл JSON. Партия не сохраняется. Файл остаётся на устройстве.</p>
+      <p className="text-muted">Скачайте очки, инвентарь и настройки в файл JSON. Партия не сохраняется. Файл передаётся браузеру для скачивания.</p>
       <button type="button" className={action} onClick={download}>Скачать профиль</button>
+      {showSaved && <>
+        <p className="text-muted">«Скачать профиль» берёт данные этой вкладки из памяти. Сохранённая копия отражает хранилище на момент чтения и может отличаться. Проверьте оба файла перед обновлением.</p>
+        <button type="button" className={action} onClick={downloadSaved}>Скачать сохранённую копию</button>
+      </>}
       {exportNote && <p role="status">{exportNote}</p>}
       <button type="button" ref={picker} className={action} onClick={() => {
         if (!inMenu()) return;
@@ -173,6 +200,10 @@ export function ProfileTransfer() {
         }} />
       {view.kind === "reading" && <p role="status">Чтение файла…</p>}
       {view.kind === "notice" && <p role="status" className="text-brass">{view.text}</p>}
+      {view.kind === "confirmed" && <p role="status" className="text-brass">
+        {storageStatus === "ready" ? "Профиль заменён и сохранён."
+          : "Профиль заменён в этой сессии. Сохранение сейчас не подтверждено. Скачайте профиль этой сессии до закрытия страницы."}
+      </p>}
       {view.kind === "legacy" && <>
         <p role="status">Это старый формат без заголовка. Проверить его перед просмотром изменений?</p>
         <button type="button" className={action} onClick={() => prepare(view.bytes,view.generation,true)}>Проверить старый формат</button>

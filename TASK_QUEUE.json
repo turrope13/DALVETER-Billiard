@@ -467,7 +467,16 @@
     "role": "Persistence Engineer",
     "task": "Detect cross-tab writes after compare/set race and expose separate conflict exports",
     "priority": "P1",
-    "status": "ISOLATED_CANDIDATE",
-    "acceptance": "No auto merge or revert; actual browser race and both copies export; does not promise atomic CAS."
+    "status": "LOCAL_PASS_C15_CANDIDATE",
+    "acceptance": "No auto merge or revert; actual browser race and both copies export; does not promise atomic CAS.",
+    "result": "Exact 557 automatic, real 12 staged localStorage last-writer races confirm no CAS, observed event stops future writes, distinct memory/durable exports, actual 12 focused checks."
+  },
+  {
+    "id": "BIL-058",
+    "role": "Persistence Engineer",
+    "task": "Research atomic storage migration and safe legacy clients without losing data",
+    "priority": "P0",
+    "status": "RESEARCH_READY",
+    "acceptance": "Do not auto-migrate or imply compare-and-swap; prove old-client mixed-version behavior, recovery/export, migration and rollback before code."
   }
 ]
