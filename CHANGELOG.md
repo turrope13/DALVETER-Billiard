@@ -120,3 +120,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Wrap compact portrait camera/Info controls and cap only whitespace/padding, preserving scaled text and earlier short layouts. Native scoped 4/4 (36 assertions), real touch and point/phase unchanged; separate 320px/200% table legibility remains open (min ball 3.142px vs 6px gate).
 - Add three deterministic neutral fixed-step property tests covering 32 legal synthetic strokes and post-sleep stability. Independent 160-shot research and isolated friction/ledger mutant failures; no physics solver change.
 - C22 exact local 619/619 automatic, typecheck/build, 28 deterministic matches/656 strikes. Hosted CI and wider current browser checks pending. Android debug C16 is older; no device acceptance.
+
+## CYCLE 023 candidate
+- Correct aim guide for legal submillimetre approach, inward exact contact and noncontact tangent; stable geometric entry root, no collision solver, AI, rules or rail/pocket changes. Six genuine controls/regressions.
+- C23 local 625/625 (535 game +90), TypeScript/Vite, 28 deterministic matches/656 strikes. Independent actual host guide proof and 30k ordinary ray checks; hosted and native C23 pending. Geometric simultaneous-hit tie and pocket/rail approximation remain separate.
