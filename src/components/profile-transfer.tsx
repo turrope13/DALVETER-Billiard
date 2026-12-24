@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { ProfileCheckpoints } from "./profile-checkpoints";
 import { MAX_PROFILE_BYTES, ProfileCodecError, type ProfileV1 } from "@/game/profile-codec";
 import { CUES, FELTS, cancelProfileImport, commitProfileImport, exportProfileBytes, exportSavedProfileBytes, prepareProfileImport, useGame,
   type ProfileImportFailure, type ProfileImportPreview } from "@/game/store";
@@ -56,6 +57,7 @@ export function ProfileTransfer() {
   const [view,setView] = useState<View>({kind:"idle"});
   const [exportNote,setExportNote] = useState("");
   const storageStatus = useGame(s => s.storageStatus);
+  const graphicsPaused = useGame(s => s.graphicsPaused);
   const showSaved = storageStatus === "conflict" || storageStatus === "write-failed";
   const input = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
@@ -177,6 +179,11 @@ export function ProfileTransfer() {
       setExportNote("Не удалось передать сохранённую копию браузеру. Данные не изменены.");
     }
   }
+  function restoreCheckpoint(bytes: Uint8Array) {
+    if (!mounted.current || !inMenu() || !open) return;
+    reset(); setInputEpoch(++inputEpochRef.current);
+    prepare(bytes,generation.current); // existing validated comparison; confirm still separate
+  }
   const busy = view.kind === "reading" || view.kind === "legacy" || view.kind === "preview";
   return <section className="mt-4 border-t border-brass-dim pt-2 [overflow-wrap:anywhere]">
     <button type="button" className={action} aria-expanded={open} aria-controls="profile-transfer"
@@ -189,6 +196,7 @@ export function ProfileTransfer() {
         <button type="button" className={action} onClick={downloadSaved}>Скачать сохранённую копию</button>
       </>}
       {exportNote && <p role="status">{exportNote}</p>}
+      {open && !busy && !graphicsPaused && <ProfileCheckpoints offerDownload={offerDownload} onRestore={restoreCheckpoint} />}
       <button type="button" ref={picker} className={action} onClick={() => {
         if (!inMenu()) return;
         reset(); input.current?.click();

@@ -104,3 +104,7 @@
 
 ## CYCLE 019 follow-ups
 - Phase decision focus structural and prior native Hotseat defect confirmed. Candidate actual native Hotseat15/15 GREEN; separately verify terminal result focus/keyboard/touch/refund/restart sentinel; terminal SSR is not a real-match result.
+
+## CYCLE 020 follow-ups
+- Manual checkpoint vault is optional device-local IDB, not external backup, automatic sync or migration. Clearing site data or device loss can remove vault; export JSON. Existing non-atomic legacy profile race remains, observed conflict only. IDB transaction isolation applies only to vault participants.
+- Full browser/PWA migration matrix, real Android WebView/SAF and durability after physical power loss remain unverified.
