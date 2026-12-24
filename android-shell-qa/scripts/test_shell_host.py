@@ -3,7 +3,7 @@ import json,shutil,tempfile,unittest,sys,xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
 sys.dont_write_bytecode=True
-from stage_native_assets import ROOT,verify_web_sources,verify_dist,generated_outputs,stage,verify_stage,existing_verifier
+from stage_native_assets import ROOT,verify_web_sources,verify_dist,generated_outputs,stage,verify_stage,existing_verifier,verify_native_js
 from verify_apk_assets import verify as verify_archive
 WEB=ROOT/'web-work';ANDROID=ROOT/'android'
 A='{http://schemas.android.com/apk/res/android}'
@@ -23,8 +23,13 @@ class ShellPreflight(unittest.TestCase):
     else:verify_dist(w,verify_web_sources(w))
   self.copy_web(check)
  def test_exact_native_flavor(self):
-  self.assertEqual(len(self.native),13);self.assertEqual(sum(len(b) for b,_ in self.native.values()),1161182);self.assertNotIn('sw.js',self.native);self.assertNotIn('offline-assets.json',self.native)
+  self.assertEqual(len(self.native),13);self.assertEqual(sum(len(b) for b,_ in self.native.values()),1194815);self.assertNotIn('sw.js',self.native);self.assertNotIn('offline-assets.json',self.native)
   self.assertNotIn('assets/billiard/sw.js',self.expected);self.assertNotIn('assets/billiard/offline-assets.json',self.expected)
+ def test_native_download_instructions_and_pwa_bridge_are_rejected(self):
+  js=[b for n,(b,m) in self.native.items() if m=='text/javascript'];verify_native_js(js)
+  for marker in ('Скачать профиль','В меню скачайте профиль сессии','Текущий профиль можно скачать','serviceWorker.register','dalveter-billiard-saved-profile.json'):
+   with self.assertRaises(ValueError):verify_native_js([*js,marker.encode('utf-8')])
+  with self.assertRaises(ValueError):verify_native_js([b'not actual native js'])
  def test_unchanged_pwa_reference(self):
   p=self.pin['pwa_reference'];files=existing_verifier(WEB)(WEB/'dist-pwa',p['version'],p['manifest_sha256'],p['sw_sha256'])
   self.assertEqual(len(files)-1,15)

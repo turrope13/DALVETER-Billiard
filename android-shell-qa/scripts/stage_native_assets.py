@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify pinned native-flavor C9 dist, stage verified non-SW assets and Java routes.
+"""Verify pinned native-flavor C16 dist, stage verified non-SW assets and Java routes.
 No browser/network/Gradle install. This proves bytes and source pins, not Android execution.
 """
 from pathlib import Path, PurePosixPath
@@ -85,12 +85,25 @@ def verify_dist(web, pin):
     for name,(_,mime) in native.items():
         if not safe_name(name) or MIME.get(PurePosixPath(name).suffix)!=mime:raise ValueError('Asset MIME/path mismatch: '+name)
     worker=[n for n in native if re.fullmatch(r'assets/ai-safety\.worker-[A-Za-z0-9_-]+\.js',n)]
-    if len(worker)!=1:raise ValueError('Expected one dedicated worker')
+    if len(worker)!=1 or worker[0]!=pin['ai_worker_path'] or digest(native[worker[0]][0])!=pin['ai_worker_sha256']:raise ValueError('Expected exact dedicated C16 worker')
     js=[b for n,(b,m) in native.items() if m=='text/javascript']
     if not any(PurePosixPath(worker[0]).name.encode() in b and b'new Worker(' in b and re.search(rb'type:[`"\']module[`"\']',b) for b in js):raise ValueError('Module Worker reference missing')
-    if any(b'serviceWorker.register' in b or b'createObjectURL(new Blob' in b for b in js):raise ValueError('PWA-only entry or download leaked into native build')
-    if not any('Перенос профиля пока недоступен'.encode() in b for b in js):raise ValueError('Missing explicit native profile availability note')
+    verify_native_js(js)
     return native
+
+def verify_native_js(js):
+    # C16 contains two separate storage warning surfaces: progress panel and
+    # global status. Neither may advise a download the native shell denies.
+    forbidden=('serviceWorker.register','createObjectURL(new Blob','Скачать профиль',
+               'Скачать сохранённую копию','Выбрать файл','Файл профиля',
+               'Скачайте профиль до закрытия страницы','В меню скачайте профиль сессии',
+               'Текущий профиль можно скачать','можно скачать копию этой сессии',
+               'dalveter-billiard-profile.json','dalveter-billiard-saved-profile.json')
+    if any(t.encode('utf-8') in b for b in js for t in forbidden):raise ValueError('PWA-only action or misleading recovery instruction leaked into native build')
+    required=('Перенос профиля пока недоступен в тестовой версии Android.',
+              'Перенос профиля пока недоступен: не закрывайте игру',
+              'Перенос профиля пока недоступен: данные этой сессии не сохранятся.')
+    if any(not any(t.encode('utf-8') in b for b in js) for t in required):raise ValueError('Missing explicit native profile availability note')
 
 def generated_outputs(native,pin):
     routes=[];java=[];out={}

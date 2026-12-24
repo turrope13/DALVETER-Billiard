@@ -1,12 +1,18 @@
 {
-  "source_git": "4dac3d7e499655ab66a963b2f2e8fc50af32a95a",
-  "overlay_sha256": "6f5d7d84c11a6eeb9cf9ad2ac5f386233e0c7e5a1200d15e78d4b83a5d1d40fb",
-  "source_tree_pin_sha256": "2a807bb6da6facbf1e6452af1bed54e1f65fc6ea7674d19800969a6b5207084d",
-  "runtime": "android-shell-qa-no-saf-no-sw",
-  "version": "8a6ca1f24254ba6ae1d02d9931cb4e46592f3c93f82abc4c1579f3e9795c5695",
-  "manifest_sha256": "2b0867354d109e68e3982e6bf30d342d66ff3181f89fbc07c5cc7f4152172dcb",
-  "sw_sha256": "0434dac4e93ab0d98bfa00d6e23a6e43a65949569d4c36e913b970cc76dcde53",
+  "source_git": "39bb95c33d394ddff0a65fd8ccd5d40f6e3d6a71",
+  "overlay_sha256": "df3119e5253b4d06b0d49a283ee5546478b07756979efeda51cac87700a9c5c8",
+  "source_tree_pin_sha256": "98a2d090d9899d1c36eea3973dee8389cd549e4f0c1e7ba8af8f42ae6aa748a9",
+  "runtime": "android-shell-qa-c16-no-saf-no-sw",
+  "version": "f308fe02ea165bb4cc4e63a5ff816ad07c0d6a6f1cd69e27266aa93944e3c637",
+  "manifest_sha256": "8c7d1572742579b5173ff0b159ec6318038fedc23c74ae10e481183abc336b7a",
+  "sw_sha256": "ef5c875236e5abff212d6855bd39cefcd806679519b01c35d76e656d9978f199",
   "native_asset_count": 13,
-  "native_asset_bytes": 1161182,
-  "pwa_reference": {"version":"6febd9273fad8e26329ddfbf02b94b8381d37e36510a7f2ab92131b93520256d","manifest_sha256":"8fdba40e38a61714e4c4a1bf9d8ce8706e8fb3e0a04f1b1b060fd1bcfa49c2e3","sw_sha256":"25508c3928dee3ff83dc6d90bde955e6446a9e593b1f9374d95b01eaabf222a8"}
+  "native_asset_bytes": 1194815,
+  "ai_worker_path": "assets/ai-safety.worker-CzMYtMyf.js",
+  "ai_worker_sha256": "35014e9a1b46da4afba8b7a834f91d8219a2063f0ed65a7230f3c33c7dabf2c6",
+  "pwa_reference": {
+    "version": "53b229973a8a02e9c56b8c167194e99533fab6aeeb2f91327d36b5b590354096",
+    "manifest_sha256": "fb4fe6f80549fef5b72ad96a4c2442f273d3ed1f7523a602728adb9c53f6d9ec",
+    "sw_sha256": "f1d6199a6987f5d743233f4bc5086f5540655d2a0259dfdbb0f62a17404bc526"
+  }
 }

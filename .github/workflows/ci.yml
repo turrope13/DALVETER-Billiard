@@ -2,7 +2,7 @@ name: Game CI
 
 on:
   push:
-    branches-ignore: [petro/android-runtime-bootstrap-c13]
+    branches-ignore: [petro/android-runtime-bootstrap-c13, petro/android-current-c16-compile-only]
   pull_request:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.head_ref != 'petro/android-runtime-bootstrap-c13'
+    if: github.head_ref != 'petro/android-runtime-bootstrap-c13' && github.head_ref != 'petro/android-current-c16-compile-only'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

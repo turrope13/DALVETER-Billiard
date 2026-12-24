@@ -153,7 +153,7 @@ public final class QaRuntimeInstrumentation extends Instrumentation {
         waitUntil(()->{JSONObject s=json(w,"window.__dalveterQaRuntime.state");for(String k:new String[]{"worker","cspFetch","cspInline","specialAssetFetch","foreignWorker","noSw","fonts"})if("pending".equals(s.getString(k)))return false;return true;},"worker_policy");
         SystemClock.sleep(250); // CSP violation dispatch is asynchronous.
         JSONObject s=json(w,"window.__dalveterQaRuntime.state");
-        note("actual_module_worker_post_reply_known_plan", "pass".equals(s.getString("worker"))&&s.getBoolean("workerMatched")&&s.getBoolean("invalidReply"));
+        note("actual_module_worker_post_reply_known_plan", "pass".equals(s.getString("worker"))&&s.getBoolean("workerMatched")&&s.getBoolean("directMatched")&&s.getBoolean("invalidReply"));
         if(s.opt("workerMs") instanceof Number){long ms=s.getLong("workerMs");Bundle b=new Bundle();b.putString("stream","OBS module_worker_reply_ms="+ms+" (diagnostic, not physical phone)\n");sendStatus(0,b);}
         note("CSP_blocks_same_origin_fetch", "pass".equals(s.getString("cspFetch"))&&s.getJSONObject("violations").getBoolean("connect"));
         note("CSP_blocks_injected_inline_script", "pass".equals(s.getString("cspInline"))&&s.getJSONObject("violations").getBoolean("script"));
