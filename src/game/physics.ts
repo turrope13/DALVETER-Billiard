@@ -636,12 +636,18 @@ export function aimCast(balls: Ball[], ox: number, oz: number, angle: number, ig
     if (b.potted || b.id === ignore) continue;
     const fx = b.x - ox;
     const fz = b.z - oz;
-    const bq = fx * dx + fz * dz;
-    const c = fx * fx + fz * fz - rr;
-    const disc = bq * bq - c;
-    if (disc < 0 || bq < 0) continue;
-    const t = bq - Math.sqrt(disc);
-    if (t > 0.001 && t < bestT) {
+    const forward = fx * dx + fz * dz;
+    const gap2 = fx * fx + fz * fz - rr;
+    const cross = fx * dz - fz * dx;
+    const chord2 = rr - cross * cross;
+    // Match the swept contact's tangent tolerance. Reject behind/overlapping
+    // targets, but a real settled ball can be much closer than one millimetre.
+    if (forward <= 0 || gap2 < -1e-12 || chord2 <= 1e-12) continue;
+    // Stable near root: avoid subtracting almost equal terms for a tiny gap.
+    // Only round numerical touching (within the squared-distance tolerance)
+    // to zero; inward contact at t=0 is a valid first encounter.
+    const t = Math.max(0, gap2) / (forward + Math.sqrt(chord2));
+    if (t < bestT) {
       bestT = t;
       best = { kind: "ball", x: ox + dx * t, z: oz + dz * t, id: b.id, t };
     }

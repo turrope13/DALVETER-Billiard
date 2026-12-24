@@ -531,9 +531,9 @@
     "role": "UI/UX Designer",
     "task": "Fix camera pills and Info text clipping at 320px 200%",
     "priority": "P2",
-    "status": "LOCAL_PASS_C22_CANDIDATE",
+    "status": "HOSTED_PASS_C22_SCOPED",
     "acceptance": "Actual baseline geometry and trusted touch, normal/large font and short landscape after fix. No table-visibility overclaim.",
-    "result": "Actual baseline Eye text35px out and Info right353; C22 scoped native4/4 (36 checks), ordinary unchanged and table min3.013→3.142 (<6 gate), no full 200% game claim."
+    "result": "Hosted619 and local619; native four/36 scoped; min table ball3.142<6 remains separate HOLD."
   },
   {
     "id": "BIL-065",
@@ -575,9 +575,9 @@
     "role": "QA Automation Engineer",
     "task": "Wide exact C21 regression and per-tick physics invariant test",
     "priority": "P1",
-    "status": "C22_TEST_INTEGRATED_WIDE_C21_PENDING",
+    "status": "C22_TEST_INTEGRATED_C21_WIDE_PASS",
     "acceptance": "Serial Chromium after design; compare manifest; deterministic bounded physics probe.",
-    "result": "New standard 3 tests, exact C22 game529, canonical619 total; independent 160 research and mutant controls. C21 wide underway."
+    "result": "C22 hosted619; C21 exact wide57/57; C22 wide pending."
   },
   {
     "id": "BIL-070",
@@ -592,8 +592,16 @@
     "role": "Shot Prediction Engineer",
     "task": "Correct near-gap aim guide first-target mismatch on actual settled boards",
     "priority": "P1",
-    "status": "RED_CONFIRMED_INDEPENDENT_PENDING",
+    "status": "LOCAL_PASS_C23_CANDIDATE",
     "acceptance": "Physical gap 0.15–0.90mm and exact-tangent fixture, compare actual tracked first collision; preserve 1mm+ controls and separately handle pocket outline.",
-    "result": "12/12 near gap mismatches from actual shots, 8/8 distant controls correct (initial AI report). Independent review and bounded fix pending."
+    "result": "3 RED +3 controls ->6 GREEN, 320 actual seeded contact layouts candidate correct, normal20k builder+10k independent no changed kind/ID or Float32 guides. Combined625 host. Geometric ties & pockets intentionally unchanged; native pending."
+  },
+  {
+    "id": "BIL-072",
+    "role": "Shot Prediction Engineer",
+    "task": "Research pocket/jaw vs rail guide approximation and power/spin ambiguity",
+    "priority": "P1",
+    "status": "IN_PROGRESS",
+    "acceptance": "Use actual physical pot vs lip rebound on legal fixtures; no solver alterations until separately reviewed, preserve normal guide/rails and disclose ambiguity."
   }
 ]
