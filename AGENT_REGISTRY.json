@@ -83,9 +83,9 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Actual Hotseat keyboard RED, named native dialog/inert and host591; native GREEN running",
-    "cycle": "019",
-    "lane": "Phase decision focus"
+    "result": "Separate C21 candidate normal differential and host, native not yet",
+    "cycle": "020",
+    "lane": "Reduced motion camera"
   },
   {
     "role": 11,
@@ -137,9 +137,9 @@
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "019",
-    "lane": "Optional local checkpoint vault",
-    "result": "Actual IDB prototype8/8, separate production candidate focused18+host subset, native full UI pending; not migration"
+    "cycle": "020",
+    "lane": "Optional manual checkpoint vault",
+    "result": "Exact C20 root609 canonical, native UI7/7, independent host and prior native IDB model; no migration/CAS"
   },
   {
     "role": 18,
@@ -172,9 +172,9 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "019",
-    "lane": "C18 regular browser",
-    "result": "57/57 exact browser, no unexpected errors or requests"
+    "cycle": "020",
+    "lane": "C20 actual UI",
+    "result": "7/7 native current vault UI; broader browser pending"
   },
   {
     "role": 22,
@@ -199,8 +199,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "019",
-    "lane": "Independent phase audit",
-    "result": "21 SSR structures and extracted hook lifecycle4/4; terminal native acceptance separate"
+    "cycle": "020",
+    "lane": "Independent vault review",
+    "result": "Exact rebased six files and host checks; unchanged store/codec/modal source, no auto writes"
   }
 ]

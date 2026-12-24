@@ -515,5 +515,13 @@
     "priority": "P2",
     "status": "RESEARCH_READY",
     "acceptance": "Actual reduced-motion native camera control; no unrelated gameplay impact."
+  },
+  {
+    "id": "BIL-063",
+    "role": "Persistence Engineer",
+    "task": "Explicit optional local checkpoint vault with controlled restore",
+    "priority": "P1",
+    "status": "LOCAL_PASS_C20_CANDIDATE",
+    "acceptance": "Host609 canonical, native full app7; explicit memory/saved checkpoint create+confirmation/list/download, 32 cap no pruning, existing import preview/confirm only, not migration/CAS; wider browser/CI pending."
   }
 ]

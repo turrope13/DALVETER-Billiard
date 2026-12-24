@@ -98,3 +98,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 
 ## CYCLE 019 candidate
 - Actual prior Hotseat foul/pass Tab and Enter activated visually covered Menu, abandoned match; proposed named native decision dialog/inert and explicit focus. Host exact 591/591 and independent SSR/hook controls, actual current native Hotseat15/15 R2 GREEN. No terminal actual-match claim.
+
+## CYCLE 020 candidate
+- Explicit optional local vault create/confirm/list/download/restore via existing import only; actual full-app Chromium7/7, root 320px font200, real two copies and four downloads. API unavailable leaves ordinary transfer. Separate native research8/8 proved IDB transaction race/rollback/32 cap, not production test count/CAS.
+- Exact 609/609 canonical automation, TypeScript/Vite, 28/28 callback matches and656 physics strikes. Wider browser and CI pending.
