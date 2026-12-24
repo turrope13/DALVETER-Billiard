@@ -11,11 +11,11 @@
   {
     "role": 2,
     "name": "Physics Mechanics Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "ASSIGNED_IN_CURRENT_WAVE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Exact C8 focused review/QA; final cross-checks in progress",
-    "cycle": "011",
-    "lane": "Physics"
+    "result": "QA-only per-tick probe underway",
+    "cycle": "022",
+    "lane": "Physics invariant"
   },
   {
     "role": 3,
@@ -56,19 +56,20 @@
   {
     "role": 7,
     "name": "Shot Prediction Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "RESULT_OR_ASSIGNED",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "011",
-    "result": "Combined C11 local guarded worker and keyboard candidate; browser running"
+    "cycle": "022",
+    "result": "Near-gap guide mismatch RED from actual settled shots; independent review",
+    "lane": "Shot prediction"
   },
   {
     "role": 8,
     "name": "3D Rendering Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "RESULT_OR_ASSIGNED",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "021",
-    "result": "24000+12288 exact normal cases,7 independent host, lost/replanned stroke invariants",
-    "lane": "Independent motion audit"
+    "cycle": "022",
+    "result": "Capability-only GO; reviewing near-gap guide and neutral physics test",
+    "lane": "Independent review"
   },
   {
     "role": 9,
@@ -81,11 +82,11 @@
   {
     "role": 10,
     "name": "UI/UX Designer",
-    "status": "RESULT_AVAILABLE",
+    "status": "ASSIGNED_IN_CURRENT_WAVE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Exact C21 normal camera differential and root616 pass, native live preference pending",
-    "cycle": "021",
-    "lane": "Reduced motion"
+    "result": "Native C21 RED: camera text and Info clipped; narrow patch",
+    "cycle": "022",
+    "lane": "C22 HUD font"
   },
   {
     "role": 11,
@@ -135,11 +136,11 @@
   {
     "role": 17,
     "name": "Persistence Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "ASSIGNED_IN_CURRENT_WAVE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "021",
-    "lane": "Profile vault",
-    "result": "Exact C20 host609 and native7, hosted PASS; wider exact queued; native SAF separate"
+    "cycle": "022",
+    "lane": "Native SAF R3",
+    "result": "Host-only Java40 and web81, C21 rebase underway; NO-GO activation"
   },
   {
     "role": 18,
@@ -152,29 +153,29 @@
   {
     "role": 19,
     "name": "Android & PWA Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "RESULT_OR_ASSIGNED",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "021",
-    "lane": "Android current diagnostic",
-    "result": "Hosted C16 compile PASS; local C16 diagnostic in progress; license accepted"
+    "cycle": "022",
+    "lane": "Android capability",
+    "result": "Hosted probe ran: no usable KVM/emulator, next current source port"
   },
   {
     "role": 20,
     "name": "Security Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "RESULT_OR_ASSIGNED",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Independent source/QA review",
-    "cycle": "011",
-    "lane": "Security"
+    "result": "Test compile44/50; full graph102/556; no globally approved dependency graph",
+    "cycle": "022",
+    "lane": "Android dependency provenance"
   },
   {
     "role": 21,
     "name": "QA Automation Engineer",
-    "status": "RESULT_AVAILABLE",
+    "status": "RESULT_OR_ASSIGNED",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "021",
-    "lane": "C21 exact browser",
-    "result": "Motion native pending, C20 wide queued after local compile"
+    "cycle": "022",
+    "lane": "C21 wide QA",
+    "result": "C20 57/57, physics property standard3 PASS, two isolated mutation RED; C21 wide staged"
   },
   {
     "role": 22,

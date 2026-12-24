@@ -451,9 +451,9 @@
     "role": "AI Opponent Engineer",
     "task": "Guard measured Sharp Nine direct wrong-first risk using exact shaped plan validation",
     "priority": "P1",
-    "status": "LOCAL_PASS_C16_CANDIDATE",
+    "status": "VERIFIED_C16",
     "acceptance": "Independent review; exact old RNG and fallback parity; actual game-owned native proof and bounded budgets.",
-    "result": "500 game +79 others; independent focused41 and 20k new seeded fixtures, validated scoped protocol; native QA and wider exact pending."
+    "result": "Hosted 579/579; actual browser 57/57 plus focused native7; scoped Nine worker guard."
   },
   {
     "id": "BIL-056",
@@ -486,43 +486,114 @@
     "role": "UI/UX Designer",
     "task": "Stable accessible difficulty and menu switches",
     "priority": "P2",
-    "status": "LOCAL_PASS_C17_CANDIDATE",
+    "status": "VERIFIED_C17",
     "acceptance": "Native keyboard/touch/AX states, currency, old QA locators; candidate separate.",
-    "result": "Exact 586 local, actual AX/menu11/11, affected old profile/called browser checks pending; no visual/game changes."
+    "result": "Hosted 586/586; 45 browser incl actual accessible difficulty/switches."
   },
   {
     "id": "BIL-060",
     "role": "3D Rendering Engineer",
     "task": "Avoid stale owned geometry deletion after WebGL context restore",
     "priority": "P1",
-    "status": "LOCAL_PASS_C18_CANDIDATE",
+    "status": "VERIFIED_C18",
     "acceptance": "Actual native no-loss vs loss/restore/unmount RED1282; narrow ownership-safe fix and independent native GREEN before inclusion.",
-    "result": "Actual isolated RED after1/2 restores stale deletes17/34 and GL1282; GREEN0/0, exact C18 QA native3 sequences 48 assertions; no full leak claim."
+    "result": "Hosted 587/587; wide57+native3, zero stale errors, no hardware claim."
   },
   {
     "id": "BIL-061",
     "role": "UI/UX Designer",
     "task": "Prevent covered keyboard controls during hotseat handoff and result overlay",
     "priority": "P1",
-    "status": "LOCAL_PASS_C19_CANDIDATE",
+    "status": "VERIFIED_C19",
     "acceptance": "Actual trusted keyboard evidence, phase-scoped focus/inert, no rules or currency changes.",
-    "result": "Actual native covered Menu Tab/Enter abandoned Hotseat pass; named native phase dialog+inert and focus, host591, real GREEN in progress; terminal native separate."
+    "result": "Hosted 591/591; real Hotseat15 + synthetic late-rack actual terminal6."
   },
   {
     "id": "BIL-062",
     "role": "3D Rendering Engineer",
     "task": "Honor reduced-motion preference for attract/result camera and live change",
     "priority": "P2",
-    "status": "LOCAL_PASS_C21_CANDIDATE",
+    "status": "VERIFIED_C21_SCOPED",
     "acceptance": "Actual reduced-motion native camera control; no unrelated gameplay impact.",
-    "result": "Host RED5/7→7/7, normal camera exact differential24000+12288, root616, native pending; no change to physical shot."
+    "result": "Hosted 616/616; real reduced motion5/5; wide C21 pending."
   },
   {
     "id": "BIL-063",
     "role": "Persistence Engineer",
     "task": "Explicit optional local checkpoint vault with controlled restore",
     "priority": "P1",
-    "status": "LOCAL_PASS_C20_CANDIDATE",
-    "acceptance": "Host609 canonical, native full app7; explicit memory/saved checkpoint create+confirmation/list/download, 32 cap no pruning, existing import preview/confirm only, not migration/CAS; wider browser/CI pending."
+    "status": "VERIFIED_C20",
+    "acceptance": "Host609 canonical, native full app7; explicit memory/saved checkpoint create+confirmation/list/download, 32 cap no pruning, existing import preview/confirm only, not migration/CAS; wider browser/CI pending.",
+    "result": "609 hosted +7 focused +57 wide native; no automatic vault open; no CAS."
+  },
+  {
+    "id": "BIL-064",
+    "role": "UI/UX Designer",
+    "task": "Fix camera pills and Info text clipping at 320px 200%",
+    "priority": "P2",
+    "status": "LOCAL_PASS_C22_CANDIDATE",
+    "acceptance": "Actual baseline geometry and trusted touch, normal/large font and short landscape after fix. No table-visibility overclaim.",
+    "result": "Actual baseline Eye text35px out and Info right353; C22 scoped native4/4 (36 checks), ordinary unchanged and table min3.013→3.142 (<6 gate), no full 200% game claim."
+  },
+  {
+    "id": "BIL-065",
+    "role": "3D Rendering Engineer",
+    "task": "Investigate gameplay table visibility at enlarged font and constrained layout",
+    "priority": "P1",
+    "status": "RED_CONFIRMED_SEPARATE",
+    "acceptance": "Actual camera distance, far plane, HUD occluder rectangles and rendered table, safe fallback without weakening interaction. Separate from narrow font fix.",
+    "result": "Actual overview distance9.89745, fog near5.2/far10 causes dark table, min ball3.013px; C22 R2 improves to3.142 but still HOLD. Root measured projection/occluders; next compact layout work."
+  },
+  {
+    "id": "BIL-066",
+    "role": "Android & PWA Engineer",
+    "task": "Measure runner emulator capability without installing or launching game",
+    "priority": "P1",
+    "status": "CAPABILITY_PROBE_COMPLETE_RUNTIME_BLOCKED",
+    "acceptance": "Standard runner fixed probe, independent audit, actual KVM access and installed image, no privilege escalation or artifact upload.",
+    "result": "Hosted exact 51514890437: KVM char device present but RW open false, API12 false; emulator and all API35/36 target images absent; accel/runtime NOT_RUN. No sudo or repeat."
+  },
+  {
+    "id": "BIL-067",
+    "role": "Security Engineer",
+    "task": "Independently verify AndroidTest compile-associated dependencies",
+    "priority": "P0",
+    "status": "PARTIAL_AUTHENTICATION_BLOCKED",
+    "acceptance": "Exact independent official sources and cache hashes. Never promote entire graph from partial scope.",
+    "result": "44/50 test compile; 27/27 identities independently reached; 102/556 overall proof. 6 timed out after bounded alternate. Full graph NOT_APPROVED."
+  },
+  {
+    "id": "BIL-068",
+    "role": "Persistence Engineer",
+    "task": "Rebase isolated native SAF-R3 explicit transfer to C21",
+    "priority": "P1",
+    "status": "IN_PROGRESS",
+    "acceptance": "Preserve web PWA behavior and vault; strict native routing/validation, separate host proof; app compile and device NOT_RUN."
+  },
+  {
+    "id": "BIL-069",
+    "role": "QA Automation Engineer",
+    "task": "Wide exact C21 regression and per-tick physics invariant test",
+    "priority": "P1",
+    "status": "C22_TEST_INTEGRATED_WIDE_C21_PENDING",
+    "acceptance": "Serial Chromium after design; compare manifest; deterministic bounded physics probe.",
+    "result": "New standard 3 tests, exact C22 game529, canonical619 total; independent 160 research and mutant controls. C21 wide underway."
+  },
+  {
+    "id": "BIL-070",
+    "role": "Android & PWA Engineer",
+    "task": "Port latest verified web to diagnostic Android build, without SAF until approved",
+    "priority": "P1",
+    "status": "QUEUED",
+    "acceptance": "Re-pin assets/controller, independent package gate, local and hosted compile; install/runtime separate."
+  },
+  {
+    "id": "BIL-071",
+    "role": "Shot Prediction Engineer",
+    "task": "Correct near-gap aim guide first-target mismatch on actual settled boards",
+    "priority": "P1",
+    "status": "RED_CONFIRMED_INDEPENDENT_PENDING",
+    "acceptance": "Physical gap 0.15–0.90mm and exact-tangent fixture, compare actual tracked first collision; preserve 1mm+ controls and separately handle pocket outline.",
+    "result": "12/12 near gap mismatches from actual shots, 8/8 distant controls correct (initial AI report). Independent review and bounded fix pending."
   }
 ]

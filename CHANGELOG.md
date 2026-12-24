@@ -115,3 +115,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 021 candidate
 - Respect live system reduced-motion preference: one MediaQueryList, read current matches per frame; static composed attract/result camera without automatic orbit, eased drift or residual shake. Next stroke captures preference to avoid mid-swing rewind; actual physical strike unchanged. Normal orbit/camera path bit-equivalent to old across independent host differential.
 - Exact local 616/616 automation, TS/Vite, 28 matches/656 strikes; 24,000 normal camera comparisons exact plus 12,288 independent exact normal/raycast comparisons. Exact actual native motion5/5 GREEN and hosted CI pending.
+
+## CYCLE 022 candidate
+- Wrap compact portrait camera/Info controls and cap only whitespace/padding, preserving scaled text and earlier short layouts. Native scoped 4/4 (36 assertions), real touch and point/phase unchanged; separate 320px/200% table legibility remains open (min ball 3.142px vs 6px gate).
+- Add three deterministic neutral fixed-step property tests covering 32 legal synthetic strokes and post-sleep stability. Independent 160-shot research and isolated friction/ledger mutant failures; no physics solver change.
+- C22 exact local 619/619 automatic, typecheck/build, 28 deterministic matches/656 strikes. Hosted CI and wider current browser checks pending. Android debug C16 is older; no device acceptance.
