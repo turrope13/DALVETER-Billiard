@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ProfileCheckpoints } from "./profile-checkpoints";
 import { MAX_PROFILE_BYTES, ProfileCodecError, type ProfileV1 } from "@/game/profile-codec";
-import { CUES, FELTS, cancelProfileImport, commitProfileImport, exportProfileBytes, exportSavedProfileBytes, prepareProfileImport, useGame,
+import { CUES, FELTS, cancelProfileImport, commitProfileImport, exportProfileBytes, exportSavedProfileBytes, exportProtectedRawSnapshot, prepareProfileImport, useGame,
   type ProfileImportFailure, type ProfileImportPreview } from "@/game/store";
 
 const action = "block min-h-11 w-full rounded-xl border border-brass-dim px-2 py-2 text-sm text-ivory";
@@ -17,6 +17,7 @@ function message(error: ProfileImportFailure): string {
   return {
     "active-match":"Перенос доступен только в главном меню.",
     "storage-unavailable":"Хранилище недоступно. Импорт невозможен; текущий профиль можно скачать.",
+    "protected-profile":"Исходная запись не распознана полностью. Импорт остановлен; скачайте её необработанную копию для восстановления.",
     "stale":"Профиль изменился. Выберите файл заново. Если сохранение остановлено, скачайте профиль сессии и сохранённую копию. Проверьте файлы до обновления.",
     "write-failed":"Не удалось записать профиль. Прежние данные не заменены. Проверьте свободное место.",
     "no-preview":"Предпросмотр устарел. Выберите файл заново.",
@@ -58,7 +59,8 @@ export function ProfileTransfer() {
   const [exportNote,setExportNote] = useState("");
   const storageStatus = useGame(s => s.storageStatus);
   const graphicsPaused = useGame(s => s.graphicsPaused);
-  const showSaved = storageStatus === "conflict" || storageStatus === "write-failed";
+  const protectedProfile = storageStatus === "protected";
+  const showSaved = storageStatus === "conflict" || storageStatus === "write-failed" || protectedProfile;
   const input = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
@@ -164,7 +166,7 @@ export function ProfileTransfer() {
   function downloadSaved() {
     if (!mounted.current || !inMenu()) return;
     const status = useGame.getState().storageStatus;
-    if (status !== "conflict" && status !== "write-failed") return;
+    if (status !== "conflict" && status !== "write-failed" && status !== "protected") return;
     const result = exportSavedProfileBytes();
     if (!result.ok) {
       setExportNote(result.reason === "missing" ? "Файл не создан: сохранённой копии сейчас нет."
@@ -178,6 +180,19 @@ export function ProfileTransfer() {
     } catch {
       setExportNote("Не удалось передать сохранённую копию браузеру. Данные не изменены.");
     }
+  }
+  function downloadProtected() {
+    if (!mounted.current || !inMenu()) return;
+    const result = exportProtectedRawSnapshot();
+    if (!result.ok) {
+      setExportNote(result.reason === "too-large" ? "Исходная запись слишком велика для скачивания. Она не изменена; не очищайте данные игры."
+        : "Исходной защищённой записи нет.");
+      return;
+    }
+    try {
+      offerDownload(result.bytes,"dalveter-billiard-raw-recovery.json");
+      setExportNote("Исходная запись передана браузеру для скачивания. Это файл для восстановления, а не для обычного импорта. Проверьте копию.");
+    } catch { setExportNote("Не удалось передать исходную запись браузеру. Данные не изменены."); }
   }
   function restoreCheckpoint(bytes: Uint8Array) {
     if (!mounted.current || !inMenu() || !open) return;
@@ -195,13 +210,18 @@ export function ProfileTransfer() {
         <p className="text-muted">«Скачать профиль» берёт данные этой вкладки из памяти. Сохранённая копия отражает хранилище на момент чтения и может отличаться. Проверьте оба файла перед обновлением.</p>
         <button type="button" className={action} onClick={downloadSaved}>Скачать сохранённую копию</button>
       </>}
+      {protectedProfile && <>
+        <p role="status">Исходная запись при запуске не распознана полностью. Запись и импорт отключены. Эта вкладка не изменяет исходные данные. Изменения сессии не сохраняются.</p>
+        <p className="text-muted">Профиль сессии содержит только распознанные поля, значения по умолчанию и изменения. Это не замена необработанной копии.</p>
+        <button type="button" className={action} onClick={downloadProtected}>Скачать необработанную копию для восстановления</button>
+      </>}
       {exportNote && <p role="status">{exportNote}</p>}
       {open && !busy && !graphicsPaused && <ProfileCheckpoints offerDownload={offerDownload} onRestore={restoreCheckpoint} />}
-      <button type="button" ref={picker} className={action} onClick={() => {
-        if (!inMenu()) return;
+      <button type="button" ref={picker} className={action} disabled={protectedProfile} onClick={() => {
+        if (!inMenu() || protectedProfile) return;
         reset(); input.current?.click();
       }}>Выбрать файл</button>
-      <input key={inputEpoch} ref={input} hidden type="file" accept=".json,application/json" aria-label="Файл профиля"
+      <input key={inputEpoch} ref={input} hidden type="file" disabled={protectedProfile} accept=".json,application/json" aria-label="Файл профиля"
         onChange={e => {
           const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
           if (inputEpoch === inputEpochRef.current) void read(file);

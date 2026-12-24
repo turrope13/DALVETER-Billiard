@@ -22,6 +22,8 @@ SENSITIVE = re.compile(rb"-----BEGIN [^\r\n]*PRIVATE KEY|\bAuthorization\s*:|\bS
 @contextmanager
 def directory_fd(path):
     """Linux no-follow path traversal, including every parent component."""
+    if os.name == "nt":
+        raise OSError("POSIX directory handles are unavailable on Windows")
     path = path.absolute()
     if ".." in path.parts:
         raise ValueError("parent traversal is not supported; use a resolved path")
@@ -71,6 +73,9 @@ def read_source(root, path):
         return None
 
 def index(root, db):
+    if os.name == "nt":
+        from context_windows import index as windows_index
+        return windows_index(root, db)
     root, db = root.absolute(), db.absolute()
     with directory_fd(root):
         pass
@@ -126,6 +131,9 @@ def index(root, db):
 def search(db, query, limit=5):
     if not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY:
         raise ValueError("query must be nonempty and <=160 characters")
+    if os.name == "nt":
+        from context_windows import search as windows_search
+        return windows_search(db, query, limit)
     try:
         with directory_fd(db.absolute().parent) as parent:
             fd = os.open(db.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)

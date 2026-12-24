@@ -25,7 +25,7 @@ function fixture(callPocket = false, missingCall = false) {
     let raf=0,clock=0,now=0,strokeCalls=0,invalid=false,renderFailure=false,planCalls=[],timers=[],frames=[];
     const cue={...initial}, balls=[cue], cueBall=()=>cue, graphics=new GraphicsPause();
     let layoutDirty=false,layoutPending=false,lastDpr=1,lensKey="old";const kitchenOnly=false,kitchenZone={visible:false},renderTrace=[];
-    const removed=[],geo=n=>({dispose:()=>removed.push(n)}),ballGeo=geo("balls"),guideGeo=geo("guide"),felt={geometry:geo("felt")},trailGeos=Array.from({length:16},(_,i)=>geo("trail"+i)),tableTrim=Array.from({length:3},(_,i)=>({geometry:geo("trim"+i)}));
+    const removed=[],geo=n=>({dispose:()=>removed.push(n)}),ballGeo=geo("balls"),guideGeo=geo("guide"),trailGeos=Array.from({length:16},(_,i)=>geo("trail"+i)),heroTable=Array.from({length:5},(_,i)=>({geometry:geo("hero"+i)})),plaque={geometry:geo("plaque")};
     const canvas={},scene={},camera={},events=[],patches=[],document={getElementById:()=>null};
     const window={setTimeout:fn=>{timers.push(fn)}},requestAnimationFrame=fn=>{frames.push(fn);return frames.length},cancelAnimationFrame=()=>{};
     const tableApi={current:{}},exposeActions=()=>{tableApi.current={}},frame=()=>{};
@@ -152,7 +152,7 @@ test("already-fired rival shot retains its actual call and never replans on GL r
 
 test("only genuine native loss releases every explicitly owned geometry; restore itself does not dispose it",()=>{
   const fake=fixture();fake.notify(false,true);fake.notify(true,false);assert.deepEqual(fake.released(),[]);
-  const owned=["balls","guide",...Array.from({length:16},(_,i)=>"trail"+i),"felt","trim0","trim1","trim2"];
+  const owned=["balls","guide",...Array.from({length:16},(_,i)=>"trail"+i),"hero0","hero1","hero2","hero3","hero4","plaque"];
   const f=fixture();f.lose();assert.deepEqual(f.released(),owned);
   f.restore();assert.deepEqual(f.released(),owned);
   f.lose();assert.deepEqual(f.released(),[...owned,...owned]);

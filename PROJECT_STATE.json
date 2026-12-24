@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "025",
-  "cycle": "025",
+  "stage": "026",
+  "cycle": "026",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C25 CI 642/642; combined browser found two 200% landscape overlaps; R4 CSS fix targeted 53/53 and full host 642/642. R4 hosted CI and full browser pending.",
+  "public_import": "C26 P0.2 CI686 pass/5 platform skips. Hero R4 + Light Club B2 exact combined scoped native actual side/corner2/2; host game583, full hosted and broad native pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-025-cycle-025",
+  "candidate_branch": "petro/stage-026-cycle-026",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -34,22 +34,22 @@
     "scope": "isolated Context Mode 2.2.24 wire bytes; no billing claim"
   },
   "integrated_tests": {
-    "pass": 547,
+    "pass": 583,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C25 exact core18/18, SpinPad24/24, context2/2; power6/8 (two landscape 200% overlaps). R4 scoped 53/53 across 4 cases, full R4 browser regression pending.",
-  "base_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
+  "browser": "Hero R4 isolated visual5/5 +2/2 native restores; Light Club B2 isolated matched3/3+restore1, final exact combined actual side and corner pot2/2 with 116 poses; side screenshot/replay timeout, corner screenshot/replay not requested. Broad final native core/offline etc running.",
+  "base_commit": "5102e1751deca3715f6fe4aec4246c44f6e72a2e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "fb0236156ebfed9571ad2d0d4bacaacc9a4c46b124f721e333ffbf183d7ac08b",
+  "offline_asset_version": "c2f5b0c012900c7486790ac105d34ccd9d4753e1137f770f95856b7283abf5cf",
   "ui_ssr_handler_tests": {
-    "pass": 48,
+    "pass": 58,
     "fail": 0
   },
   "pwa_policy_source_tests": {
@@ -77,30 +77,31 @@
   },
   "browser_profile_exact": "C20 profile23/23, zero implicit IDB opens observed",
   "context_tools_tests": {
-    "pass": 8,
-    "fail": 0
+    "pass": 15,
+    "fail": 0,
+    "skipped_windows_only": 5
   },
   "deterministic_matches": {
     "completed": 28,
     "shots": 656
   },
   "browser_tiny_layout": "Exact C14 core/modal18 PASS incl short layouts and constrained422x195",
-  "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
+  "context_tools_audit": "Windows V2 diagnostic 20/20 actual home run51657763522, exact same production/test SHA in this adoption. Strict real public C26 tree indexed121/122 tracked (one policy skip),477 chunks, 3 query digest parity with Linux, two DBs equal, owner-only DACL, read-only/no overwrite run51659936514. Three replies 6425 bytes vs indexed670684 bytes not billed tokens. Not native MCP registration or all-files guarantee.",
   "pwa_upgrade": "C20 to C21 8/8 native; C21 to C22 pending",
   "automatic_total": {
-    "pass": 642,
+    "pass": 686,
     "fail": 0,
-    "skipped": 0
+    "skipped": 5
   },
-  "latest_verified_commit": "465d5bec0f7cdaf039c2b1281081c3f226bd5a9e",
-  "latest_hosted_run": "51652331098",
+  "latest_verified_commit": "e5f1f42df81fca222b52a178a70d37ac5ceaed6a",
+  "latest_hosted_run": "51663371082",
   "latest_verified_web_checkpoint_sha256": "c22998dead51830612aa2dd7b46a46aae73f5efc2c666532b8e796c1c79c8499",
-  "android_dependency_gate": "114/556 independent exact dependencies, 442 pending; associated test compile50/50. C25 source-only host bridge 37/37, JDK17 route43/43; R4 re-pin pending. Full strict replay and Windows graph not approved; latest APK not built.",
+  "android_dependency_gate": "114/556 historical independent dependencies; 442 pending. R4 Android host37/37+Java43/43; staged update18/18+34 Java. No C26 Android host/Gradle/APK/runtime acceptance yet.",
   "logical_roles": 24,
   "confirmed_concurrent_agents_at_checkpoint": 6,
   "active_lane_note": "Owner resumed Billiard 24 Dec 22:14 MSK; six built-in GPT-6.2 Astra Ultra requested; GPT-6.3 Persistent rejected; no external tasks",
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C25 R4 candidate: original Blender trim, large text controls, accessible SpinPad, one-line display block correction. Last fully verified broad C24; no new APK."
+  "checkpoint_note": "C26 brighter Light Club Hero R4 with P0.2 protected profile/context tooling. User requested brighter room, actual B2 screenshots sent. No full commercial, APK or physical GPU acceptance. No main merge."
 }

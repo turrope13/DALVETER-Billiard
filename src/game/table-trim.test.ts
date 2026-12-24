@@ -30,9 +30,9 @@ test("Blender trim creates three original bounded geometry batches with exact ex
     g.dispose();mat.dispose();
   }
 });
-test("view installs the three Blender batches but preserves independent pocket holes and dynamic flashes",()=>{
+test("legacy trim master still validates but does not instantiate alongside the new HERO table",()=>{
   const s=readFileSync(new URL("./view.ts",import.meta.url),"utf8");
-  assert.match(s,/const tableTrim = createTableTrim\(\);\s*scene\.add\(\.\.\.tableTrim\);/);
-  assert.doesNotMatch(s,/function addBox\(|new THREE\.TorusGeometry\(r! \+ 0\.004|new THREE\.OctahedronGeometry\(0\.014/);
-  assert.match(s,/const hole = new THREE\.Mesh\(new THREE\.CylinderGeometry/);assert.match(s,/flashes\.push\(\{ mesh: flash, life: 0 \}\)/);
+  assert.doesNotMatch(s,/createTableTrim\(|function addBox\(|new THREE\.TorusGeometry\(r! \+ 0\.004|new THREE\.OctahedronGeometry\(0\.014/);
+  assert.match(s,/const heroTable = createHeroTable\(feltMat\);/);
+  assert.match(s,/flashes\.push\(\{ mesh: flash, life: 0 \}\)/);
 });

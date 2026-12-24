@@ -561,6 +561,7 @@ export function ClubChrome() {
         <p data-camera-occluder role="status" className="pointer-events-none mx-4 mt-1 max-w-md rounded-lg bg-ink px-3 py-2 text-xs text-brass">
           {storageStatus === "session-only" ? "Хранилище недоступно: прогресс этой сессии не сохранится."
             : storageStatus === "conflict" ? "Профиль изменён в другой вкладке. Сохранение здесь остановлено. В меню скачайте профиль сессии и сохранённую копию. Проверьте оба файла до обновления."
+            : storageStatus === "protected" ? "Исходный профиль не распознан полностью. Запись отключена; в меню скачайте необработанную копию."
             : "Не удалось сохранить прогресс. Следующее изменение попробует запись снова. Скачайте профиль до закрытия страницы."}
         </p>
       )}
@@ -638,7 +639,7 @@ export function ClubChrome() {
               <SpinPad
                 x={spin.x}
                 y={spin.y}
-                disabled={graphicsPaused || modalBlocking || phase !== "aim"}
+                disabled={graphicsPaused || modalBlocking || phase !== "aim" || turn !== "you" || decisionActive}
                 onChange={(x, y) => {
                   setSpin({ x, y });
                   tableApi.current?.setSpin(x, y);
@@ -900,21 +901,35 @@ function SpinPad({
     const owned=capture.current;capture.current=null;
     try { if(owned?.el.hasPointerCapture(owned.id))owned.el.releasePointerCapture(owned.id); } catch { /* native pointer ended */ }
   },[]);
+  const liveAllowed=(s=useGame.getState())=>!s.graphicsPaused && !s.result &&
+    s.screen==="table" && s.phase==="aim" && s.turn==="you";
   useEffect(()=>{
-    window.addEventListener("resize",release);
-    window.addEventListener("dv-camera-layout",release);
-    return ()=>{window.removeEventListener("resize",release);window.removeEventListener("dv-camera-layout",release);release();};
+    // Store transitions can precede the disabled prop commit. Release at
+    // invalidation, even if a later transition returns to the same phase.
+    const off=useGame.subscribe(s=>{if(!liveAllowed(s))release();});
+    const lifeEvents=["blur","resize","dv-camera-layout","pagehide"] as const;
+    const visibility=()=>{if(document.visibilityState!=="visible")release();};
+    for(const name of lifeEvents)window.addEventListener(name,release);
+    document.addEventListener("visibilitychange",visibility);
+    return ()=>{
+      off();
+      for(const name of lifeEvents)window.removeEventListener(name,release);
+      document.removeEventListener("visibilitychange",visibility);
+      release();
+    };
   },[release]);
   useEffect(()=>{if(disabled)release();},[disabled,release]);
   function setFrom(el: HTMLButtonElement, clientX: number, clientY: number) {
     const r = el.getBoundingClientRect();
+    if(r.width<=0 || r.height<=0 || ![r.left,r.top,r.width,r.height,clientX,clientY].every(Number.isFinite)){
+      release();return;
+    }
     const nx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width) * 2 - 1));
     const ny = Math.max(-1, Math.min(1, -(((clientY - r.top) / r.height) * 2 - 1)));
     onChange(nx, ny);
   }
   function enabledNow() {
-    const s=useGame.getState();
-    return !disabled && !tableModalOpen() && !s.graphicsPaused && s.screen==="table" && s.phase==="aim" && s.turn==="you";
+    return !disabled && !tableModalOpen() && liveAllowed() && document.visibilityState==="visible";
   }
   const step=(v:number,delta:number)=>Math.max(-1,Math.min(1,Number((v+delta).toFixed(10))));
   const description=(v:number,negative:string,positive:string)=>{
@@ -944,14 +959,15 @@ function SpinPad({
         if(e.detail===0 && enabledNow() && !capture.current)onChange(0,0);
       }}
       onPointerDown={(e) => {
-        if (disabled || tableModalOpen()) return;
-        release();
+        if (!enabledNow()){release();return;}
+        if(capture.current || !e.isPrimary || e.button!==0)return;
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { return; }
         capture.current={el:e.currentTarget,id:e.pointerId};
         setFrom(e.currentTarget, e.clientX, e.clientY);
       }}
       onPointerMove={(e) => {
-        if (disabled || tableModalOpen() || e.buttons === 0 || capture.current?.id!==e.pointerId) return;
+        if(capture.current?.id!==e.pointerId)return;
+        if(!enabledNow() || !e.isPrimary || !(e.buttons&1)){release();return;}
         setFrom(e.currentTarget, e.clientX, e.clientY);
       }}
       onPointerUp={e=>{if(capture.current?.id===e.pointerId)release();}}
