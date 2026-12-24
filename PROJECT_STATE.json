@@ -13,7 +13,7 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C26 P0 profile hosted663/663, scoped native5/5; Context V2 code-only adoption local context15 PASS/5 Windows-only SKIP, same web shell. Full adoption CI pending.",
+  "public_import": "C26 context adoption CI670 passed/5 Linux-only skips. P0.2 enum protection exact local686 passed,0 failures,5 Windows-only skips and native7/7; combined hosted pending.",
   "apk": "C16 current diagnostic app+instrumentation compile, Lint, package checks PASS hosted 51511946116 and local; app SHA c9485a893a21479732c72c9a04481a8bd37c387cdff1d3433452275d99b69b03; owner-only Drive delivered; install/runtime NOT_RUN",
   "real_device": "NOT_RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
@@ -34,20 +34,20 @@
     "scope": "isolated Context Mode 2.2.24 wire bytes; no billing claim"
   },
   "integrated_tests": {
-    "pass": 558,
+    "pass": 574,
     "fail": 0,
     "skipped": 0
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C26 material/pointer broad38 PASS/0 FAIL/1 NOT_RUN; P0 profile startup5/5 scoped real native, combined broad after guard pending.",
+  "browser": "Material+pointer broad38 PASS/1 NOT_RUN, P0 scoped native5/5, actual PWA upgrade17/17; P0.2 protected profile native7/7. Exact combined broad pending.",
   "base_commit": "5102e1751deca3715f6fe4aec4246c44f6e72a2e",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "f9054fed3516c3c47e2dad5c7096ad34201b4495e1b0237c059a31f1fd6a7445",
+  "offline_asset_version": "3394eada77525b065e107ca0dcc77372d36d5a5b47aac45d25102a7225e7e18a",
   "ui_ssr_handler_tests": {
     "pass": 58,
     "fail": 0
@@ -89,9 +89,9 @@
   "context_tools_audit": "Windows V2 diagnostic 20/20 actual home run51657763522, exact same production/test SHA in this adoption. Strict real public C26 tree indexed121/122 tracked (one policy skip),477 chunks, 3 query digest parity with Linux, two DBs equal, owner-only DACL, read-only/no overwrite run51659936514. Three replies 6425 bytes vs indexed670684 bytes not billed tokens. Not native MCP registration or all-files guarantee.",
   "pwa_upgrade": "C20 to C21 8/8 native; C21 to C22 pending",
   "automatic_total": {
-    "pass": 663,
+    "pass": 686,
     "fail": 0,
-    "skipped": 0
+    "skipped": 5
   },
   "latest_verified_commit": "abd72f9b1d714805c7da87ed24e9808a94055fd3",
   "latest_hosted_run": "51660666722",
@@ -103,5 +103,5 @@
   "emulator_capability": "Hosted standard runner 51514890437 complete. KVM char true, open false, API12 false; emulator absent and 0 target API35/36 images, accel/runtime NOT_RUN; local KVM absent.",
   "physics_independent": "160 neutral shots /60329 steps no energy or ledger violations, 7 exact replay hashes, 3840 quiet ticks; 3 new standard tests targeted passed, no rotational claim",
   "aim_guide": "Real settled near gap/touching inward and exact tangent correction; actual 320 seeded cases plus separate independent matrix; normal ray parity, strict old geometric tie and pocket approximation unchanged. Full predictive solver not claimed.",
-  "checkpoint_note": "C26 Context V2 local opt-in tooling only; web build exactly byte-identical to protected profile parent. Linux 5 explicitly platform-specific Windows tests skipped, not counted as passed. Full hosted integration pending."
+  "checkpoint_note": "P0.2 fixed legacy unknown string enum/catalog IDs via playable known projection+protected raw/write authority. Wrong-type future shapes still legacy salvage, old downgrade unsafe, no CAS. Context Windows actual20/20 separate; home PC owner paused. Hero/Light Club separate until acceptance."
 }

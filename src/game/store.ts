@@ -1,6 +1,6 @@
 import type { MenuQuality } from "./menu-quality";
 import { create } from "zustand";
-import { decodeProfile, encodeProfile, parseKnownLegacyStorage, MAX_PROFILE_BYTES, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
+import { decodeProfile, encodeProfile, parseKnownLegacyStorage, hasUnrecognizedLegacyEnum, MAX_PROFILE_BYTES, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
 
 export type CueId = "ash" | "brass" | "ebony" | "ivory";
 export type FeltId = "club" | "tournament" | "burgundy" | "midnight";
@@ -72,7 +72,10 @@ function load(): { saved: Partial<Persisted>; storage: Storage | null; raw: stri
     const raw = storage.getItem(KEY);
     if (raw === null) return { saved: {}, storage, raw, protected: false };
     try {
-      return { saved: decode(parseKnownLegacyStorage(raw)), storage, raw, protected: false };
+      const data = parseKnownLegacyStorage(raw);
+      // Salvage known gameplay fields even when opaque enum strings preclude
+      // safely authorizing writes. Initial raw remains the recovery source.
+      return { saved: decode(data), storage, raw, protected: hasUnrecognizedLegacyEnum(data) };
     } catch {
       // Preserve the exact observed bytes of an ambiguous/unknown record.
       // No automatic migration or write authority in this session.

@@ -9,6 +9,7 @@ FUTURE=json.dumps({'format':'dalveter-billiard-profile','version':2,'profile':{'
 DUP='{"coins":111,"\\u0063oins":777}'
 MALFORMED_UTF16='{"coins":777,"future":"'+chr(0xd800)+'"}'
 KNOWN='{"coins":777,"wins":4,"shake":false,"volume":"bad"}'
+ENUM='{"coins":777,"wins":4,"cue":"futureCue","ownedCues":["ash","brass","futureCue"],"ownedFelts":["club","futureFelt"],"difficulty":"futureDifficulty"}'
 def digest(v):return hashlib.sha256(v).hexdigest()
 def code_units(raw):return raw.encode('utf-16-le',errors='surrogatepass')
 def main():
@@ -42,7 +43,7 @@ def main():
  try:
   with sync_playwright() as pw,pw.chromium.launch(executable_path=str(a.runtime/'chromium-headless-shell'),args=['--disable-background-networking','--use-angle=swiftshader','--enable-unsafe-swiftshader']) as br:
    assert br.version==pin['browser_version']
-   for label,raw in [('future-envelope',FUTURE),('escaped-duplicate',DUP),('malformed-UTF16',MALFORMED_UTF16),('known-partial',KNOWN)]:
+   for label,raw in [('future-envelope',FUTURE),('escaped-duplicate',DUP),('malformed-UTF16',MALFORMED_UTF16),('known-root-future-enum',ENUM),('known-partial',KNOWN)]:
     ctx=br.new_context(viewport={'width':320,'height':568},locale='ru-RU',has_touch=True,reduced_motion='reduce',accept_downloads=True,service_workers='block')
     ctx.set_default_timeout(120000)
     def route(r):
@@ -53,7 +54,7 @@ def main():
     page.goto(server.origin+'/');page.wait_for_function('window.__frames>2',timeout=120000)
     assert same(page,raw) and page.evaluate('qaWrites')==0
     if label!='known-partial':
-     page.get_by_text('Исходный профиль не распознан.',exact=False).first.wait_for()
+     page.get_by_text('Исходный профиль не распознан полностью.',exact=False).first.wait_for()
      page.evaluate("document.documentElement.style.fontSize='200%'")
      # Real keyboard/switch activation and native daily reward exercise ordinary persist paths.
      switch=page.get_by_role('switch',name='Тряска камеры',exact=True);before=switch.get_attribute('aria-checked');switch.click()
@@ -66,31 +67,34 @@ def main():
      snap=download(page,'Скачать необработанную копию для восстановления','dalveter-billiard-raw-recovery.json')
      assert json.loads(snap)=={'format':'dalveter-billiard-raw-recovery','version':1,'raw':raw}
      current=download(page,'Скачать профиль','dalveter-billiard-profile.json')
-     assert json.loads(current)['profile']['coins']==410
+     projected=json.loads(current)['profile'];assert projected['coins']==(927 if label=='known-root-future-enum' else 410)
+     if label=='known-root-future-enum':
+      assert projected['wins']==4 and projected['ownedCues']==['ash','brass'] and projected['cue']=='ash' and projected['ownedFelts']==['club'] and projected['difficulty']=='club'
      assert same(page,raw) and page.evaluate('qaWrites')==0
      artifacts=[preserve(label+'-raw-recovery.json',snap),preserve(label+'-session-profile.json',current)]
      artifacts.append(preserve(label+'-protected.png',page.screenshot(timeout=120000)))
-     if label=='future-envelope':
+     if label in ('future-envelope','known-root-future-enum'):
+      checkpoint_name=f"Копия №1 · очки: {projected['coins']}"
       # Actual explicit IndexedDB checkpoint workflow (separate manual vault);
       # restoration must route into protected import failure, not overwrite legacy.
       page.get_by_role('button',name='Контрольные копии на устройстве',exact=True).click()
       page.get_by_role('button',name='Выбрать снимок этой сессии',exact=True).click()
       page.get_by_role('button',name='Создать контрольную копию',exact=True).click()
-      checkpoint=page.get_by_role('button',name='Копия №1 · очки: 410',exact=True);checkpoint.wait_for();checkpoint.click()
+      checkpoint=page.get_by_role('button',name=checkpoint_name,exact=True);checkpoint.wait_for();checkpoint.click()
       page.get_by_role('button',name='Сравнить копию с текущим профилем',exact=True).click()
-      page.get_by_text('Исходная запись не распознана. Импорт остановлен; скачайте её необработанную копию для восстановления.',exact=True).wait_for()
+      page.get_by_text('Исходная запись не распознана полностью. Импорт остановлен; скачайте её необработанную копию для восстановления.',exact=True).wait_for()
       assert page.get_by_role('button',name='Заменить профиль',exact=True).count()==0
       assert same(page,raw) and page.evaluate('qaWrites')==0
-      blocked=preserve('protected-checkpoint-restore-blocked.png',page.screenshot(timeout=120000))
+      blocked=preserve(label+'-checkpoint-restore-blocked.png',page.screenshot(timeout=120000))
       page.get_by_role('button',name='Контрольные копии на устройстве',exact=True).click()
-      page.get_by_role('button',name='Копия №1 · очки: 410',exact=True).wait_for()
+      page.get_by_role('button',name=checkpoint_name,exact=True).wait_for()
       assert same(page,raw) and page.evaluate('qaWrites')==0
-      record('actual manual checkpoint created; protected restore refused, record survives',original_preserved=True,zero_profile_writes=True,no_import_confirmation=True,manual_checkpoint_still_present=True,screenshot=blocked)
-     page.reload();page.wait_for_function('window.__frames>2',timeout=120000);page.get_by_text('Исходный профиль не распознан.',exact=False).first.wait_for()
+      record(label+': actual manual checkpoint created; protected restore refused, record survives',original_preserved=True,zero_profile_writes=True,no_import_confirmation=True,manual_checkpoint_still_present=True,screenshot=blocked)
+     page.reload();page.wait_for_function('window.__frames>2',timeout=120000);page.get_by_text('Исходный профиль не распознан полностью.',exact=False).first.wait_for()
      assert same(page,raw) and page.evaluate('qaWrites')==0
      record(label,source_utf16le_sha256=digest(code_units(raw)),recovery_sha256=digest(snap),session_profile_sha256=digest(current),zero_profile_writes=True,blocked_native_picker=True,reload_original_preserved=True,artifacts=artifacts)
     else:
-     assert page.get_by_text('Исходный профиль не распознан.',exact=False).count()==0
+     assert page.get_by_text('Исходный профиль не распознан полностью.',exact=False).count()==0
      page.get_by_role('button',name='Дневной сбор',exact=True).click()
      saved=page.evaluate("JSON.parse(localStorage.getItem('dalveter-billiard-v1'))")
      assert saved['coins']==927 and saved['wins']==4 and saved['shake'] is False

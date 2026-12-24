@@ -192,8 +192,11 @@ test('protected startup profile is explicitly warned, raw recovery offered and i
  const l=loader(process.env.PROTECTED_PROFILE_UI_BASELINE?path.resolve(process.env.PROTECTED_PROFILE_UI_BASELINE):root);
  const fixture={screen:'menu',phase:'attract',mode:null,storageStatus:'protected'};
  const h=htmlFor(l,fixture);
- assert.match(h,/Исходный профиль не распознан\. Запись отключена/);
- assert.match(h,/Исходная запись при запуске не распознана\. Запись и импорт отключены/);
+ assert.match(h,/Исходный профиль не распознан полностью\. Запись отключена/);
+ assert.match(h,/Исходная запись при запуске не распознана полностью\. Запись и импорт отключены/);
+ assert.match(h,/Изменения сессии не сохраняются/);
+ assert.match(h,/Профиль сессии содержит только распознанные поля, значения по умолчанию и изменения/);
+ assert.match(h,/Это не замена необработанной копии/);
  assert.match(h,/Скачать необработанную копию для восстановления/);
  assert.match(h,/Сохранение отключено\. В меню скачайте необработанную копию/);
  assert.match(h,/<button[^>]*disabled=""[^>]*>Выбрать файл<\/button>/);

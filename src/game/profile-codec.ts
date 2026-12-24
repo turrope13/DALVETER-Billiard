@@ -170,6 +170,22 @@ export function parseKnownLegacyStorage(raw: string): Record<string, unknown> {
   return data;
 }
 
+/** A correctly parsed legacy root does not imply write authority. A string
+ * outside a fixed v1 enum may be an unversioned future ID or old malformed
+ * data; neither can be identified reliably. Keep the known-field projection
+ * playable, but preserve the exact source and refuse durable replacement.
+ * Missing/wrong-type fields and duplicate known IDs keep existing salvage
+ * semantics. Future schemas must explicitly version incompatible changes. */
+export function hasUnrecognizedLegacyEnum(data: Record<string, unknown>): boolean {
+  const unknownString = (value: unknown, choices: readonly string[]) =>
+    typeof value === "string" && !choices.includes(value);
+  const unknownInventory = (value: unknown, choices: readonly string[]) =>
+    Array.isArray(value) && value.some(id => unknownString(id, choices));
+  return unknownString(data.cue, CUES) || unknownString(data.felt, FELTS) ||
+    unknownString(data.camera, CAMERAS) || unknownString(data.difficulty, DIFFICULTIES) ||
+    unknownInventory(data.ownedCues, CUES) || unknownInventory(data.ownedFelts, FELTS);
+}
+
 export type DecodedProfile = { profile: ProfileV1; source: "envelope-v1" | "legacy-v1" };
 export function decodeProfile(bytes: Uint8Array, options: { nowMs: number; allowLegacyV1?: boolean }): DecodedProfile {
   referenceTime(options.nowMs);
