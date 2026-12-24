@@ -495,8 +495,9 @@
     "role": "3D Rendering Engineer",
     "task": "Avoid stale owned geometry deletion after WebGL context restore",
     "priority": "P1",
-    "status": "ISOLATED_CANDIDATE",
-    "acceptance": "Actual native no-loss vs loss/restore/unmount RED1282; narrow ownership-safe fix and independent native GREEN before inclusion."
+    "status": "LOCAL_PASS_C18_CANDIDATE",
+    "acceptance": "Actual native no-loss vs loss/restore/unmount RED1282; narrow ownership-safe fix and independent native GREEN before inclusion.",
+    "result": "Actual isolated RED after1/2 restores stale deletes17/34 and GL1282; GREEN0/0, exact C18 QA native3 sequences 48 assertions; no full leak claim."
   },
   {
     "id": "BIL-061",

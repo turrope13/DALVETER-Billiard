@@ -91,3 +91,7 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 ## CYCLE 017 candidate
 - Actual browser menu AX named difficulty group, selected button, stable four switch names/checked states; trusted keyboard/touch, virtual entry disabled at79, profile unchanged/reload. 11/11 scoped, affected exact profile23 and called-pocket11 PASS.
 - Exact local 586/586 automatic, 28/28 callback matches/656 physics strikes, TypeScript/Vite. Wider browser and hosted CI pending.
+
+## CYCLE 018 candidate
+- Browser native exact teardown after 0/1/2 context loss restores: 3/3 QA sequences, zero stale deletion/GL errors, preserved profile and live game, real remount/shot and trail. Default build byte-identical 15/15, no fixture hook shipped.
+- Exact 587/587 automation, 28/28 callback matches/656 physics strikes, TS/Vite. Wider browser and hosted CI pending.
