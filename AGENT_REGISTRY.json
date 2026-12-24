@@ -66,9 +66,9 @@
     "name": "3D Rendering Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "019",
-    "result": "Exact normal Chromium57/57 and separate QA-only native3/3 after 0/1/2 restore; no leak claim",
-    "lane": "C18 teardown"
+    "cycle": "021",
+    "result": "24000+12288 exact normal cases,7 independent host, lost/replanned stroke invariants",
+    "lane": "Independent motion audit"
   },
   {
     "role": 9,
@@ -83,9 +83,9 @@
     "name": "UI/UX Designer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "result": "Separate C21 candidate normal differential and host, native not yet",
-    "cycle": "020",
-    "lane": "Reduced motion camera"
+    "result": "Exact C21 normal camera differential and root616 pass, native live preference pending",
+    "cycle": "021",
+    "lane": "Reduced motion"
   },
   {
     "role": 11,
@@ -137,9 +137,9 @@
     "name": "Persistence Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "020",
-    "lane": "Optional manual checkpoint vault",
-    "result": "Exact C20 root609 canonical, native UI7/7, independent host and prior native IDB model; no migration/CAS"
+    "cycle": "021",
+    "lane": "Profile vault",
+    "result": "Exact C20 host609 and native7, hosted PASS; wider exact queued; native SAF separate"
   },
   {
     "role": 18,
@@ -154,9 +154,9 @@
     "name": "Android & PWA Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "019",
-    "lane": "Android source port",
-    "result": "Independent C16 current native host port GO, dedicated compile controller separate; local SDK license pending"
+    "cycle": "021",
+    "lane": "Android current diagnostic",
+    "result": "Hosted C16 compile PASS; local C16 diagnostic in progress; license accepted"
   },
   {
     "role": 20,
@@ -172,9 +172,9 @@
     "name": "QA Automation Engineer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "020",
-    "lane": "C20 actual UI",
-    "result": "7/7 native current vault UI; broader browser pending"
+    "cycle": "021",
+    "lane": "C21 exact browser",
+    "result": "Motion native pending, C20 wide queued after local compile"
   },
   {
     "role": 22,
@@ -199,8 +199,8 @@
     "name": "Independent Code Reviewer",
     "status": "RESULT_AVAILABLE",
     "requested_model": "gpt-6.2-astra/ultra",
-    "cycle": "020",
-    "lane": "Independent vault review",
-    "result": "Exact rebased six files and host checks; unchanged store/codec/modal source, no auto writes"
+    "cycle": "021",
+    "lane": "Independent camera review",
+    "result": "Exact five deltas, game/AI/physics functions unchanged"
   }
 ]

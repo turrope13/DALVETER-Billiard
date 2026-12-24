@@ -498,6 +498,7 @@ export function startTable(
   let cuePull = 0;
   let cueThrust = 0;
   let strokeT = 0;
+  let strokeReducedMotion = false;
   let strokePower = 0;
   let strokeSide = 0;
   let strokeFollow = 0;
@@ -541,7 +542,10 @@ export function startTable(
   }
   let shakeOn = useGame.getState().shake;
   let cameraMode = useGame.getState().camera;
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  // A MediaQueryList's matches value follows live preference changes. Read
+  // its current value without installing a render-lifetime event listener.
+  const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const prefersReducedMotion = () => reducedMotionQuery?.matches ?? false;
   let lastHit = 0;
   let lastCushion = 0;
   let lastPotted = 0;
@@ -1193,6 +1197,9 @@ export function startTable(
 
   function beginStroke(shotPower: number, fromYou: boolean) {
     phase = "stroke";
+    // A preference change applies to the next stroke, not halfway through the
+    // current cue swing: never rewind or stretch an already committed stroke.
+    strokeReducedMotion = prefersReducedMotion();
     strokeT = 0;
     strokePower = Math.max(0, Math.min(1, shotPower));
     strokeSide = fromYou ? spinSide : 0;
@@ -1205,8 +1212,8 @@ export function startTable(
   }
 
   function tickStroke(dt: number) {
-    const hold = reduceMotion ? 0.02 : 0.1;
-    const swing = reduceMotion ? 0.05 : 0.13;
+    const hold = strokeReducedMotion ? 0.02 : 0.1;
+    const swing = strokeReducedMotion ? 0.05 : 0.13;
     strokeT += dt;
     cuePull = strokePower;
     if (strokeT < hold) {
@@ -1839,7 +1846,14 @@ export function startTable(
     const cueB = cueBall();
     const ax = Math.cos(angle);
     const az = Math.sin(angle);
-    if (phase === "attract" || phase === "over") {
+    const reduceMotion = prefersReducedMotion();
+    if (reduceMotion && (phase === "attract" || phase === "over")) {
+      // A fixed, composed view, including the first frame and context restore:
+      // no automatic orbit, eased drift or residual shake.
+      camera.position.set(0,1.62,1.85);
+      look.set(0,0,0);
+      setLens(32,0,0);
+    } else if (phase === "attract" || phase === "over") {
       const t = now * 0.00018;
       desired.set(Math.sin(t)*1.85,1.62,Math.cos(t)*1.85);
       lookTarget.set(0,0,0);
