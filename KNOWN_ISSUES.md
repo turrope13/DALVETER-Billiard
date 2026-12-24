@@ -93,3 +93,7 @@
 - Guard is deliberately nonexhaustive and only validates suspicious Nine Sharp direct original. It cannot guarantee all legal shots, and exhausted/malformed/timeout falls back to original. Local bundled verified Worker is authority for physical verdict; deterministic ordinal check is not independent simulation of a compromised Worker.
 - Actual previous C15 native context restore then React unmount emitted INVALID_OPERATION deleting stale owned geometry (no-loss control none). Separate ownership-safe candidate; no confirmed leak or gameplay/recovery failure.
 - Actual Android compile-only app/test APK and Lint success, no artifacts retained, no dependency graph trust, no offline/emulator/device.
+
+## CYCLE 017 follow-ups
+- Existing hotseat/result visual overlays leave underlying controls reachable structurally in SSR, real keyboard repro and safe phase-modal fix pending. Attract/result camera continually orbits even when reduced-motion preference on; separate evidence/test planned.
+- Native AX browser tree is not physical TalkBack or full 200% accessibility certification.

@@ -285,7 +285,7 @@ export function ClubChrome() {
               Правила
             </button>
             {phase === "attract" && !graphicsPaused && <ProfileProgress />}
-            <div className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-brass-dim p-0.5 text-sm">
+            <div role="group" aria-label="Сложность соперника" className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-brass-dim p-0.5 text-sm">
               {(
                 [
                   ["soft", "Мягкий"],
@@ -295,6 +295,7 @@ export function ClubChrome() {
               ).map(([id, label]) => (
                 <button
                   key={id}
+                  aria-pressed={difficulty === id}
                   className={"h-10 rounded-full " + (difficulty === id ? "bg-brass font-semibold text-ink" : "text-ivory")}
                   onClick={() => useGame.getState().setDifficulty(id)}
                 >
@@ -304,6 +305,7 @@ export function ClubChrome() {
             </div>
             <button
               className="mt-2 flex h-11 w-full items-center justify-between rounded-xl border border-brass-dim px-3 text-sm text-ivory"
+              role="switch" aria-label="Заказ лузы" aria-checked={callPocket}
               onClick={() => useGame.getState().setCallPocket(!callPocket)}
             >
               <span>Заказ лузы</span>
@@ -311,6 +313,7 @@ export function ClubChrome() {
             </button>
             <button
               className="mt-3 flex h-11 w-full items-center justify-between rounded-xl border border-brass-dim px-3 text-sm text-ivory"
+              role="switch" aria-label={`Игровой взнос ${STAKE} очков`} aria-checked={stakeOn}
               onClick={() => useGame.getState().toggleStake()}
               disabled={!stakeOn && coins < STAKE}
             >
@@ -354,12 +357,14 @@ export function ClubChrome() {
             </label>
             <button
               className="mt-2 text-left text-sm text-muted"
+              role="switch" aria-label="Тряска камеры" aria-checked={shake}
               onClick={() => useGame.getState().setShake(!shake)}
             >
               Тряска камеры: {shake ? "да" : "нет"}
             </button>
             <button
               className="mt-1 text-left text-sm text-muted"
+              role="switch" aria-label="Вибрация" aria-checked={haptic}
               onClick={() => useGame.getState().setHaptic(!haptic)}
             >
               Вибрация: {haptic ? "да" : "нет"}

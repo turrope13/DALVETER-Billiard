@@ -1,7 +1,7 @@
 {
   "project": "DALVETER-Billiard",
-  "stage": "016",
-  "cycle": "016",
+  "stage": "017",
+  "cycle": "017",
   "archive_sha256": "a6274e89638c16b439f7a1e3f7bbd7c56ee7a75dc1ad6181e81969465f382658",
   "original_files": 260,
   "baseline_game_tests": {
@@ -13,11 +13,11 @@
   "context_mode": "isolated stdio PASS; no managed agent registration",
   "concurrency_limit": 6,
   "roles": 24,
-  "public_import": "C16 Nine Sharp direct guard exact combined candidate; local host, independent paired audit and QA-only native diagnostic PASS; wider exact browser/CI pending",
+  "public_import": "C17 exact host and 45 scoped browser checks PASS, hosted and wider current matrix pending",
   "apk": "Separate C9-based compile-only Debug app AND instrumentation APK PASS 51507793121; no upload/install/runtime/trust promotion",
   "real_device": "NOT RUN",
   "initial_commit": "f98cca8678660ae9dae2eac38f09fe7b6c3ae74c",
-  "candidate_branch": "petro/stage-016-cycle-016",
+  "candidate_branch": "petro/stage-017-cycle-017",
   "game_candidate_tests": {
     "pass": 74,
     "fail": 0,
@@ -40,18 +40,17 @@
   },
   "typecheck": "PASS",
   "build": "PASS",
-  "browser": "C16 exact default15/15 parity and isolated QA-only game-owned seven native scenarios PASS; wider browser pending",
-  "base_commit": "84694a77696a6a04ac96433fd573f29dcae934c6",
+  "browser": "Exact C17 actual menu11, called-pocket11, profile23 PASS; no unexpected errors/external",
+  "base_commit": "39bb95c33d394ddff0a65fd8ccd5d40f6e3d6a71",
   "pwa_policy_tests": {
     "pass": 5,
     "fail": 0,
     "skipped": 0
   },
-  "offline_asset_version": "53b229973a8a02e9c56b8c167194e99533fab6aeeb2f91327d36b5b590354096",
+  "offline_asset_version": "3c6f6675d47369646edb77f1f741e635b6cc3cc4776eb84f262dd16011206dce",
   "ui_ssr_handler_tests": {
-    "pass": 34,
-    "fail": 0,
-    "skipped": 0
+    "pass": 41,
+    "fail": 0
   },
   "pwa_policy_source_tests": {
     "pass": 9,
@@ -88,7 +87,7 @@
   "context_tools_audit": "GO private approved local use, no managed configuration edits; 8/8 and independent synthetic adverse controls",
   "pwa_upgrade": "C11 to C12 PASS8, C12 to C13 NOT_RUN",
   "automatic_total": {
-    "pass": 579,
+    "pass": 586,
     "fail": 0,
     "skipped": 0
   }
