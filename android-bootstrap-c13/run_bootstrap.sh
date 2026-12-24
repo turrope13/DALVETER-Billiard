@@ -24,27 +24,38 @@ stage CONTROL_SOURCE
 (cd "$gate"; sha256sum -c CONTROL_SHA256SUMS)
 [[ ${GITHUB_SHA:-} =~ ^[0-9a-f]{40}$ && $(git -C "$candidate" rev-parse HEAD) = "$GITHUB_SHA" ]]
 [[ -z $(git -C "$candidate" status --porcelain --untracked-files=no) ]]
-stage SOURCE_TOOLCHAIN
+stage SOURCE_INVENTORY
 printf '%s  %s\n' 9416436bc809145a51114dc908f863a1a9e16d20876f7adac242c2f9e0c15b74 "$shell/SOURCE_SHA256SUMS" | sha256sum -c -
 printf '%s  %s\n' 79ee4bba6afac8bf42e4b9a5eafc27d5f48d5277d1cd47626092f4a1db1e7ed8 "$shell/BASE_SOURCE_SHA256SUMS" | sha256sum -c -
 (cd "$shell"; sha256sum -c SOURCE_SHA256SUMS)
+stage C9_IDENTITY
 [[ $(git -C "$c9" rev-parse HEAD) = 4dac3d7e499655ab66a963b2f2e8fc50af32a95a ]]
+stage TOOLCHAIN_ENV
 [[ -n ${JAVA_HOME_17_X64:-} && -n ${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}} ]]
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
-# Selected official preinstalled SDK bytes independently pinned; no SDK downloads.
+# The exact official runner image installer stores pinned cmdline-tools12.0
+# under "latest". This is an exact image-layout name, NOT version selection.
+# No alternate path, symlink relocation, update, SDK download or fallback.
+stage SDK_LAYOUT
+analyzer="$sdk/cmdline-tools/latest/bin/apkanalyzer"
+[[ -d $sdk/cmdline-tools/latest && ! -L $sdk/cmdline-tools/latest ]]
+[[ -x $analyzer && -f $analyzer && ! -L $analyzer && -f $sdk/cmdline-tools/latest/source.properties && ! -L $sdk/cmdline-tools/latest/source.properties ]]
+grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*12\.0$' "$sdk/cmdline-tools/latest/source.properties" >/dev/null
+# Retain all 73 independently verified official file bytes; change only the
+# 66 cmdline-tools location paths to match this exact image. No hash relaxation.
+stage SDK_SELECTED_BYTES
 (cd "$sdk"; sha256sum -c "$gate/SDK_SELECTED_SHA256SUMS")
-analyzer="$sdk/cmdline-tools/12.0/bin/apkanalyzer"
-[[ -x $analyzer && -f $sdk/cmdline-tools/12.0/source.properties ]]
-grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*12\.0$' "$sdk/cmdline-tools/12.0/source.properties" >/dev/null
+stage ANALYZER_PATH
 nodebin=$(dirname "$(command -v node)")
 mkdir "$work/home" "$work/gradle" "$work/android-home" "$work/npm"
 # No token/credential, proxy or other arbitrary runner variables passed to
 # source/build tasks. Keep only the minimal reviewed toolchain and local paths.
-clean=(env -i "HOME=$work/home" "PATH=$sdk/cmdline-tools/12.0/bin:$JAVA_HOME_17_X64/bin:$nodebin:/usr/bin:/bin:/usr/sbin:/sbin"
+clean=(env -i "HOME=$work/home" "PATH=$sdk/cmdline-tools/latest/bin:$JAVA_HOME_17_X64/bin:$nodebin:/usr/bin:/bin:/usr/sbin:/sbin"
        "JAVA_HOME=$JAVA_HOME_17_X64" "ANDROID_HOME=$sdk" "ANDROID_SDK_ROOT=$sdk"
        "ANDROID_USER_HOME=$work/android-home" "GRADLE_USER_HOME=$work/gradle"
        "npm_config_cache=$work/npm" CI=true TZ=UTC LC_ALL=C PYTHONDONTWRITEBYTECODE=1)
 [[ $("${clean[@]}" sh -c 'command -v apkanalyzer') = "$analyzer" ]]
+stage RUNNER_PREFLIGHT
 # Read actual event visibility privately; this is the only program given event path.
 "${clean[@]}" "GITHUB_ACTIONS=true" "DALVETER_PUBLIC_STANDARD_RUNNER_CONFIRMED=1" \
  "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "ImageOS=$ImageOS" \
@@ -123,7 +134,7 @@ if (( rc != 0 )); then
   stopped=UNKNOWN
   if [[ -f $work/stage && ! -L $work/stage ]] && IFS= read -r -n 40 observed 2>/dev/null < "$work/stage"; then
     case "$observed" in
-      CONTROL_SOURCE|SOURCE_TOOLCHAIN|WEB_AND_HOST|WRAPPER|TOFU_COMPILE|DEPENDENCY_INSIGHT|PACKAGED_APP_TEST|TEST_MANIFEST|COMPLETE) stopped=$observed ;;
+      CONTROL_SOURCE|SOURCE_INVENTORY|C9_IDENTITY|TOOLCHAIN_ENV|SDK_LAYOUT|SDK_SELECTED_BYTES|ANALYZER_PATH|RUNNER_PREFLIGHT|WEB_AND_HOST|WRAPPER|TOFU_COMPILE|DEPENDENCY_INSIGHT|PACKAGED_APP_TEST|TEST_MANIFEST|COMPLETE) stopped=$observed ;;
     esac
   fi
   printf 'BOOTSTRAP_BLOCKED_OR_FAILED stage=%s exit=%d\n' "$stopped" "$rc"

@@ -21,13 +21,13 @@ class CompileOnly(unittest.TestCase):
   self.assertIn('3>&-',code)
   self.assertIn('dependency_graph=NOT_EMITTED dependency_trust=NOT_APPROVED',code)
   self.assertIn(':app:assembleDebugAndroidTest',code)
-  self.assertIn('cmdline-tools/12.0/bin/apkanalyzer',code)
+  self.assertIn('cmdline-tools/latest/bin/apkanalyzer',code)
   self.assertLess(code.index('sha256sum -c "$gate/SDK_SELECTED_SHA256SUMS"'),code.index('scripts/runner_preflight.sh'))
   blob=(HERE/'SDK_SELECTED_SHA256SUMS').read_bytes()
-  self.assertEqual(hashlib.sha256(blob).hexdigest(),'6f21e14ea974f0798494708f7ee4eebf01bc145e8ac0bdb6271067f95bf67eda')
+  self.assertEqual(hashlib.sha256(blob).hexdigest(),'e63a8bcb8299b00bea4c889ddb33189f45e8aae31c7dccbb4f5468a0e41d0622')
   paths=[]
   for line in blob.decode().splitlines():
-   m=re.fullmatch(r'([a-f0-9]{64})  ((?:platforms/android-36|build-tools/35\.0\.0|cmdline-tools/12\.0)/[A-Za-z0-9._/-]+)',line)
+   m=re.fullmatch(r'([a-f0-9]{64})  ((?:platforms/android-36|build-tools/35\.0\.0|cmdline-tools/latest)/[A-Za-z0-9._/-]+)',line)
    self.assertIsNotNone(m);self.assertNotIn('..',pathlib.PurePosixPath(m[2]).parts);paths.append(m[2])
   self.assertEqual(len(paths),73);self.assertEqual(len(set(paths)),73)
  def test_public_package_receipt_grammar_rejects_bad_fields(self):
