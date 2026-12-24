@@ -185,3 +185,21 @@ for (const active of Object.keys(levels)) {
     }
   });
 }
+
+// Forced SSR state verifies the exact storage-status messaging without opening
+// a modal, reading storage, or attempting a recovery download on render.
+test('protected startup profile is explicitly warned, raw recovery offered and import picker disabled',()=>{
+ const l=loader(process.env.PROTECTED_PROFILE_UI_BASELINE?path.resolve(process.env.PROTECTED_PROFILE_UI_BASELINE):root);
+ const fixture={screen:'menu',phase:'attract',mode:null,storageStatus:'protected'};
+ const h=htmlFor(l,fixture);
+ assert.match(h,/Исходный профиль не распознан\. Запись отключена/);
+ assert.match(h,/Исходная запись при запуске не распознана\. Запись и импорт отключены/);
+ assert.match(h,/Скачать необработанную копию для восстановления/);
+ assert.match(h,/Сохранение отключено\. В меню скачайте необработанную копию/);
+ assert.match(h,/<button[^>]*disabled=""[^>]*>Выбрать файл<\/button>/);
+ assert.match(h,/<input[^>]*disabled=""[^>]*aria-label="Файл профиля"/);
+ assert.doesNotMatch(h,/Следующее изменение попробует запись снова/);
+ const ready=htmlFor(l,{...fixture,storageStatus:'ready'});
+ assert.doesNotMatch(ready,/Скачать необработанную копию для восстановления/);
+ assert.doesNotMatch(ready,/<button[^>]*disabled=""[^>]*>Выбрать файл<\/button>/);
+});

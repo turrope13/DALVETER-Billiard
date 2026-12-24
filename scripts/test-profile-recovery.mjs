@@ -69,7 +69,7 @@ test("write failure conveys uncertainty, not timed automatic retry, and provides
 test("actual confirm handler acknowledgement renders successful notice only with ready storage",()=>{
  const v=confirmedView();
  assert.match(html("ready",v),/Профиль заменён и сохранён\./);
- for(const status of ["conflict","write-failed","session-only"]){
+ for(const status of ["conflict","write-failed","session-only","protected"]){
   const h=html(status,v);
   assert.doesNotMatch(h,/Профиль заменён и сохранён\./);
   assert.match(h,/Профиль заменён в этой сессии/);
@@ -101,7 +101,7 @@ test("missing, denied or invalid saved raw do not issue a download or misleading
  }
 });
 test("common exact browser handoff preserves selected bytes, distinct name and bounded URL lifetime for either export",async()=>{
- for(const name of ["dalveter-billiard-profile.json","dalveter-billiard-saved-profile.json"]){
+ for(const name of ["dalveter-billiard-profile.json","dalveter-billiard-saved-profile.json","dalveter-billiard-raw-recovery.json"]){
   const payload=new Uint8Array([0x7b,0x7d,0x0a]);
   const logs=[],urls=[],revoked=[];
   let blob,removed=0;
@@ -122,4 +122,28 @@ test("actual stale confirmation has explicit recovery guidance and never promise
  assert.match(conflict,/Проверьте файлы до обновления/);
  assert.doesNotMatch(conflict,/Профиль заменён и сохранён/);
  const ready=html("ready",v);assert.doesNotMatch(ready,/>Скачать сохранённую копию<\/button>/);
+});
+
+function protectedAction({menu=true,mounted=true,result={ok:true,bytes:new Uint8Array([5,6])}}={}){
+ let reads=0;const downloads=[],notes=[];
+ new Function("mounted","inMenu","exportProtectedRawSnapshot","offerDownload","setExportNote",functionText("downloadProtected")+"\ndownloadProtected();")(
+  {current:mounted},()=>menu,()=>{reads++;return result;},(bytes,name)=>downloads.push({bytes,name}),n=>notes.push(n)
+ );
+ return {reads,downloads,notes};
+}
+test("protected raw action passes exact bytes under distinct recovery name only after explicit menu action",()=>{
+ const result=protectedAction();
+ assert.equal(result.reads,1);
+ assert.deepEqual(result.downloads,[{bytes:new Uint8Array([5,6]),name:"dalveter-billiard-raw-recovery.json"}]);
+ assert.match(result.notes[0],/передана браузеру для скачивания/);
+ assert.match(result.notes[0],/не для обычного импорта/);
+ for(const args of [{menu:false},{mounted:false}])assert.deepEqual(protectedAction(args),{reads:0,downloads:[],notes:[]});
+ assert.deepEqual(savedAction({status:"protected"}).downloads,[{bytes:new Uint8Array([5,6]),name:"dalveter-billiard-saved-profile.json"}]);
+});
+test("protected oversized or absent snapshot offers no file, does not claim data erased or restored",()=>{
+ for(const reason of ["too-large","not-protected"]){
+  const r=protectedAction({result:{ok:false,reason}});assert.equal(r.reads,1);assert.deepEqual(r.downloads,[]);
+  assert.doesNotMatch(r.notes[0],/передана браузеру/);
+  if(reason==="too-large")assert.match(r.notes[0],/не очищайте данные игры/);
+ }
 });

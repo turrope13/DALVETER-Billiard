@@ -1,6 +1,6 @@
 import type { MenuQuality } from "./menu-quality";
 import { create } from "zustand";
-import { decodeProfile, encodeProfile, MAX_PROFILE_BYTES, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
+import { decodeProfile, encodeProfile, parseKnownLegacyStorage, MAX_PROFILE_BYTES, ProfileCodecError, type DecodedProfile, type ProfileV1 } from "./profile-codec.ts";
 
 export type CueId = "ash" | "brass" | "ebony" | "ivory";
 export type FeltId = "club" | "tournament" | "burgundy" | "midnight";
@@ -47,39 +47,40 @@ function owned<T extends string>(value: unknown, base: T, catalog: readonly { id
   return [...new Set([base, ...valid])];
 }
 /** Decode the existing v1 schema field by field; malformed fields do not erase valid progress. */
-function decode(raw: string | null): Partial<Persisted> {
-  if (!raw) return {};
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const data = parsed as Record<string, unknown>;
-    const ownedCues = owned<CueId>(data.ownedCues, "ash", CUES);
-    const ownedFelts = owned<FeltId>(data.ownedFelts, "club", FELTS);
-    return {
-      coins: counter(data.coins), ownedCues, ownedFelts,
-      cue: ownedCues.includes(data.cue as CueId) ? data.cue as CueId : "ash",
-      felt: ownedFelts.includes(data.felt as FeltId) ? data.felt as FeltId : "club",
-      volume: typeof data.volume === "number" && Number.isFinite(data.volume) && data.volume >= 0 && data.volume <= 1 ? data.volume : undefined,
-      shake: typeof data.shake === "boolean" ? data.shake : undefined,
-      haptic: typeof data.haptic === "boolean" ? data.haptic : undefined,
-      camera: data.camera === "eye" || data.camera === "over" ? data.camera : undefined,
-      wins: counter(data.wins), losses: counter(data.losses), streak: counter(data.streak), bestStreak: counter(data.bestStreak),
-      lastDaily: day(data.lastDaily), lastChalk: counter(data.lastChalk),
-      difficulty: data.difficulty === "soft" || data.difficulty === "club" || data.difficulty === "sharp" ? data.difficulty : undefined,
-      callPocket: typeof data.callPocket === "boolean" ? data.callPocket : undefined,
-      dailyBest: counter(data.dailyBest),
-    };
-  } catch { return {}; }
+function decode(data: Record<string, unknown>): Partial<Persisted> {
+  const ownedCues = owned<CueId>(data.ownedCues, "ash", CUES);
+  const ownedFelts = owned<FeltId>(data.ownedFelts, "club", FELTS);
+  return {
+    coins: counter(data.coins), ownedCues, ownedFelts,
+    cue: ownedCues.includes(data.cue as CueId) ? data.cue as CueId : "ash",
+    felt: ownedFelts.includes(data.felt as FeltId) ? data.felt as FeltId : "club",
+    volume: typeof data.volume === "number" && Number.isFinite(data.volume) && data.volume >= 0 && data.volume <= 1 ? data.volume : undefined,
+    shake: typeof data.shake === "boolean" ? data.shake : undefined,
+    haptic: typeof data.haptic === "boolean" ? data.haptic : undefined,
+    camera: data.camera === "eye" || data.camera === "over" ? data.camera : undefined,
+    wins: counter(data.wins), losses: counter(data.losses), streak: counter(data.streak), bestStreak: counter(data.bestStreak),
+    lastDaily: day(data.lastDaily), lastChalk: counter(data.lastChalk),
+    difficulty: data.difficulty === "soft" || data.difficulty === "club" || data.difficulty === "sharp" ? data.difficulty : undefined,
+    callPocket: typeof data.callPocket === "boolean" ? data.callPocket : undefined,
+    dailyBest: counter(data.dailyBest),
+  };
 }
-function load(): { saved: Partial<Persisted>; storage: Storage | null; raw: string | null } {
-  if (typeof window === "undefined") return { saved: {}, storage: null, raw: null };
+function load(): { saved: Partial<Persisted>; storage: Storage | null; raw: string | null; protected: boolean } {
+  if (typeof window === "undefined") return { saved: {}, storage: null, raw: null, protected: false };
   try {
     const storage = localStorage;
     const raw = storage.getItem(KEY);
-    return { saved: decode(raw), storage, raw };
+    if (raw === null) return { saved: {}, storage, raw, protected: false };
+    try {
+      return { saved: decode(parseKnownLegacyStorage(raw)), storage, raw, protected: false };
+    } catch {
+      // Preserve the exact observed bytes of an ambiguous/unknown record.
+      // No automatic migration or write authority in this session.
+      return { saved: {}, storage, raw, protected: true };
+    }
   } catch {
     // Never overwrite a save that was unreadable at the beginning of this session.
-    return { saved: {}, storage: null, raw: null };
+    return { saved: {}, storage: null, raw: null, protected: false };
   }
 }
 const initial = load();
@@ -96,7 +97,7 @@ type State = Persisted & {
   /** Transient, not part of Persisted, profile import/export or cross-tab state. */
   menuQuality: MenuQuality;
   graphicsPaused: boolean;
-  storageStatus: "ready" | "session-only" | "write-failed" | "conflict";
+  storageStatus: "ready" | "session-only" | "write-failed" | "conflict" | "protected";
   screen: "menu" | "shop" | "howto" | "table";
   stakeOn: boolean;
   hud: string;
@@ -151,7 +152,7 @@ function profileSnapshot(s: State): Persisted {
   };
 }
 function persist(s: State) {
-  if (!initial.storage) return;
+  if (!initial.storage || initial.protected) return;
   let status: State["storageStatus"] = "ready";
   try {
     if (observedStorageConflict || !stillOwnsSnapshot(initial.storage.getItem(KEY))) {
@@ -191,7 +192,7 @@ export const useGame = create<State>((set, get) => ({
   dailyBest: saved.dailyBest ?? 0,
   menuQuality: "standard",
   graphicsPaused: false,
-  storageStatus: initial.storage ? "ready" : "session-only",
+  storageStatus: initial.protected ? "protected" : initial.storage ? "ready" : "session-only",
   screen: "menu",
   stakeOn: false,
   hud: "DALVETER",
@@ -335,7 +336,7 @@ export const useGame = create<State>((set, get) => ({
  * Storage events may be delayed or missed while suspended. This is observation,
  * not mutual exclusion or an atomic compare-and-swap around localStorage.
  */
-if (initial.storage && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+if (initial.storage && !initial.protected && typeof window !== "undefined" && typeof window.addEventListener === "function") {
   window.addEventListener("storage", event => {
     if (!event.isTrusted || event.storageArea !== initial.storage) return;
     if (event.key === null) {
@@ -351,6 +352,16 @@ if (initial.storage && typeof window !== "undefined" && typeof window.addEventLi
 /** Snapshot the current in-memory profile, even if persistence is unavailable. */
 export function exportProfileBytes(): Uint8Array {
   return encodeProfile(profileSnapshot(useGame.getState()), Date.now());
+}
+/** Preserve an exact captured startup string, even isolated UTF-16
+ * surrogates, inside a distinct JSON recovery envelope. This file is NOT a
+ * valid profile import; no storage read, migration, or write occurs. Limit the
+ * explicit download allocation without truncating the protected source. */
+export function exportProtectedRawSnapshot(): {ok:true;bytes:Uint8Array}|{ok:false;reason:"not-protected"|"too-large"} {
+  if (!initial.protected || initial.raw === null) return {ok:false,reason:"not-protected"};
+  if (initial.raw.length > 64 * 1024) return {ok:false,reason:"too-large"};
+  const bytes = new TextEncoder().encode(JSON.stringify({format:"dalveter-billiard-raw-recovery",version:1,raw:initial.raw},null,2)+"\n");
+  return {ok:true,bytes};
 }
 export type SavedProfileExport =
   | { ok: true; bytes: Uint8Array }
@@ -385,7 +396,7 @@ export function exportSavedProfileBytes(): SavedProfileExport {
 }
 
 export type ProfileImportFailure =
-  | { ok: false; reason: "active-match" | "storage-unavailable" | "stale" | "write-failed" | "no-preview" }
+  | { ok: false; reason: "active-match" | "storage-unavailable" | "stale" | "write-failed" | "no-preview" | "protected-profile" }
   | { ok: false; reason: "invalid-profile"; code: ProfileCodecError["code"] };
 export type ProfileImportPreview = {
   token: number; source: DecodedProfile["source"]; current: ProfileV1; incoming: ProfileV1;
@@ -408,6 +419,7 @@ export function prepareProfileImport(bytes: Uint8Array, allowLegacyV1 = false): 
   pendingImport = null;
   const s = useGame.getState();
   if (!importMenu(s)) return { ok: false, reason: "active-match" };
+  if (initial.protected) return { ok: false, reason: "protected-profile" };
   if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
   let decoded: DecodedProfile, canonical: Uint8Array;
   try {
@@ -440,6 +452,7 @@ export function commitProfileImport(token: number): ProfileImportCommit {
   const s = useGame.getState();
   if (!importMenu(s)) return { ok: false, reason: "active-match" };
   if (plan.token !== importSequence) return { ok: false, reason: "no-preview" };
+  if (initial.protected) return { ok: false, reason: "protected-profile" };
   if (!initial.storage) return { ok: false, reason: "storage-unavailable" };
   if (JSON.stringify(profileSnapshot(s)) !== plan.expectedMemory) return { ok: false, reason: "stale" };
   let profile: ProfileV1;

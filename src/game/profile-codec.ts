@@ -151,6 +151,25 @@ function rejectDuplicateMembers(text: string): void {
   }
 }
 
+/** Shared strict JSON grammar/member parser; a legacy startup record may
+ * have incomplete known fields, but ambiguity or unknown fields must not
+ * confer write authority on a downgraded or recovering app. */
+function parseProfileObject(text: string): Record<string, unknown> {
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); rejectDuplicateMembers(text); }
+  catch { fail("json"); }
+  return object(parsed);
+}
+export function parseKnownLegacyStorage(raw: string): Record<string, unknown> {
+  if (typeof raw !== "string" || !raw.length || raw.length > MAX_PROFILE_BYTES) fail("size");
+  const bytes = new TextEncoder().encode(raw);
+  if (bytes.byteLength > MAX_PROFILE_BYTES) fail("size");
+  if (new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) !== raw) fail("encoding");
+  const data = parseProfileObject(raw);
+  if (Object.keys(data).some(key => !(PROFILE_KEYS as readonly string[]).includes(key))) fail("schema");
+  return data;
+}
+
 export type DecodedProfile = { profile: ProfileV1; source: "envelope-v1" | "legacy-v1" };
 export function decodeProfile(bytes: Uint8Array, options: { nowMs: number; allowLegacyV1?: boolean }): DecodedProfile {
   referenceTime(options.nowMs);
@@ -159,10 +178,7 @@ export function decodeProfile(bytes: Uint8Array, options: { nowMs: number; allow
   let text: string;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
   catch { fail("encoding"); }
-  let parsed: unknown;
-  try { parsed = JSON.parse(text); rejectDuplicateMembers(text); }
-  catch { fail("json"); }
-  const data = object(parsed);
+  const data = parseProfileObject(text);
   if (["format", "version", "profile"].some(key => Object.hasOwn(data, key))) {
     if (!exactKeys(data, ["format", "version", "profile"])) fail("schema");
     if (data.format !== FORMAT) fail("format");
