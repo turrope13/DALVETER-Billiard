@@ -88,3 +88,8 @@
 ## CYCLE 015 follow-ups
 - Actual staged 12/12 two-document localStorage races demonstrate both writes can be acknowledged but only one durable winner remains. Observing later trusted storage events stops subsequent writes and preserves open-tab memory export; recovery UI offers separately read-only current and durable copies where present. Delayed/missed events may still permit lost updates; not CAS, no automatic recovery of closed-tab lost memory. Future storage migration needs explicit carefully tested mixed-version strategy.
 - Actual Android compile-only attempt failed pre-Gradle SOURCE_TOOLCHAIN gate, exact reason not yet distinguished. No install or runtime claim.
+
+## CYCLE 016 follow-ups
+- Guard is deliberately nonexhaustive and only validates suspicious Nine Sharp direct original. It cannot guarantee all legal shots, and exhausted/malformed/timeout falls back to original. Local bundled verified Worker is authority for physical verdict; deterministic ordinal check is not independent simulation of a compromised Worker.
+- Actual previous C15 native context restore then React unmount emitted INVALID_OPERATION deleting stale owned geometry (no-loss control none). Separate ownership-safe candidate; no confirmed leak or gameplay/recovery failure.
+- Actual Android compile-only app/test APK and Lint success, no artifacts retained, no dependency graph trust, no offline/emulator/device.

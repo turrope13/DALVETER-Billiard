@@ -1335,7 +1335,7 @@ export function startTable(
         });
         return;
       }
-      void safetyClient.search(prepared.balls, prepared.level, prepared.fallback).then(result => {
+      void safetyClient.search(prepared.balls, prepared.level, prepared.fallback, prepared.verifyDirect).then(result => {
         if (!safetyClient.isLatest(result.requestId)) return;
         applyPlan(result.plan);
       });

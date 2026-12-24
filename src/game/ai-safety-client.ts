@@ -37,12 +37,18 @@ export class SafetyWorkerClient {
     this.sequence++;
     this.active?.fallback("cancelled");
   }
-  search(balls: readonly Ball[], level: ClubLevel, fallback: PlannedShot): Promise<WorkerResolution> {
+  search(balls: readonly Ball[], level: ClubLevel, fallback: PlannedShot, verifyDirect = false): Promise<WorkerResolution> {
     const savedFallback = copyPlan(fallback);
+    // Keep an independent immutable-by-ownership snapshot for validating the
+    // exact deterministic plan ordinal in the scoped direct result.
+    const direct = verifyDirect ? { balls: balls.map(ball => ({ ...ball })), level } : undefined;
+    // A distinct request type makes an older worker fail closed by timeout;
+    // it must not accidentally run an unconditional legacy safety search.
     return this.start<WorkerResolution>(
-      id => ({ type: "search", id, balls: balls.map(ball => ({ ...ball })), level }),
+      id => direct ? { type: "verify-direct", id, balls: direct.balls.map(ball => ({ ...ball })), level, original: copyPlan(savedFallback) }
+        : { type: "search", id, balls: balls.map(ball => ({ ...ball })), level },
       (data, id) => {
-        const reply = matchingReply(data, id);
+        const reply = matchingReply(data, id, direct);
         if (!reply) return null;
         if (reply === "malformed" || reply.type === "error") return { reason: "error" };
         const result = reply.result;

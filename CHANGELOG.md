@@ -89,3 +89,8 @@ Independent exact C8 browser core18, font7, profile21+8, active graphics5, calle
 - Observe trusted other-document localStorage events and stop subsequent writes when conflict is observed, including ABA and removal; keeps current in-memory branch exportable. No write reversal, auto-merge or reload, and no claim atomic CAS.
 - Explicit current-session JSON export and separately named saved-profile JSON export through one bounded read on click, strict shared V1 validation. Missing/denied/invalid saved data yields no file; no invented defaults. Honest conflict/failed-write messages and stale success wording.
 - Exact combined 557/557 automatic, TypeScript/Vite, 28 callback matches/656 strikes. Exact actual 12/12 focused browser including two-document staged races, six downloads and 320/200 targets. Wider browser and CI pending.
+
+## CYCLE 016 candidate
+- In Club Nine Sharp mode, validate exact already-shaped risky direct plan on Worker; if original has wrong first contact, optionally use validated bounded non-pot safety plan. Legal first contacts preserved; timeout, error or uncertainty retains original without reshaping. No other difficulty/rules or physics changes.
+- Dedicated verified-direct request/response, frozen snapshot, scoped counters and exact deterministic safety candidate ordinal validation. Malformed/stale reply cannot alter original; no added RNG or UI-thread physics. Independent paired and lifecycle checks.
+- Exact combined 579/579 automated, TypeScript/Vite, 28 callback matches/656 strikes. 20k new synthetic positions: 399/402 confirmed wrong-first corrected, 3 unchanged, both legal scoring originals preserved. Exact C16 QA-only actual Worker seven native scenarios PASS; hosted CI and wider browser pending.
